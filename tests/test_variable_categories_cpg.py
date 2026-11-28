@@ -157,7 +157,7 @@ def test_ring_wall_minimum_comes_from_the_config(monkeypatch, tmp_path):
         folder.mkdir()
         actuator, _, _, onshape = write_design(monkeypatch, folder, "cpg", motor, material, gears)
         if wall is not None:
-            actuator.ringRadialWidthMM = wall
+            actuator.compoundPlanetaryGearbox.ringRadialWidthMM = wall   # read through getRingWallMM
             actuator.setVariables()
             actuator.genEquationFile_editCADdirectly()
             onshape = equation_lines((folder / "CPG" / "cpg_equations_onshape.txt").read_text())

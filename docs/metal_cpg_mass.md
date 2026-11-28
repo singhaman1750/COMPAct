@@ -42,6 +42,20 @@ Numbers are metal, re-optimised at 6, 8, 10, 12 and 15:1 for U8_Lite and MN8014.
   surface stays 4 mm. 3dp keeps 2.5 / 4 / 4 mm.
   - The case is 1 mm smaller in diameter and the actuator 1.5 mm narrower; 43–48 g lighter with
     the same gears. U8_Lite 10:1 762 → **717 g**, 61.55 → 60.05 mm.
+- **M7 done (2026-11-28): ring wall**, as in SSPG: from the pitch circle, max(**3 mm**, 1.25 ×
+  module + 1.2 × 2.25 × module), i.e. the dedendum plus a rim of at least 1.2 tooth heights, with
+  CPG's small module (the ring's): 3 mm up to module 0.76, 3.95 mm at 1.0, 4.74 mm at 1.2. No
+  module is rejected. 3dp keeps the fixed 5 mm (`ring_min_rim_tooth_heights` null).
+  - `getRingWallMM()` on `compoundPlanetaryGearbox` gives the wall to the CAD values, the mass and
+    the gearbox's outer ring radius. CPG's max-diameter rule is the motor diameter alone and the
+    metal wall is never thicker than the 3dp 5 mm, so no ring-fits check is needed.
+  - Unchanged: where the ring is smaller than the output bearing, the CAD values still grow it to
+    reach the bearing while the mass model keeps the minimum wall (ISSUES.md bug 17). In metal this
+    only affects the reported CAD values (`ring_radial_thickness` 5.5 mm on the golden design).
+  - 13–20 g lighter with the same gears; MN8014 12:1 now picks 24/72/36/132 (1,133 → 1,059 g).
+    U8_Lite 10:1 717 → **701 g**.
+- Not doing: M5 (print clearances), M6 (walls round bolts), M8 (smallest module), as for SSPG.
+  **CPG metal is done.**
 
 ## Results
 
@@ -52,8 +66,14 @@ Numbers are metal, re-optimised at 6, 8, 10, 12 and 15:1 for U8_Lite and MN8014.
 | U8_Lite M2 | 726 | 742 | 788 | 956 | 968 |
 | U8_Lite M3 | 699 | 716 | 762 | 926 | 939 |
 | U8_Lite M4 | 654 | 671 | 717 | 881 | 894 |
+| **U8_Lite M7 (final)** | **641** | **657** | **701** | **864** | **874** |
 | MN8014 before | 923 | 999 | 1077 | 1244 | 1256 |
 | MN8014 M1 | 916 | 991 | 1069 | 1235 | 1244 |
 | MN8014 M2 | 893 | 968 | 1045 | 1210 | 1216 |
 | MN8014 M3 | 866 | 941 | 1017 | 1181 | 1186 |
 | MN8014 M4 | 818 | 893 | 969 | 1133 | 1138 |
+| **MN8014 M7 (final)** | **805** | **877** | **951** | **1059** | **1108** |
+
+In all, 42–185 g lighter (average 114 g; U8_Lite 10:1 802 → 701 g), 7 mm smaller in diameter
+(U8_Lite 102.1 → 95.1 mm) and 3.5–4.5 mm narrower. U8_Lite 6:1 and 12:1 save least: the rim check
+rules out their lightest gear sets.

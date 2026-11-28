@@ -631,6 +631,8 @@ class compoundPlanetaryGearbox:
         # Only set for CPG metal; other users of this class don't have the key.
         self.planet_min_rim_tooth_heights = design_parameters.get("planet_min_rim_tooth_heights")
         self.planet_bearing_OD            = design_parameters.get("planet_bearing_OD")
+        # Ring rim behind the teeth, in tooth heights; None: fixed ringRadialWidthMM (see getRingWallMM)
+        self.ring_min_rim_tooth_heights   = design_parameters.get("ring_min_rim_tooth_heights")
 
     def geometricConstraint(self):
         return ((self.Ns + self.NpBig) * self.moduleBig == (self.Nr - self.NpSmall) * self.moduleSmall)
@@ -645,6 +647,14 @@ class compoundPlanetaryGearbox:
             if module * (Np - 2.5) < self.planet_bearing_OD + 2 * min_rim:
                 return False
         return True
+
+    # Ring wall from the pitch circle: ringRadialWidthMM, or (metal) at least the dedendum plus a rim
+    # of ring_min_rim_tooth_heights tooth heights, as in SSPG
+    def getRingWallMM(self):
+        if self.ring_min_rim_tooth_heights is None:
+            return self.ringRadialWidthMM
+        min_wall = 1.25 * self.moduleSmall + self.ring_min_rim_tooth_heights * 2.25 * self.moduleSmall
+        return max(self.ringRadialWidthMM, min_wall)
         
     def meshingConstraint(self):
         # TODO: This is a conservative approach. Later make it more general
@@ -1027,7 +1037,7 @@ class compoundPlanetaryGearbox:
     def getOuterRadiusRingM(self):
         ringPCDiameterMM = self.Nr * self.moduleSmall 
         ringPCRadiusMM = ringPCDiameterMM / 2
-        return (ringPCRadiusMM + self.ringRadialWidthMM) / 1000.0
+        return (ringPCRadiusMM + self.getRingWallMM()) / 1000.0
 
     def getCarrierRadiusM(self):
         return (((self.Ns + self.NpBig + self.NpBig/2)/2)*self.moduleBig) / 1000.0
@@ -3705,8 +3715,9 @@ class compoundPlanetaryActuator:
         self.output_mounting_PCD = self.bearing_OD + self.bearing_mount_thickness
 
         # IIF: ring_radial_thickness
-        if self.Nr * self.module_s + self.ringRadialWidthMM * 2 > self.bearing_OD:
-            self.ring_radial_thickness = self.ringRadialWidthMM
+        ring_wall = self.compoundPlanetaryGearbox.getRingWallMM()
+        if self.Nr * self.module_s + ring_wall * 2 > self.bearing_OD:
+            self.ring_radial_thickness = ring_wall
         else:
             self.ring_radial_thickness = (self.bearing_OD + self.standard_clearance_1_5mm * 2 - self.Nr * self.module_s) / 2
 
@@ -4596,7 +4607,7 @@ class compoundPlanetaryActuator:
         RadiusPlanet2MM = DiaPlanet2MM * 0.5
         RadiusRingMM    = DiaRingMM    * 0.5
 
-        RingOuterRadiusMM = RadiusRingMM + self.compoundPlanetaryGearbox.ringRadialWidthMM
+        RingOuterRadiusMM = RadiusRingMM + self.compoundPlanetaryGearbox.getRingWallMM()
 
         #-----------------------------------------
         # Bearing Selection
@@ -4647,7 +4658,7 @@ class compoundPlanetaryActuator:
         #--------------------------------------
         # Mass: cpg_motor_casing
         #--------------------------------------
-        ring_radial_thickness = self.ringRadialWidthMM
+        ring_radial_thickness = self.compoundPlanetaryGearbox.getRingWallMM()
         ring_OD  = Nr * module2 + ring_radial_thickness*2
 
 

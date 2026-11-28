@@ -46,4 +46,4 @@ def test_metal_actuator_is_narrower_by_the_plates():
     a = build("metal")
     assert a.case_dist == pytest.approx(9.0)
     assert a.actuator_width == pytest.approx(64.55 - (5 - 3) - (4 - 3) - 1.5)   # M4's 2.5 mm base plate takes 1.5 mm more
-    assert a.getMassKG_3DP() * 1000 == pytest.approx(716.7, abs=1)              # after M4
+    assert a.getMassKG_3DP() * 1000 == pytest.approx(701.2, abs=1)              # after M4 and M7

@@ -23,9 +23,9 @@ Confidence:
 |---|---|---|
 | Input | 18 | 2 |
 | Optimisation | 5 | 1 |
-| Fixed | 42 | 26 |
+| Fixed | 42 | 27 |
 | Dependent | 54 | 4 |
-| **Total** | **119** | **33** |
+| **Total** | **119** | **34** |
 
 CAD variables by confidence: high 119, medium 0, low 0
 
@@ -156,7 +156,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 33 | `output_mounting_nut_wrench_size` | lookup | `nuts_and_bolts_dimensions(bolt_dia=output_mounting_hole_dia, bolt_type=socket_head)` → nut_width_across_flats | output_mounting_hole_dia | high | standard socket-head fastener size for the chosen bolt diameter |
 | 34 | `output_mounting_nut_thickness` | lookup | `nuts_and_bolts_dimensions(bolt_dia=output_mounting_hole_dia, bolt_type=socket_head)` → nut_thickness | output_mounting_hole_dia | high | standard socket-head fastener size for the chosen bolt diameter |
 | 35 | `case_mounting_hole_allen_socket_dia` | lookup | `nuts_and_bolts_dimensions(bolt_dia=case_mounting_hole_dia, bolt_type=socket_head)` → bolt_head_dia | case_mounting_hole_dia | high | standard socket-head fastener size for the chosen bolt diameter |
-| 36 | `ring_radial_thickness` | formula | `ringRadialWidthMM if Nr * module_s + ringRadialWidthMM * 2 > bearing_OD else (bearing_OD + standard_clearance_1_5mm * 2 - Nr * module_s) / 2` | Nr, module_s, ringRadialWidthMM, bearing_OD, standard_clearance_1_5mm | high | ring gear wall: the configured minimum (ringRadialWidthMM), or thicker so the ring reaches the output bearing. The mass model always uses the minimum (ISSUES bug 17). In SSPG it is a fixed config value |
+| 36 | `ring_radial_thickness` | formula | `(ringRadialWidthMM if ring_min_rim_tooth_heights is None else (ringRadialWidthMM if ringRadialWidthMM > 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s else 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s)) if Nr * module_s + (ringRadialWidthMM if ring_min_rim_tooth_heights is None else (ringRadialWidthMM if ringRadialWidthMM > 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s else 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s)) * 2 > bearing_OD else (bearing_OD + standard_clearance_1_5mm * 2 - Nr * module_s) / 2` | Nr, module_s, ringRadialWidthMM, ring_min_rim_tooth_heights, bearing_OD, standard_clearance_1_5mm | high | ring gear wall: getRingWallMM (3dp: ringRadialWidthMM; metal: max(ringRadialWidthMM, the dedendum plus a rim of ring_min_rim_tooth_heights tooth heights)), or thicker so the ring reaches the output bearing. The mass model always uses getRingWallMM (ISSUES bug 17) |
 | 37 | `ring_OD` | formula | `Nr * module_s + ring_radial_thickness * 2` | Nr, module_s, ring_radial_thickness | high | ring gear outer diameter (small module) |
 | 38 | `case_mounting_wrench_size` | lookup | `nuts_and_bolts_dimensions(bolt_dia=case_mounting_hole_dia, bolt_type=socket_head)` → nut_width_across_flats | case_mounting_hole_dia | high | standard socket-head fastener size for the chosen bolt diameter |
 | 39 | `case_mounting_nut_thickness` | lookup | `nuts_and_bolts_dimensions(bolt_dia=case_mounting_hole_dia, bolt_type=socket_head)` → nut_thickness | case_mounting_hole_dia | high | standard socket-head fastener size for the chosen bolt diameter |
@@ -176,11 +176,11 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 53 | `alpha_p_s` | formula | `(sqrt(dp_p_s**2 - db_p_s**2) / db_p_s) * 180 / pi - pressure_angle_rad * 180 / pi` | dp_p_s, db_p_s, pressure_angle_rad | high | involute angle used to draw the tooth |
 | 54 | `beta_p_s` | formula | `(360 / (4 * Np_s) - alpha_p_s) * 2` | Np_s, alpha_p_s | high | tooth angle used to draw the tooth |
 
-## Used by the code, not written to the CAD file (33)
+## Used by the code, not written to the CAD file (34)
 
 | # | Variable | Sub-type | Source / formula | Depends on | Confidence | Why |
 |---|---|---|---|---|---|---|
-| 1 | `ringRadialWidthMM` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `ringRadialWidthMM` |  | high | minimum ring gear wall, shared by the CAD's ring_radial_thickness rule, the mass model and the gearbox's outer-diameter check |
+| 1 | `ringRadialWidthMM` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `ringRadialWidthMM` |  | high | smallest ring gear wall from the pitch circle (3dp 5 mm, the ring wall; metal 3 mm, the minimum: machined steel ring); used by getRingWallMM |
 | 2 | `planetMinDistanceMM` | constraint constant | cpg_params.json → cpg_3DP_design_parameters → `planetMinDistanceMM` |  | high | minimum gap between neighbouring planets; only in the old interference check, which CPG doesn't call |
 | 3 | `sCarrierExtrusionDiaMM` | constraint constant | cpg_params.json → cpg_3DP_design_parameters → `sCarrierExtrusionDiaMM` |  | high | carrier extrusion diameter in the planet-interference constraint |
 | 4 | `sCarrierExtrusionClearanceMM` | constraint constant | cpg_params.json → cpg_3DP_design_parameters → `sCarrierExtrusionClearanceMM` |  | high | clearance in the planet-interference constraint |
@@ -213,6 +213,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 31 | `MAX_GB_DIA_MULT_FACTOR_SMALL_MOTOR` | search bound | cpg_params.json → cpg_optimization_parameters → `MAX_GB_DIA_MULT_FACTOR_SMALL_MOTOR` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 32 | `SMALL_MOTOR_DIA_MM` | search bound | cpg_params.json → cpg_optimization_parameters → `SMALL_MOTOR_DIA_MM` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 33 | `planet_min_rim_tooth_heights` | constraint constant | cpg_params.json → cpg_3DP_design_parameters → `planet_min_rim_tooth_heights` |  | high | smallest rim round the bearing in each planet gear, in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio) |
+| 34 | `ring_min_rim_tooth_heights` | constraint constant | cpg_params.json → cpg_3DP_design_parameters → `ring_min_rim_tooth_heights` |  | high | smallest ring rim behind the teeth, in tooth heights (getRingWallMM); null: fixed ring wall (3dp), metal 1.2 (AGMA backup ratio) |
 
 ## Config blocks CPG doesn't read
 

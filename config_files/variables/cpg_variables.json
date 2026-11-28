@@ -778,16 +778,17 @@
    "attr": "ring_radial_thickness",
    "category": "dependent",
    "subtype": "formula",
-   "formula": "ringRadialWidthMM if Nr * module_s + ringRadialWidthMM * 2 > bearing_OD else (bearing_OD + standard_clearance_1_5mm * 2 - Nr * module_s) / 2",
+   "formula": "(ringRadialWidthMM if ring_min_rim_tooth_heights is None else (ringRadialWidthMM if ringRadialWidthMM > 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s else 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s)) if Nr * module_s + (ringRadialWidthMM if ring_min_rim_tooth_heights is None else (ringRadialWidthMM if ringRadialWidthMM > 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s else 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s)) * 2 > bearing_OD else (bearing_OD + standard_clearance_1_5mm * 2 - Nr * module_s) / 2",
    "depends_on": [
     "Nr",
     "module_s",
     "ringRadialWidthMM",
+    "ring_min_rim_tooth_heights",
     "bearing_OD",
     "standard_clearance_1_5mm"
    ],
    "confidence": "high",
-   "reason": "ring gear wall: the configured minimum (ringRadialWidthMM), or thicker so the ring reaches the output bearing. The mass model always uses the minimum (ISSUES bug 17). In SSPG it is a fixed config value"
+   "reason": "ring gear wall: getRingWallMM (3dp: ringRadialWidthMM; metal: max(ringRadialWidthMM, the dedendum plus a rim of ring_min_rim_tooth_heights tooth heights)), or thicker so the ring reaches the output bearing. The mass model always uses getRingWallMM (ISSUES bug 17)"
   },
   {
    "name": "ring_OD",
@@ -1721,7 +1722,7 @@
     "key": "ringRadialWidthMM"
    },
    "confidence": "high",
-   "reason": "minimum ring gear wall, shared by the CAD's ring_radial_thickness rule, the mass model and the gearbox's outer-diameter check"
+   "reason": "smallest ring gear wall from the pitch circle (3dp 5 mm, the ring wall; metal 3 mm, the minimum: machined steel ring); used by getRingWallMM"
   },
   {
    "name": "planetMinDistanceMM",
@@ -2131,6 +2132,19 @@
    },
    "confidence": "high",
    "reason": "smallest rim round the bearing in each planet gear, in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "ring_min_rim_tooth_heights",
+   "attr": "ring_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "cpg_params.json",
+    "block": "cpg_3DP_design_parameters",
+    "key": "ring_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest ring rim behind the teeth, in tooth heights (getRingWallMM); null: fixed ring wall (3dp), metal 1.2 (AGMA backup ratio)"
   }
  ],
  "unused_config_blocks": [

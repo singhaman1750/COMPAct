@@ -59,6 +59,7 @@
         "sun_hub_clearance_multiple"                             : 4,
         "planet_bore"                                            : 10,
         "planet_min_rim_tooth_heights"                           : null,
+        "ring_min_rim_tooth_heights"                             : null,
         "sun_shaft_bearing_ID"                                   : 8,
         "sun_shaft_bearing_OD"                                   : 16,
         "sun_coupler_hub_thickness"                              : 4,
@@ -96,6 +97,8 @@
         "sec_carrier_thickness"                                  : 3,
         "sun_coupler_hub_thickness"                              : 3,
         "Motor_case_thickness"                                   : 2,
-        "base_plate_thickness"                                   : 2.5
+        "base_plate_thickness"                                   : 2.5,
+        "ringRadialWidthMM"                                      : 3,
+        "ring_min_rim_tooth_heights"                             : 1.2
     }
 }
