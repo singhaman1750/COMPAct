@@ -39,8 +39,8 @@ def test_planet_hole_and_bearings(material, planet_hole_mm):
 
 def test_metal_golden_mass():
     # 802 g before M1 (21/54/30/105: the 30-tooth small planet can't hold a 12 mm bearing with a rim);
-    # 811 g after M1, 788 g with the 2 mm motor-to-case gap (M2)
-    assert build("metal").getMassKG_3DP() * 1000 == pytest.approx(788.3, abs=1)
+    # 811 g after M1, 788 g with the 2 mm motor-to-case gap (M2), 762 g with thinner plates (M3)
+    assert build("metal").getMassKG_3DP() * 1000 == pytest.approx(761.5, abs=1)
 
 
 @pytest.mark.parametrize("Np_b, Np_s, holds", [(58, 35, True), (58, 32, True), (58, 31, False), (31, 58, False)])

@@ -32,6 +32,11 @@ Numbers are metal, re-optimised at 6, 8, 10, 12 and 15:1 for U8_Lite and MN8014.
   from its base. 3dp keeps 5 mm.
   - The case is 6 mm smaller in diameter (U8_Lite 102.1 → 96.1 mm, MN8014 102.8 → 96.8 mm) and
     22–39 g lighter, with the same gears and width. U8_Lite 10:1 811 → **788 g**.
+- **M3 done (2026-11-28): plates**, as in SSPG: secondary carrier (`sec_carrier_thickness`,
+  aluminium) 5 → **3 mm**, sun hub (`sun_coupler_hub_thickness`, steel) 4 → **3 mm**; the output
+  bearing retainer stays 2 mm. 3dp keeps 5 / 4 / 2 mm.
+  - The housing step `case_dist` and the sun are shorter: the actuator is **3 mm narrower** and
+    27–29 g lighter, with the same gears. U8_Lite 10:1 788 → **762 g**, 64.55 → 61.55 mm.
 
 ## Results
 
@@ -40,6 +45,8 @@ Numbers are metal, re-optimised at 6, 8, 10, 12 and 15:1 for U8_Lite and MN8014.
 | U8_Lite before | 700 | 772 | 802 | 906 | 1000 |
 | U8_Lite M1 | 748 | 764 | 811 | 978 | 991 |
 | U8_Lite M2 | 726 | 742 | 788 | 956 | 968 |
+| U8_Lite M3 | 699 | 716 | 762 | 926 | 939 |
 | MN8014 before | 923 | 999 | 1077 | 1244 | 1256 |
 | MN8014 M1 | 916 | 991 | 1069 | 1235 | 1244 |
 | MN8014 M2 | 893 | 968 | 1045 | 1210 | 1216 |
+| MN8014 M3 | 866 | 941 | 1017 | 1181 | 1186 |

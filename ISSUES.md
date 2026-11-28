@@ -132,7 +132,8 @@ Per type:
   12–18 g lighter; at 6.5:1 the exact-ratio set now fits, 766 → 815 g); M5, M6, M8 not doing
 - [ ] CPG — M1 done (two MR128 per planet kept, 12 mm hole, rim check on both planet gears; 802 → 811 g
   at U8_Lite 10:1, [docs/metal_cpg_mass.md](docs/metal_cpg_mass.md)); M2 done (motor-to-case gap 2 mm;
-  811 → 788 g, case 6 mm smaller)
+  811 → 788 g, case 6 mm smaller); M3 done (secondary carrier and sun hub 3 mm, retainer kept 2 mm;
+  788 → 762 g, 3 mm narrower)
 - [ ] WPG
 - [ ] DSPG
 - [ ] ISSPG inside
