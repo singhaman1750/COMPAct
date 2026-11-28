@@ -37,6 +37,11 @@ Numbers are metal, re-optimised at 6, 8, 10, 12 and 15:1 for U8_Lite and MN8014.
   bearing retainer stays 2 mm. 3dp keeps 5 / 4 / 2 mm.
   - The housing step `case_dist` and the sun are shorter: the actuator is **3 mm narrower** and
     27–29 g lighter, with the same gears. U8_Lite 10:1 788 → **762 g**, 64.55 → 61.55 mm.
+- **M4 done (2026-11-28): motor case**, as in SSPG: case wall (`Motor_case_thickness`) 2.5 → **2 mm**
+  and base plate (`base_plate_thickness`) 4 → **2.5 mm**, machined aluminium; the case mounting
+  surface stays 4 mm. 3dp keeps 2.5 / 4 / 4 mm.
+  - The case is 1 mm smaller in diameter and the actuator 1.5 mm narrower; 43–48 g lighter with
+    the same gears. U8_Lite 10:1 762 → **717 g**, 61.55 → 60.05 mm.
 
 ## Results
 
@@ -46,7 +51,9 @@ Numbers are metal, re-optimised at 6, 8, 10, 12 and 15:1 for U8_Lite and MN8014.
 | U8_Lite M1 | 748 | 764 | 811 | 978 | 991 |
 | U8_Lite M2 | 726 | 742 | 788 | 956 | 968 |
 | U8_Lite M3 | 699 | 716 | 762 | 926 | 939 |
+| U8_Lite M4 | 654 | 671 | 717 | 881 | 894 |
 | MN8014 before | 923 | 999 | 1077 | 1244 | 1256 |
 | MN8014 M1 | 916 | 991 | 1069 | 1235 | 1244 |
 | MN8014 M2 | 893 | 968 | 1045 | 1210 | 1216 |
 | MN8014 M3 | 866 | 941 | 1017 | 1181 | 1186 |
+| MN8014 M4 | 818 | 893 | 969 | 1133 | 1138 |

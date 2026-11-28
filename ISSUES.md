@@ -133,7 +133,8 @@ Per type:
 - [ ] CPG — M1 done (two MR128 per planet kept, 12 mm hole, rim check on both planet gears; 802 → 811 g
   at U8_Lite 10:1, [docs/metal_cpg_mass.md](docs/metal_cpg_mass.md)); M2 done (motor-to-case gap 2 mm;
   811 → 788 g, case 6 mm smaller); M3 done (secondary carrier and sun hub 3 mm, retainer kept 2 mm;
-  788 → 762 g, 3 mm narrower)
+  788 → 762 g, 3 mm narrower); M4 done (case wall 2 mm, base plate 2.5 mm, mounting surface kept
+  4 mm; 762 → 717 g, 1.5 mm narrower)
 - [ ] WPG
 - [ ] DSPG
 - [ ] ISSPG inside

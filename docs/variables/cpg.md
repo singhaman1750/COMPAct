@@ -82,7 +82,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 6 | `sec_carrier_thickness` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `sec_carrier_thickness` |  | high | secondary carrier plate (3dp 5 mm; metal 3 mm: aluminium, planet pin load shared by the two carrier plates); sets case_dist, the sun length and the actuator width |
 | 7 | `sun_coupler_hub_thickness` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `sun_coupler_hub_thickness` |  | high | sun hub that bolts to the motor (3dp 4 mm; metal 3 mm: steel, motor torque on 4 M4 screws); sets case_dist and the actuator width |
 | 8 | `clearance_sun_coupler_sec_carrier` | clearance | cpg_params.json → cpg_3DP_design_parameters → `clearance_sun_coupler_sec_carrier` |  | high | constant from the SSPG 3DP design parameters |
-| 9 | `Motor_case_thickness` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `Motor_case_thickness` |  | high | constant from the SSPG 3DP design parameters |
+| 9 | `Motor_case_thickness` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `Motor_case_thickness` |  | high | motor case wall (3dp 2.5 mm; metal 2 mm: machined aluminium tube, output torque about 1 MPa shear); sets the case diameter and mass |
 | 10 | `output_mounting_nut_depth` | fastener size | cpg_params.json → cpg_3DP_design_parameters → `output_mounting_nut_depth` |  | high | constant from the SSPG 3DP design parameters |
 | 11 | `case_mounting_bolt_depth` | fastener size | cpg_params.json → cpg_3DP_design_parameters → `case_mounting_bolt_depth` |  | high | constant from the SSPG 3DP design parameters |
 | 12 | `ring_to_chamfer_clearance` | clearance | cpg_params.json → cpg_3DP_design_parameters → `ring_to_chamfer_clearance` |  | high | constant from the SSPG 3DP design parameters |
@@ -92,7 +92,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 16 | `pattern_num_bulge` | feature size | cpg_params.json → cpg_3DP_design_parameters → `pattern_num_bulge` |  | high | constant for the decorative/grip pattern on the case |
 | 17 | `pattern_depth` | feature size | cpg_params.json → cpg_3DP_design_parameters → `pattern_depth` |  | high | constant for the decorative/grip pattern on the case |
 | 18 | `case_mounting_nut_clearance` | clearance | cpg_params.json → cpg_3DP_design_parameters → `case_mounting_nut_clearance` |  | high | constant from the SSPG 3DP design parameters |
-| 19 | `base_plate_thickness` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `base_plate_thickness` |  | high | constant from the SSPG 3DP design parameters |
+| 19 | `base_plate_thickness` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `base_plate_thickness` |  | high | motor case end plate the motor bolts to (3dp 4 mm; metal 2.5 mm: aluminium, M3 driver holes tapped, 5 threads); sets the actuator width and case mass |
 | 20 | `case_mounting_surface_height` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `case_mounting_surface_height` |  | high | constant from the SSPG 3DP design parameters |
 | 21 | `central_hole_offset_from_motor_mount_PCD` | feature size | cpg_params.json → cpg_3DP_design_parameters → `central_hole_offset_from_motor_mount_PCD` |  | high | constant from the SSPG 3DP design parameters |
 | 22 | `air_flow_hole_offset` | feature size | cpg_params.json → cpg_3DP_design_parameters → `air_flow_hole_offset` |  | high | constant from the SSPG 3DP design parameters |
