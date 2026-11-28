@@ -23,9 +23,9 @@ Confidence:
 |---|---|---|
 | Input | 18 | 2 |
 | Optimisation | 5 | 1 |
-| Fixed | 42 | 25 |
+| Fixed | 42 | 26 |
 | Dependent | 54 | 4 |
-| **Total** | **119** | **32** |
+| **Total** | **119** | **33** |
 
 CAD variables by confidence: high 119, medium 0, low 0
 
@@ -110,7 +110,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 34 | `standard_bearing_insertion_chamfer` | feature size | cpg_params.json → cpg_3DP_design_parameters → `standard_bearing_insertion_chamfer` |  | high | constant from the SSPG 3DP design parameters |
 | 35 | `planet_bearing_OD` | bearing (chosen part) | cpg_params.json → cpg_3DP_design_parameters → `planet_bearing_OD` |  | high | constant from the SSPG 3DP design parameters |
 | 36 | `planet_bearing_width` | bearing (chosen part) | cpg_params.json → cpg_3DP_design_parameters → `planet_bearing_width` |  | high | constant from the SSPG 3DP design parameters |
-| 37 | `planet_bore` | planet part | cpg_params.json → cpg_3DP_design_parameters → `planet_bore` |  | high | constant planet bore from the SSPG 3DP design parameters |
+| 37 | `planet_bore` | planet part | cpg_params.json → cpg_3DP_design_parameters → `planet_bore` |  | high | planet hole for the bearings (3dp 10; metal 12, the planet bearings' outer diameter); planet mass |
 | 38 | `sun_shaft_bearing_ID` | bearing (chosen part) | cpg_params.json → cpg_3DP_design_parameters → `sun_shaft_bearing_ID` |  | high | constant from the SSPG 3DP design parameters |
 | 39 | `sun_central_bolt_dia` | fastener size | cpg_params.json → cpg_3DP_design_parameters → `sun_central_bolt_dia` |  | high | constant from the SSPG 3DP design parameters |
 | 40 | `bearing_retainer_thickness` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `bearing_retainer_thickness` |  | high | constant from the SSPG 3DP design parameters |
@@ -176,7 +176,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 53 | `alpha_p_s` | formula | `(sqrt(dp_p_s**2 - db_p_s**2) / db_p_s) * 180 / pi - pressure_angle_rad * 180 / pi` | dp_p_s, db_p_s, pressure_angle_rad | high | involute angle used to draw the tooth |
 | 54 | `beta_p_s` | formula | `(360 / (4 * Np_s) - alpha_p_s) * 2` | Np_s, alpha_p_s | high | tooth angle used to draw the tooth |
 
-## Used by the code, not written to the CAD file (32)
+## Used by the code, not written to the CAD file (33)
 
 | # | Variable | Sub-type | Source / formula | Depends on | Confidence | Why |
 |---|---|---|---|---|---|---|
@@ -212,6 +212,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 30 | `MAX_GB_DIA_MULT_FACTOR` | search bound | cpg_params.json → cpg_optimization_parameters → `MAX_GB_DIA_MULT_FACTOR` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 31 | `MAX_GB_DIA_MULT_FACTOR_SMALL_MOTOR` | search bound | cpg_params.json → cpg_optimization_parameters → `MAX_GB_DIA_MULT_FACTOR_SMALL_MOTOR` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 32 | `SMALL_MOTOR_DIA_MM` | search bound | cpg_params.json → cpg_optimization_parameters → `SMALL_MOTOR_DIA_MM` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 33 | `planet_min_rim_tooth_heights` | constraint constant | cpg_params.json → cpg_3DP_design_parameters → `planet_min_rim_tooth_heights` |  | high | smallest rim round the bearing in each planet gear, in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio) |
 
 ## Config blocks CPG doesn't read
 

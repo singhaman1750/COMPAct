@@ -1,0 +1,38 @@
+# Metal CPG: realistic values
+
+The CPG part of ISSUES.md, "Metal: realistic values, one gearbox type at a time" (SSPG was first:
+[metal_sspg_mass.md](metal_sspg_mass.md)). Every change is metal only: the values are in
+`cpg_params.json`, `cpg_metal_design_parameters`; 3dp results and the CAD files are bit-identical,
+and metal has no CAD model.
+
+Numbers are metal, re-optimised at 6, 8, 10, 12 and 15:1 for U8_Lite and MN8014.
+
+## Status
+
+- **M1 done (2026-11-28): planet bearings and rim check.** The planets keep the 3dp layout:
+  two 8 × 12 × 3.5 mm bearings (MR128) per planet, one in each planet gear, with a 1 mm gap, so
+  each gear is at least 4 mm wide. Their mass, about 1 g each (0.95–0.99 g in catalogues), is
+  what the mass model already counts. Metal changes:
+  - The planet hole is the bearings' 12 mm outer diameter (`planet_bore` 10 → 12).
+  - New rim check (`planet_min_rim_tooth_heights` 1.2, `planetHoldsBearingConstraint`): the root
+    circle of **both** planet gears must hold the 12 mm bearing with a rim of 1.2 tooth heights
+    (AGMA backup ratio, as in SSPG). At module 0.5 each gear needs at least 32 teeth. 3dp has no
+    check (null).
+  - The other options looked at: one 688 (8 × 16 × 5 mm) in the big gear only (it forces the
+    big gear to 5 mm: about 35 g saved on average, sometimes heavier); one 685 (5 × 11 × 5 mm)
+    through both gears (about the same saving as this layout, but a 5 mm pin and a static
+    rating of about 280 N).
+  - Where the gears stay the same, 8–12 g lighter (the larger hole). Where the old gear set
+    can't hold the bearing the optimiser picks another one: U8_Lite 6:1 700 → 748 g,
+    10:1 (golden) 802 → **811 g** (21/58/35/114), 12:1 906 → 978 g.
+  - Known limit (not checked): the peak pin load per planet, about 290–1,000 N, against the two
+    bearings' static rating of about 540 N together (U8_Lite fits up to 12:1, MN8014 only at 6:1).
+
+## Results
+
+| Metal, g | 6:1 | 8:1 | 10:1 | 12:1 | 15:1 |
+|---|---|---|---|---|---|
+| U8_Lite before | 700 | 772 | 802 | 906 | 1000 |
+| U8_Lite M1 | 748 | 764 | 811 | 978 | 991 |
+| MN8014 before | 923 | 999 | 1077 | 1244 | 1256 |
+| MN8014 M1 | 916 | 991 | 1069 | 1235 | 1244 |

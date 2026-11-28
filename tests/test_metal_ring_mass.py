@@ -131,8 +131,9 @@ def test_cpg_3dp_casing_is_unchanged():
 
 
 def test_cpg_metal_optimum_gets_lighter():
-    """The re-recorded metal golden design: 21/54/30/105, module 0.5, at 802 g (1,032 g before)."""
-    assert build_cpg("metal", (21, 54, 30, 105, 0.5, 3)).getMassKG_3DP() == pytest.approx(0.802, abs=0.001)
+    """The re-recorded metal golden design: 21/58/35/114, module 0.5, at 811 g (1,032 g before the steel
+    ring split; 802 g with 21/54/30/105 before the planet rim check, test_cpg_metal_planet_bearing.py)."""
+    assert build_cpg("metal", (21, 58, 35, 114, 0.5, 3)).getMassKG_3DP() == pytest.approx(0.811, abs=0.001)
 
 
 # ---- DSPG ----------------------------------------------------------------------------------------

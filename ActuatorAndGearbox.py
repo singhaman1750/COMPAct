@@ -627,8 +627,24 @@ class compoundPlanetaryGearbox:
         self.sCarrierExtrusionDiaMM       = design_parameters["sCarrierExtrusionDiaMM"]       # 8.0 # mm
         self.sCarrierExtrusionClearanceMM = design_parameters["sCarrierExtrusionClearanceMM"] # 1.0 # mm
 
+        # Planet rim round its bearings, in tooth heights (2.25 x module); None: not checked.
+        # Only set for CPG metal; other users of this class don't have the key.
+        self.planet_min_rim_tooth_heights = design_parameters.get("planet_min_rim_tooth_heights")
+        self.planet_bearing_OD            = design_parameters.get("planet_bearing_OD")
+
     def geometricConstraint(self):
         return ((self.Ns + self.NpBig) * self.moduleBig == (self.Nr - self.NpSmall) * self.moduleSmall)
+
+    # Each planet gear (big and small) holds a bearing: its root circle must hold the bearing with a
+    # rim of planet_min_rim_tooth_heights tooth heights (AGMA backup ratio, as in SSPG)
+    def planetHoldsBearingConstraint(self):
+        if self.planet_min_rim_tooth_heights is None:
+            return True
+        for Np, module in ((self.NpBig, self.moduleBig), (self.NpSmall, self.moduleSmall)):
+            min_rim = self.planet_min_rim_tooth_heights * 2.25 * module
+            if module * (Np - 2.5) < self.planet_bearing_OD + 2 * min_rim:
+                return False
+        return True
         
     def meshingConstraint(self):
         # TODO: This is a conservative approach. Later make it more general
@@ -10039,7 +10055,8 @@ class optimizationCompoundPlanetaryActuator:
                                         while Actuator.compoundPlanetaryGearbox.numPlanet <= self.NUM_PLANET_MAX:
                                             if (Actuator.compoundPlanetaryGearbox.geometricConstraint() and 
                                                 Actuator.compoundPlanetaryGearbox.meshingConstraint() and 
-                                                Actuator.compoundPlanetaryGearbox.noPlanetInterferenceConstraint()):
+                                                Actuator.compoundPlanetaryGearbox.noPlanetInterferenceConstraint() and
+                                                Actuator.compoundPlanetaryGearbox.planetHoldsBearingConstraint()):
                                                 self.totalFeasibleGearboxes += 1
                                                 # Fiter for the Gear Ratio
                                                 if (Actuator.compoundPlanetaryGearbox.gearRatio() >= self.gearRatioIter and 
@@ -10197,7 +10214,8 @@ class optimizationCompoundPlanetaryActuator:
                                         while Actuator.compoundPlanetaryGearbox.numPlanet <= self.NUM_PLANET_MAX:
                                             if (Actuator.compoundPlanetaryGearbox.geometricConstraint() and 
                                                 Actuator.compoundPlanetaryGearbox.meshingConstraint() and 
-                                                Actuator.compoundPlanetaryGearbox.noPlanetInterferenceConstraint()):
+                                                Actuator.compoundPlanetaryGearbox.noPlanetInterferenceConstraint() and
+                                                Actuator.compoundPlanetaryGearbox.planetHoldsBearingConstraint()):
                                                 self.totalFeasibleGearboxes += 1
                                                 # Fiter for the Gear Ratio
                                                 if (Actuator.compoundPlanetaryGearbox.gearRatio() >= self.gearRatioIter and 
