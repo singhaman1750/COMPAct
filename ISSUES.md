@@ -131,7 +131,8 @@ Per type:
   4 mm; 812 → 766 g, 1.5 mm narrower); M7 done (ring wall max(3 mm, 3.95 × module); 4–7:1
   12–18 g lighter; at 6.5:1 the exact-ratio set now fits, 766 → 815 g); M5, M6, M8 not doing
 - [ ] CPG — M1 done (two MR128 per planet kept, 12 mm hole, rim check on both planet gears; 802 → 811 g
-  at U8_Lite 10:1, [docs/metal_cpg_mass.md](docs/metal_cpg_mass.md))
+  at U8_Lite 10:1, [docs/metal_cpg_mass.md](docs/metal_cpg_mass.md)); M2 done (motor-to-case gap 2 mm;
+  811 → 788 g, case 6 mm smaller)
 - [ ] WPG
 - [ ] DSPG
 - [ ] ISSPG inside

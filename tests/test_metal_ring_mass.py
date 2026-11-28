@@ -119,7 +119,7 @@ def test_cpg_metal_ring_is_steel_and_the_housing_aluminium():
     assert a.ring_mass == pytest.approx(ring * 7850, rel=1e-9)
     assert a.gearbox_housing_mass == pytest.approx(housing * 2700, rel=1e-9)
     assert a.gearbox_casing_mass == pytest.approx(a.ring_mass + a.gearbox_housing_mass, rel=1e-12)
-    assert housing * (7850 - 2700) * 1000 == pytest.approx(226, abs=2)   # the saving on this gear set
+    assert housing * (7850 - 2700) * 1000 == pytest.approx(210, abs=2)   # the saving on this gear set (226 g before M2's smaller case)
 
 
 def test_cpg_3dp_casing_is_unchanged():
@@ -131,9 +131,10 @@ def test_cpg_3dp_casing_is_unchanged():
 
 
 def test_cpg_metal_optimum_gets_lighter():
-    """The re-recorded metal golden design: 21/58/35/114, module 0.5, at 811 g (1,032 g before the steel
-    ring split; 802 g with 21/54/30/105 before the planet rim check, test_cpg_metal_planet_bearing.py)."""
-    assert build_cpg("metal", (21, 58, 35, 114, 0.5, 3)).getMassKG_3DP() == pytest.approx(0.811, abs=0.001)
+    """The re-recorded metal golden design: 21/58/35/114, module 0.5, at 788 g (1,032 g before the steel
+    ring split; 802 g with 21/54/30/105 before the planet rim check, test_cpg_metal_planet_bearing.py;
+    811 g before the 2 mm motor-to-case gap)."""
+    assert build_cpg("metal", (21, 58, 35, 114, 0.5, 3)).getMassKG_3DP() == pytest.approx(0.788, abs=0.001)
 
 
 # ---- DSPG ----------------------------------------------------------------------------------------

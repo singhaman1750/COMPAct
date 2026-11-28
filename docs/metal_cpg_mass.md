@@ -27,6 +27,11 @@ Numbers are metal, re-optimised at 6, 8, 10, 12 and 15:1 for U8_Lite and MN8014.
     10:1 (golden) 802 → **811 g** (21/58/35/114), 12:1 906 → 978 g.
   - Known limit (not checked): the peak pin load per planet, about 290–1,000 N, against the two
     bearings' static rating of about 540 N together (U8_Lite fits up to 12:1, MN8014 only at 6:1).
+- **M2 done (2026-11-28): motor-to-case gap** (`clearance_motor_and_case_min`) 5 → **2 mm**, as in
+  SSPG: a machined case bore is concentric with the motor mount. Assumes the motor's wires leave
+  from its base. 3dp keeps 5 mm.
+  - The case is 6 mm smaller in diameter (U8_Lite 102.1 → 96.1 mm, MN8014 102.8 → 96.8 mm) and
+    22–39 g lighter, with the same gears and width. U8_Lite 10:1 811 → **788 g**.
 
 ## Results
 
@@ -34,5 +39,7 @@ Numbers are metal, re-optimised at 6, 8, 10, 12 and 15:1 for U8_Lite and MN8014.
 |---|---|---|---|---|---|
 | U8_Lite before | 700 | 772 | 802 | 906 | 1000 |
 | U8_Lite M1 | 748 | 764 | 811 | 978 | 991 |
+| U8_Lite M2 | 726 | 742 | 788 | 956 | 968 |
 | MN8014 before | 923 | 999 | 1077 | 1244 | 1256 |
 | MN8014 M1 | 916 | 991 | 1069 | 1235 | 1244 |
+| MN8014 M2 | 893 | 968 | 1045 | 1210 | 1216 |
