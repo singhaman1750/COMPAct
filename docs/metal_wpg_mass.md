@@ -31,3 +31,9 @@ at 10:1 for either motor).
   - The case is 6 mm smaller in diameter (U8_Lite 111.6 → 105.6 mm over the mounting ears, MN8014
     112.3 → 106.3 mm) and 17–18 g lighter, with the same gears and width. U8_Lite 20:1
     1,229 → **1,211 g**.
+- **M3 done (2026-11-29): plates**, as in SSPG and CPG: secondary carrier (`sec_carrier_thickness`,
+  aluminium) 5 → **3 mm**, sun hub (`sun_coupler_hub_thickness`, steel) 4 → **3 mm**; the output
+  bearing retainer stays 2 mm. 3dp keeps 5 / 4 / 2 mm.
+  - The housing step `case_dist` (6.5 → 3.5 mm) and the sun are shorter: the actuator is **3 mm
+    narrower** and 46–51 g lighter, with the same gears. U8_Lite 20:1 1,211 → **1,160 g**,
+    72.49 → 69.49 mm.

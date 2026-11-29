@@ -138,7 +138,8 @@ Per type:
   M5, M6, M8 not doing
 - [ ] WPG — M1 done (two MR128 per planet kept, 12 mm hole, rim check on both planet gears; 1,238 → 1,229 g
   at U8_Lite 20:1, [docs/metal_wpg_mass.md](docs/metal_wpg_mass.md)); M2 done (motor-to-case gap 2 mm;
-  1,229 → 1,211 g, case 6 mm smaller)
+  1,229 → 1,211 g, case 6 mm smaller); M3 done (secondary carrier and sun hub 3 mm, retainer kept 2 mm;
+  1,211 → 1,160 g, 3 mm narrower)
 - [ ] DSPG
 - [ ] ISSPG inside
 - [ ] ISSPG compact

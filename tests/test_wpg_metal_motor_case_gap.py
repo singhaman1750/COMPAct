@@ -20,4 +20,4 @@ def test_metal_case_is_smaller_by_twice_the_gap_change():
     a = build("metal")
     assert a.motor_case_OD_base == pytest.approx(102.1 - 2 * 3)
     assert a.Motor_case_OD_max == pytest.approx(111.6 - 2 * 3)
-    assert a.getMassKG_3DP() * 1000 == pytest.approx(1211.1, abs=1)   # 1229 g before M2
+    assert a.getMassKG_3DP() * 1000 == pytest.approx(1159.8, abs=1)   # 1229 g before M2; 1160 g after M3

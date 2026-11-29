@@ -110,7 +110,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 34 | `planet_shaft_step_offset` | planet part | wpg_params.json → wpg_3DP_design_parameters → `planet_shaft_step_offset` |  | high | constant from the WPG 3DP design parameters |
 | 35 | `pressure_angle` | gear standard | config.json → Gear_standard_parameters → `pressureAngleDEG` |  | high | gear standard, the same for every gearbox type |
 | 36 | `ring_radial_thickness` | wall thickness | wpg_params.json → wpg_3DP_design_parameters → `ringRadialWidthMMBig` |  | high | wall of the big ring gear; the same config key as the gearbox class (ring1RadialWidthMM) and maxGearboxDiameter |
-| 37 | `sec_carrier_thickness` | wall thickness | wpg_params.json → wpg_3DP_design_parameters → `sec_carrier_thickness` |  | high | constant from the WPG 3DP design parameters |
+| 37 | `sec_carrier_thickness` | wall thickness | wpg_params.json → wpg_3DP_design_parameters → `sec_carrier_thickness` |  | high | secondary carrier plate thickness (3dp 5; metal 3, aluminium); housing step case_dist, sun length and mass |
 | 38 | `small_ring_case_thickness` | wall thickness | wpg_params.json → wpg_3DP_design_parameters → `small_ring_case_thickness` |  | high | constant from the WPG 3DP design parameters |
 | 39 | `small_ring_output_wall_thickness` | wall thickness | wpg_params.json → wpg_3DP_design_parameters → `small_ring_output_wall_thickness` |  | high | constant from the WPG 3DP design parameters |
 | 40 | `small_ring_output_wall_to_bearing_shaft_attachement_hole_depth` | fastener size | wpg_params.json → wpg_3DP_design_parameters → `small_ring_output_wall_to_bearing_shaft_attachement_hole_depth` |  | high | constant from the WPG 3DP design parameters |
@@ -120,7 +120,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 44 | `standard_clearance_1_5mm` | clearance | wpg_params.json → wpg_3DP_design_parameters → `standard_clearance_1_5mm` |  | high | constant from the WPG 3DP design parameters |
 | 45 | `standard_fillet_1_5mm` | feature size | wpg_params.json → wpg_3DP_design_parameters → `standard_fillet_1_5mm` |  | high | constant from the WPG 3DP design parameters |
 | 46 | `sun_central_bolt_dia` | fastener size | wpg_params.json → wpg_3DP_design_parameters → `sun_central_bolt_dia` |  | high | constant from the WPG 3DP design parameters |
-| 47 | `sun_coupler_hub_thickness` | wall thickness | wpg_params.json → wpg_3DP_design_parameters → `sun_coupler_hub_thickness` |  | high | constant from the WPG 3DP design parameters |
+| 47 | `sun_coupler_hub_thickness` | wall thickness | wpg_params.json → wpg_3DP_design_parameters → `sun_coupler_hub_thickness` |  | high | sun hub thickness (3dp 4; metal 3, steel, part of the sun); housing step case_dist and sun mass |
 | 48 | `sun_shaft_bearing_ID` | bearing (chosen part) | wpg_params.json → wpg_3DP_design_parameters → `sun_shaft_bearing_ID` |  | high | constant from the WPG 3DP design parameters |
 | 49 | `sun_shaft_bearing_OD` | bearing (chosen part) | wpg_params.json → wpg_3DP_design_parameters → `sun_shaft_bearing_OD` |  | high | constant from the WPG 3DP design parameters |
 | 50 | `sun_shaft_bearing_width` | bearing (chosen part) | wpg_params.json → wpg_3DP_design_parameters → `sun_shaft_bearing_width` |  | high | constant from the WPG 3DP design parameters |

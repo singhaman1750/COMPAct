@@ -1703,7 +1703,7 @@
     "key": "sec_carrier_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the WPG 3DP design parameters"
+   "reason": "secondary carrier plate thickness (3dp 5; metal 3, aluminium); housing step case_dist, sun length and mass"
   },
   {
    "name": "small_ring_case_thickness",
@@ -1928,7 +1928,7 @@
     "key": "sun_coupler_hub_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the WPG 3DP design parameters"
+   "reason": "sun hub thickness (3dp 4; metal 3, steel, part of the sun); housing step case_dist and sun mass"
   },
   {
    "name": "sun_hub_dia",
