@@ -91,6 +91,7 @@
         "planet_bearing_OD"                                      : 12,
         "planet_bearing_width"                                   : 3.5,
         "planet_bore"                                            : 10,
+        "planet_min_rim_tooth_heights"                           : null,
 
         "gear_casing_thickness"                                  : 4,
         "carrier_thickness"                                      : 6,
@@ -113,5 +114,9 @@
 
         "tight_clearance_3DP"                                                        : 0.4,
         "loose_clearance_3DP"                                                        : 0.8
+    },
+    "wpg_metal_design_parameters":{
+        "planet_bore"                                            : 12,
+        "planet_min_rim_tooth_heights"                           : 1.2
     }
 }

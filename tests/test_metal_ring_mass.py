@@ -339,10 +339,11 @@ def test_wpg_3dp_rings_are_unchanged():
 
 
 def test_wpg_metal_optimum_gets_lighter():
-    """The old metal golden gear set drops from 1,748 g to 1,167 g; the re-recorded optimum
-    (56/48/36/152/140) is 1,238 g."""
-    assert build_wpg("metal").getMassKG_3DP() == pytest.approx(1.167, abs=0.001)
-    assert build_wpg("metal", WPG_NEW_METAL_DESIGN).getMassKG_3DP() == pytest.approx(1.238, abs=0.001)
+    """The old metal golden gear set drops from 1,748 g to 1,167 g with the steel ring split; the
+    re-recorded optimum (56/48/36/152/140) is 1,238 g. The 12 mm planet holes (M1,
+    test_wpg_metal_planet_bearing.py) take 10 and 9 g off."""
+    assert build_wpg("metal").getMassKG_3DP() == pytest.approx(1.157, abs=0.001)
+    assert build_wpg("metal", WPG_NEW_METAL_DESIGN).getMassKG_3DP() == pytest.approx(1.229, abs=0.001)
 
 
 # ---- INWPG ---------------------------------------------------------------------------------------

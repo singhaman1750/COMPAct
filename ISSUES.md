@@ -136,7 +136,8 @@ Per type:
   788 → 762 g, 3 mm narrower); M4 done (case wall 2 mm, base plate 2.5 mm, mounting surface kept
   4 mm; 762 → 717 g, 1.5 mm narrower); M7 done (ring wall max(3 mm, 3.95 × small module); 717 → 701 g);
   M5, M6, M8 not doing
-- [ ] WPG
+- [ ] WPG — M1 done (two MR128 per planet kept, 12 mm hole, rim check on both planet gears; 1,238 → 1,229 g
+  at U8_Lite 20:1, [docs/metal_wpg_mass.md](docs/metal_wpg_mass.md))
 - [ ] DSPG
 - [ ] ISSPG inside
 - [ ] ISSPG compact

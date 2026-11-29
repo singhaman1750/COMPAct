@@ -1,0 +1,28 @@
+# Metal WPG: realistic values
+
+The WPG part of ISSUES.md, "Metal: realistic values, one gearbox type at a time" (after SSPG,
+[metal_sspg_mass.md](metal_sspg_mass.md), and CPG, [metal_cpg_mass.md](metal_cpg_mass.md)). Every
+change is metal only: the values are in `wpg_params.json`, `wpg_metal_design_parameters`; 3dp
+results and the CAD files are bit-identical, and metal has no CAD model.
+
+Numbers are metal, re-optimised at 15, 20, 30 and 40:1 for U8_Lite and MN8014 (WPG has no design
+at 10:1 for either motor).
+
+## Status
+
+- **M1 done (2026-11-29): planet bearings and rim check**, as in CPG. The planets keep the 3dp
+  layout: two 8 × 12 × 3.5 mm bearings (MR128) per planet, one in each planet gear, about 1 g
+  each (what the mass model already counts). Metal changes:
+  - The planet hole is the bearings' 12 mm outer diameter (`planet_bore` 10 → 12).
+  - New rim check (`planet_min_rim_tooth_heights` 1.2, `planetHoldsBearingConstraint` on
+    `wolfromPlanetaryGearbox`): the root circle of **both** planet gears must hold the 12 mm
+    bearing with a rim of 1.2 tooth heights. At module 0.5 each gear needs at least 32 teeth.
+    3dp has no check (null).
+  - Where the gears stay the same, 9–25 g lighter (the larger hole). Where the old gear set
+    can't hold the bearing the optimiser picks another one: U8_Lite 15:1 1,089 → 1,142 g
+    (40/56/32), MN8014 20:1 1,450 → 1,473 g (45/40/30, module 0.6). U8_Lite 20:1 (golden)
+    1,238 → **1,229 g**, same gears.
+  - Known limit (not checked): the planet carrier carries no torque, so each planet is pushed
+    one way at the big gear and the other way at the small gear, and each of its two bearings
+    takes about the small-ring tooth force: about 320–620 N for U8_Lite and 560–1,100 N for
+    MN8014 at peak torque, against a static rating of roughly 270 N per MR128.

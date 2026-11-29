@@ -23,9 +23,9 @@ Confidence:
 |---|---|---|
 | Input | 18 | 2 |
 | Optimisation | 5 | 1 |
-| Fixed | 52 | 29 |
+| Fixed | 52 | 30 |
 | Dependent | 68 | 4 |
-| **Total** | **143** | **36** |
+| **Total** | **143** | **37** |
 
 CAD variables by confidence: high 143, medium 0, low 0
 
@@ -104,7 +104,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 28 | `pattern_offset_from_motor_case_OD_base` | feature size | wpg_params.json → wpg_3DP_design_parameters → `pattern_offset_from_motor_case_OD_base` |  | high | constant from the WPG 3DP design parameters |
 | 29 | `planet_bearing_OD` | bearing (chosen part) | wpg_params.json → wpg_3DP_design_parameters → `planet_bearing_OD` |  | high | constant from the WPG 3DP design parameters |
 | 30 | `planet_bearing_width` | bearing (chosen part) | wpg_params.json → wpg_3DP_design_parameters → `planet_bearing_width` |  | high | constant from the WPG 3DP design parameters |
-| 31 | `planet_bore` | planet part | wpg_params.json → wpg_3DP_design_parameters → `planet_bore` |  | high | constant from the WPG 3DP design parameters |
+| 31 | `planet_bore` | planet part | wpg_params.json → wpg_3DP_design_parameters → `planet_bore` |  | high | planet hole for the bearings (3dp 10; metal 12, the planet bearings' outer diameter); planet mass |
 | 32 | `planet_pin_bolt_dia` | fastener size | wpg_params.json → wpg_3DP_design_parameters → `planet_pin_bolt_dia` |  | high | constant from the WPG 3DP design parameters |
 | 33 | `planet_shaft_dia` | planet part | wpg_params.json → wpg_3DP_design_parameters → `planet_shaft_dia` |  | high | constant from the WPG 3DP design parameters |
 | 34 | `planet_shaft_step_offset` | planet part | wpg_params.json → wpg_3DP_design_parameters → `planet_shaft_step_offset` |  | high | constant from the WPG 3DP design parameters |
@@ -200,7 +200,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 67 | `sun_central_bolt_socket_head_dia` | lookup | `nuts_and_bolts_dimensions(bolt_dia=sun_central_bolt_dia, bolt_type=socket_head)` → bolt_head_dia | sun_central_bolt_dia | high | standard socket-head fastener size for the chosen bolt diameter |
 | 68 | `sun_hub_dia` | formula | `motor_output_hole_PCD + motor_output_hole_CSK_OD + standard_clearance_1_5mm * 2 if motor_output_hole_PCD + motor_output_hole_CSK_OD + standard_clearance_1_5mm * 2 > module * Ns + 2 * module else module * Ns + 2 * module` | motor_output_hole_PCD, motor_output_hole_CSK_OD, standard_clearance_1_5mm, module, Ns | high | sun coupler hub: sized to the motor's output holes (plus a margin), or to the sun's tip circle when that is larger |
 
-## Used by the code, not written to the CAD file (36)
+## Used by the code, not written to the CAD file (37)
 
 | # | Variable | Sub-type | Source / formula | Depends on | Confidence | Why |
 |---|---|---|---|---|---|---|
@@ -240,6 +240,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 34 | `MAX_GB_DIA_MULT_FACTOR` | search bound | wpg_params.json → wpg_optimization_parameters → `MAX_GB_DIA_MULT_FACTOR` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 35 | `MAX_GB_DIA_MULT_FACTOR_SMALL_MOTOR` | search bound | wpg_params.json → wpg_optimization_parameters → `MAX_GB_DIA_MULT_FACTOR_SMALL_MOTOR` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 36 | `SMALL_MOTOR_DIA_MM` | search bound | wpg_params.json → wpg_optimization_parameters → `SMALL_MOTOR_DIA_MM` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 37 | `planet_min_rim_tooth_heights` | constraint constant | wpg_params.json → wpg_3DP_design_parameters → `planet_min_rim_tooth_heights` |  | high | smallest rim round the bearing in each planet gear, in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio) |
 
 ## Config blocks WPG doesn't read
 

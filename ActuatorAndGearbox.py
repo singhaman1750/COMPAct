@@ -1180,6 +1180,10 @@ class wolfromPlanetaryGearbox:
         self.planetMinDistanceMM  = design_parameters["planetMinDistanceMM"]    # mm
         self.ringRadialWidthSmall = design_parameters["ringRadialWidthMMSmall"] # ringRadialWidthSmall
         self.ringRadialWidthBig   = design_parameters["ringRadialWidthMMBig"]   # ringRadialWidthBig
+        # Planet rim round its bearings, in tooth heights (2.25 x module); None: not checked.
+        # Only set for WPG metal; other users of this class don't have the key.
+        self.planet_min_rim_tooth_heights = design_parameters.get("planet_min_rim_tooth_heights")
+        self.planet_bearing_OD            = design_parameters.get("planet_bearing_OD")
         # self.carrierWidthMM     = carrierWidthMM
         
         #------------------------------
@@ -1202,6 +1206,17 @@ class wolfromPlanetaryGearbox:
     
     def noPlanetInterferenceConstraint(self):
         return 2*(self.Ns + self.NpBig)*self.moduleBig*np.sin(np.pi/self.numPlanet) >= 2*self.moduleBig*self.NpBig + self.planetMinDistanceMM
+
+    # Each planet gear holds one of the planet's bearings: its root circle must leave a rim of
+    # planet_min_rim_tooth_heights tooth heights round the bearing (AGMA backup ratio). WPG metal only.
+    def planetHoldsBearingConstraint(self):
+        if self.planet_min_rim_tooth_heights is None:
+            return True
+        for Np, module in ((self.NpBig, self.moduleBig), (self.NpSmall, self.moduleSmall)):
+            min_rim = self.planet_min_rim_tooth_heights * 2.25 * module
+            if module * (Np - 2.5) < self.planet_bearing_OD + 2 * min_rim:
+                return False
+        return True
 
     def getMassKG(self):
         # Volume of the Sun gear
@@ -10485,7 +10500,8 @@ class optimizationWolfromPlanetaryActuator:
                                         while Actuator.wolfromPlanetaryGearbox.numPlanet <= self.NUM_PLANET_MAX:
                                             if (Actuator.wolfromPlanetaryGearbox.geometricConstraint() and 
                                                 Actuator.wolfromPlanetaryGearbox.meshingConstraint() and 
-                                                Actuator.wolfromPlanetaryGearbox.noPlanetInterferenceConstraint()):
+                                                Actuator.wolfromPlanetaryGearbox.noPlanetInterferenceConstraint() and
+                                                Actuator.wolfromPlanetaryGearbox.planetHoldsBearingConstraint()):
                                                 self.totalFeasibleGearboxes += 1
                                                 # Fiter for the Gear Ratio
                                                 if (Actuator.wolfromPlanetaryGearbox.gearRatio() >= self.gearRatioIter and 
@@ -10644,7 +10660,8 @@ class optimizationWolfromPlanetaryActuator:
                                         while Actuator.wolfromPlanetaryGearbox.numPlanet <= self.NUM_PLANET_MAX:
                                             if (Actuator.wolfromPlanetaryGearbox.geometricConstraint() and 
                                                 Actuator.wolfromPlanetaryGearbox.meshingConstraint() and 
-                                                Actuator.wolfromPlanetaryGearbox.noPlanetInterferenceConstraint()):
+                                                Actuator.wolfromPlanetaryGearbox.noPlanetInterferenceConstraint() and
+                                                Actuator.wolfromPlanetaryGearbox.planetHoldsBearingConstraint()):
                                                 self.totalFeasibleGearboxes += 1
                                                 # Fiter for the Gear Ratio
                                                 if (Actuator.wolfromPlanetaryGearbox.gearRatio() >= self.gearRatioIter and 
