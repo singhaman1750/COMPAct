@@ -21,4 +21,4 @@ def test_metal_case_is_smaller_by_twice_the_gap_change():
     # (the case wall is 0.5 mm thinner since M4)
     assert a.motor_case_OD_base == pytest.approx(102.1 - 2 * 3 - 2 * 0.5)
     assert a.Motor_case_OD_max == pytest.approx(111.6 - 2 * 3 - 2 * 0.5)
-    assert a.getMassKG_3DP() * 1000 == pytest.approx(1087.7, abs=1)   # 1229 g before M2; 1088 g after M4
+    assert a.getMassKG_3DP() * 1000 == pytest.approx(1058.6, abs=1)   # 1229 g before M2; 1059 g after M4b

@@ -343,9 +343,9 @@ def test_wpg_metal_optimum_gets_lighter():
     re-recorded optimum (56/48/36/152/140) is 1,238 g. The 12 mm planet holes (M1,
     test_wpg_metal_planet_bearing.py) take 10 and 9 g off, the 2 mm motor-to-case gap (M2) 17 and 18 g,
     the 3 mm plates (M3) 45 and 51 g, the 4 mm carrier (M3b) 24 and 28 g,
-    the thinner case (M4) 44 g."""
-    assert build_wpg("metal").getMassKG_3DP() == pytest.approx(1.027, abs=0.001)
-    assert build_wpg("metal", WPG_NEW_METAL_DESIGN).getMassKG_3DP() == pytest.approx(1.088, abs=0.001)
+    the thinner case (M4) 44 g, the 2 mm gearbox housing wall (M4b) 28 and 29 g."""
+    assert build_wpg("metal").getMassKG_3DP() == pytest.approx(0.999, abs=0.001)
+    assert build_wpg("metal", WPG_NEW_METAL_DESIGN).getMassKG_3DP() == pytest.approx(1.059, abs=0.001)
 
 
 # ---- INWPG ---------------------------------------------------------------------------------------

@@ -123,6 +123,7 @@
         "sun_coupler_hub_thickness"                              : 3,
         "carrier_thickness"                                      : 4,
         "Motor_case_thickness"                                   : 2,
-        "base_plate_thickness"                                   : 2.5
+        "base_plate_thickness"                                   : 2.5,
+        "gearbox_casing_thickness"                               : 2
     }
 }

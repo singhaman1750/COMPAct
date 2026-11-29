@@ -47,3 +47,8 @@ at 10:1 for either motor).
   case mounting surface stays 4 mm. 3dp keeps 2.5 / 4 / 4 mm.
   - The case is 1 mm smaller in diameter and the actuator 1.5 mm narrower; 44–47 g lighter with
     the same gears. U8_Lite 20:1 1,132 → **1,088 g**, 67.49 → 65.99 mm.
+- **M4b done (2026-11-29): gearbox housing wall** round the big ring (`gearbox_casing_thickness`)
+  4 → **2 mm**, machined aluminium as the motor case wall; WPG only. It is the spacer wall's
+  thickness and half of it is in the output bearing holder's height; only the mass model uses it
+  (not the CAD file). 3dp keeps 4 mm.
+  - 26–45 g lighter with the same gears and width. U8_Lite 20:1 1,088 → **1,059 g**.

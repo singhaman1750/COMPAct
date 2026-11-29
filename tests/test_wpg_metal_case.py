@@ -18,7 +18,7 @@ def test_case_thicknesses_per_material(material, wall, base_plate, mounting_surf
 def test_metal_case_is_smaller_narrower_and_lighter():
     # before M4 (2.5 mm wall, 4 mm base plate): case 96.1 mm, 67.49 mm wide, 1132 g
     a = build("metal")
-    assert a.getMassKG_3DP() * 1000 == pytest.approx(1087.7, abs=1)
+    assert a.getMassKG_3DP() * 1000 == pytest.approx(1058.6, abs=1)   # with M4b's 2 mm housing wall
     a.setVariables()
     assert a.motor_case_OD_base == pytest.approx(96.1 - 2 * 0.5)
     assert a.actuator_width == pytest.approx(67.49 - 1.5, abs=0.01)

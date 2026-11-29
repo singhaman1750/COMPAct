@@ -2317,7 +2317,7 @@
     "key": "gearbox_casing_thickness"
    },
    "confidence": "high",
-   "reason": "gearbox casing wall, read by the actuator class; used by the mass model, not written to the CAD file"
+   "reason": "gearbox housing wall round the big ring (3dp 4; metal 2, machined aluminium, as the motor case wall), read by the actuator class; used by the mass model, not written to the CAD file"
   },
   {
    "name": "small_ring_gear_casing_thickness",
