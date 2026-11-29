@@ -117,6 +117,7 @@
     },
     "wpg_metal_design_parameters":{
         "planet_bore"                                            : 12,
-        "planet_min_rim_tooth_heights"                           : 1.2
+        "planet_min_rim_tooth_heights"                           : 1.2,
+        "clearance_motor_and_case_min"                           : 2
     }
 }

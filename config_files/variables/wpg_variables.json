@@ -2150,7 +2150,7 @@
     "key": "clearance_motor_and_case_min"
    },
    "confidence": "high",
-   "reason": "the configured gap between the big ring's wall and the motor case (clearance_motor_and_case), used by the CAD and the mass code"
+   "reason": "the configured gap between the big ring's wall and the motor case (clearance_motor_and_case), used by the CAD and the mass code (3dp 5; metal 2, a machined case bore is concentric with the motor mount)"
   },
   {
    "name": "case_mounting_hole_wall_overlap",

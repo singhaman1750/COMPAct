@@ -26,3 +26,8 @@ at 10:1 for either motor).
     one way at the big gear and the other way at the small gear, and each of its two bearings
     takes about the small-ring tooth force: about 320–620 N for U8_Lite and 560–1,100 N for
     MN8014 at peak torque, against a static rating of roughly 270 N per MR128.
+- **M2 done (2026-11-29): motor-to-case gap** (`clearance_motor_and_case_min`) 5 → **2 mm**, as in
+  SSPG and CPG: a machined case bore is concentric with the motor mount. 3dp keeps 5 mm.
+  - The case is 6 mm smaller in diameter (U8_Lite 111.6 → 105.6 mm over the mounting ears, MN8014
+    112.3 → 106.3 mm) and 17–18 g lighter, with the same gears and width. U8_Lite 20:1
+    1,229 → **1,211 g**.

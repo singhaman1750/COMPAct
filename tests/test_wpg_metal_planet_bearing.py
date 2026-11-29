@@ -3,31 +3,9 @@
 12 mm outer diameter, and a rim check makes sure both planet gears can hold them (as in CPG).
 3D-printed mode keeps the 10 mm hole and no rim check (the golden baselines check that bit for bit).
 """
-import sys
-from pathlib import Path
-
 import pytest
 
-REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO))
-
-import gearbox_runner  # noqa: E402
-
-# The WPG metal golden design (U8_Lite, 20:1): Ns, Np_b, Np_s, module_b, module_s, planets
-DESIGN = (56, 48, 36, 0.5, 0.5, 4)
-
-
-def build(material, design=DESIGN):
-    actuator, _ = gearbox_runner.build("wpg", "U8_Lite", material)
-    gb = actuator.wolfromPlanetaryGearbox
-    Ns, Np_b, Np_s, m_b, m_s, n = design
-    gb.setNs(Ns), gb.setNpBig(Np_b), gb.setNpSmall(Np_s)
-    gb.setNrBig(Ns + 2 * Np_b), gb.setNrSmall(Ns + Np_b + Np_s)
-    gb.setModuleBig(m_b), gb.setModuleSmall(m_s), gb.setNumPlanet(n)
-    actuator.setVariables()        # as the optimiser's fresh actuator: CAD values before the widths
-    actuator.updateFacewidth()
-    actuator.getMassKG_3DP()
-    return actuator
+from wpg_metal_design import build
 
 
 @pytest.mark.parametrize("material, planet_hole_mm", [("3dp", 10), ("metal", 12)])
@@ -41,8 +19,9 @@ def test_planet_hole_and_bearings(material, planet_hole_mm):
 
 
 def test_metal_golden_mass():
-    # 1238 g before M1 (the same gear set: 48 and 36 teeth hold the bearing; the 12 mm holes take 9 g)
-    assert build("metal").getMassKG_3DP() * 1000 == pytest.approx(1228.6, abs=1)
+    # 1238 g before M1 (the same gear set: 48 and 36 teeth hold the bearing; the 12 mm holes take 9 g):
+    # 1229 g after M1, 1211 g with the 2 mm motor-to-case gap (M2)
+    assert build("metal").getMassKG_3DP() * 1000 == pytest.approx(1211.1, abs=1)
 
 
 @pytest.mark.parametrize("Np_b, Np_s, holds", [(48, 36, True), (48, 32, True), (48, 31, False), (31, 48, False)])
