@@ -144,7 +144,12 @@ Per type:
   M4b done (gearbox housing wall 2 mm; 1,088 → 1,059 g); M7 done (both ring walls max(3 mm, 3.95 × module),
   big-ring floor in the mass model, max-diameter rule +4 mm; 1,059 → 902 g with a 76.2 mm output bearing;
   MN8014 20:1 and 30:1 pick heavier, narrower sets under today's cost weights); M5, M6, M8 not doing
-- [ ] DSPG
+- [x] DSPG — M1 done (one 688 per planet in both stages, 16 mm hole, rim check; planets 8 → 5 mm;
+  1,241 → 1,200 g at U8_Lite 20:1, [docs/metal_dspg_mass.md](docs/metal_dspg_mass.md)); M2 done (motor-to-case
+  gap 2 mm; 1,200 → 1,163 g); M3 done (both secondary carriers and the sun hub 3 mm; 1,163 → 1,095 g,
+  5 mm narrower); M4 done (case wall 2 mm, base plate 2.5 mm; 1,095 → 1,049 g); M7 done (each stage's
+  ring wall max(3 mm, 3.95 × its module), ring-fits check; 1,049 → 993 g); stage-2 pin load over the
+  688 rating (noted); M5, M6, M8 not doing
 - [ ] ISSPG inside
 - [ ] ISSPG compact
 - [ ] ICPG

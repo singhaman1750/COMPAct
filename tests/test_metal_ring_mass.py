@@ -140,9 +140,9 @@ def test_cpg_metal_optimum_gets_lighter():
 
 
 # ---- DSPG ----------------------------------------------------------------------------------------
-# The metal golden design (U8_Lite, 20:1), per stage: Ns, Np, Nr, module, planets. The split does not
-# change the optimum here, only its mass.
-DSPG_METAL_DESIGN = ((33, 45, 123, 0.5, 3), (27, 30, 87, 0.6, 3))
+# The metal golden design (U8_Lite, 20:1), per stage: Ns, Np, Nr, module, planets (since the one-bearing
+# planets, test_dspg_metal_planet_bearing.py; 33/45/123 m0.5 and 27/30/87 m0.6 before).
+DSPG_METAL_DESIGN = ((25, 32, 89, 0.7, 3), (26, 31, 88, 0.7, 3))
 
 
 def build_dspg(material, design=DSPG_METAL_DESIGN):
@@ -156,10 +156,10 @@ def build_dspg(material, design=DSPG_METAL_DESIGN):
 
 
 def dspg_ring_volume_m3(a, stage):
-    """The steel ring of one stage: ring PCD (Nr x module) to + 2 x ring_radial_thickness, fw_r + clearance_planet long."""
+    """The steel ring of one stage: ring PCD (Nr x module) to + 2 x the stage's ring wall, fw_r + clearance_planet long."""
     s = getattr(a.doubleStagePlanetaryGearbox, f"Stage{stage}")
     ring_id = s.Nr * s.module
-    ring_od = ring_id + 2 * a.ring_radial_thickness
+    ring_od = ring_id + 2 * a.getRingWallMM(stage)
     return math.pi / 4 * (ring_od ** 2 - ring_id ** 2) * (s.fwRingMM + a.clearance_planet) * 1e-9
 
 
@@ -199,8 +199,10 @@ def test_dspg_3dp_casing_is_unchanged(stage):
 
 
 def test_dspg_metal_optimum_gets_lighter():
-    """The re-recorded metal golden design (same gear sets) at 1,241 g, against 1,743 g before the split."""
-    assert build_dspg("metal").getMassKG_3DP() == pytest.approx(1.241, abs=0.001)
+    """The re-recorded metal golden design (1,743 g before the split; 1,241 g with the 33/45/123 +
+    27/30/87 sets before the one-bearing planets; the later steps in dspg_metal_design.GOLDEN_G)."""
+    from dspg_metal_design import GOLDEN_G
+    assert build_dspg("metal").getMassKG_3DP() * 1000 == pytest.approx(GOLDEN_G, abs=1)
 
 
 # ---- INSSPG --------------------------------------------------------------------------------------
