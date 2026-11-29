@@ -881,16 +881,17 @@
   },
   {
    "name": "a1_ring_radial_thickness",
-   "attr": "ring_radial_thickness",
-   "category": "fixed",
-   "subtype": "wall thickness",
-   "source": {
-    "file": "dspg_params.json",
-    "block": "dspg_design_parameters_3DP",
-    "key": "ring_radial_thickness"
-   },
+   "attr": "ring_radial_thickness1",
+   "category": "dependent",
+   "subtype": "formula",
+   "formula": "ring_radial_thickness if ring_min_rim_tooth_heights is None else (ring_radial_thickness if ring_radial_thickness > 1.25 * a1_module + ring_min_rim_tooth_heights * 2.25 * a1_module else 1.25 * a1_module + ring_min_rim_tooth_heights * 2.25 * a1_module)",
+   "depends_on": [
+    "ring_radial_thickness",
+    "ring_min_rim_tooth_heights",
+    "a1_module"
+   ],
    "confidence": "high",
-   "reason": "constant from the DSPG 3DP design parameters (one value for both stages)"
+   "reason": "stage-1 ring gear wall from the pitch circle (getRingWallMM): 3dp the fixed ring_radial_thickness; metal at least ring_radial_thickness, or the dedendum plus a rim of ring_min_rim_tooth_heights tooth heights with the stage's own module; also the stage's steel ring mass"
   },
   {
    "name": "a1_ring_OD",
@@ -1688,7 +1689,7 @@
    "attr": "stg1_stg2_mounting_extra_width",
    "category": "dependent",
    "subtype": "formula",
-   "formula": "0 if (a2_Nr * a2_module + a1_ring_radial_thickness * 2 + a1_stg1_stg2_allen_socket_head_dia) / 2 + a1_standard_clearance_1_5mm * 2 + a1_stg1_stg2_allen_socket_head_dia / 2 - (a1_bearing_OD + a1_bearing_mount_thickness * 2) / 2 < 0 else (a2_Nr * a2_module + a1_ring_radial_thickness * 2 + a1_stg1_stg2_allen_socket_head_dia) / 2 + a1_standard_clearance_1_5mm * 2 + a1_stg1_stg2_allen_socket_head_dia / 2 - (a1_bearing_OD + a1_bearing_mount_thickness * 2) / 2",
+   "formula": "0 if (a2_Nr * a2_module + a2_ring_radial_thickness * 2 + a1_stg1_stg2_allen_socket_head_dia) / 2 + a1_standard_clearance_1_5mm * 2 + a1_stg1_stg2_allen_socket_head_dia / 2 - (a1_bearing_OD + a1_bearing_mount_thickness * 2) / 2 < 0 else (a2_Nr * a2_module + a2_ring_radial_thickness * 2 + a1_stg1_stg2_allen_socket_head_dia) / 2 + a1_standard_clearance_1_5mm * 2 + a1_stg1_stg2_allen_socket_head_dia / 2 - (a1_bearing_OD + a1_bearing_mount_thickness * 2) / 2",
    "depends_on": [
     "a1_stg1_stg2_allen_socket_head_dia",
     "a1_bearing_OD",
@@ -1696,7 +1697,7 @@
     "a1_bearing_mount_thickness",
     "a2_Nr",
     "a2_module",
-    "a1_ring_radial_thickness"
+    "a2_ring_radial_thickness"
    ],
    "confidence": "high",
    "reason": "computed by the code: 0 if (a2_Nr * a2_module + a1_ring_radial_thickness * 2 + a1_stg1_stg2_allen_socket_head_dia) / 2 + a1_standard_clearance_1_5mm * 2 + a1_stg1_stg2_allen_socket_head_dia / 2 - (a1_bearing_OD + a1_bearing_mount_thickness * 2) / 2 < 0 else (a2_Nr * a2_module + a1_ring_radial_thickness * 2 + a1_stg1_stg2_allen_socket_head_dia) / 2 + a1_standard_clearance_1_5mm * 2 + a1_stg1_stg2_allen_socket_head_dia / 2 - (a1_bearing_OD + a1_bearing_mount_thickness * 2) / 2"
@@ -2416,28 +2417,28 @@
   },
   {
    "name": "a2_ring_radial_thickness",
-   "attr": "ring_radial_thickness",
-   "category": "fixed",
-   "subtype": "wall thickness",
-   "source": {
-    "file": "dspg_params.json",
-    "block": "dspg_design_parameters_3DP",
-    "key": "ring_radial_thickness"
-   },
+   "attr": "ring_radial_thickness2",
+   "category": "dependent",
+   "subtype": "formula",
+   "formula": "ring_radial_thickness if ring_min_rim_tooth_heights is None else (ring_radial_thickness if ring_radial_thickness > 1.25 * a2_module + ring_min_rim_tooth_heights * 2.25 * a2_module else 1.25 * a2_module + ring_min_rim_tooth_heights * 2.25 * a2_module)",
+   "depends_on": [
+    "ring_radial_thickness",
+    "ring_min_rim_tooth_heights",
+    "a2_module"
+   ],
    "confidence": "high",
-   "reason": "same value as a1_ring_radial_thickness (the CAD writes it under both stage prefixes); constant from the DSPG 3DP design parameters (one value for both stages)",
-   "alias_of": "a1_ring_radial_thickness"
+   "reason": "stage-2 ring gear wall from the pitch circle (getRingWallMM): 3dp the fixed ring_radial_thickness; metal at least ring_radial_thickness, or the dedendum plus a rim of ring_min_rim_tooth_heights tooth heights with the stage's own module; also the stage's steel ring mass"
   },
   {
    "name": "a2_ring_OD",
    "attr": "ring_OD2",
    "category": "dependent",
    "subtype": "formula",
-   "formula": "a2_Nr * a2_module + a1_ring_radial_thickness * 2",
+   "formula": "a2_Nr * a2_module + a2_ring_radial_thickness * 2",
    "depends_on": [
     "a2_Nr",
     "a2_module",
-    "a1_ring_radial_thickness"
+    "a2_ring_radial_thickness"
    ],
    "confidence": "high",
    "reason": "ring gear outer diameter"
@@ -3668,7 +3669,7 @@
    "attr": "stg1_stg2_mounting_extra_width",
    "category": "dependent",
    "subtype": "formula",
-   "formula": "0 if (a2_Nr * a2_module + a1_ring_radial_thickness * 2 + a1_stg1_stg2_allen_socket_head_dia) / 2 + a1_standard_clearance_1_5mm * 2 + a1_stg1_stg2_allen_socket_head_dia / 2 - (a1_bearing_OD + a1_bearing_mount_thickness * 2) / 2 < 0 else (a2_Nr * a2_module + a1_ring_radial_thickness * 2 + a1_stg1_stg2_allen_socket_head_dia) / 2 + a1_standard_clearance_1_5mm * 2 + a1_stg1_stg2_allen_socket_head_dia / 2 - (a1_bearing_OD + a1_bearing_mount_thickness * 2) / 2",
+   "formula": "0 if (a2_Nr * a2_module + a2_ring_radial_thickness * 2 + a1_stg1_stg2_allen_socket_head_dia) / 2 + a1_standard_clearance_1_5mm * 2 + a1_stg1_stg2_allen_socket_head_dia / 2 - (a1_bearing_OD + a1_bearing_mount_thickness * 2) / 2 < 0 else (a2_Nr * a2_module + a2_ring_radial_thickness * 2 + a1_stg1_stg2_allen_socket_head_dia) / 2 + a1_standard_clearance_1_5mm * 2 + a1_stg1_stg2_allen_socket_head_dia / 2 - (a1_bearing_OD + a1_bearing_mount_thickness * 2) / 2",
    "depends_on": [
     "a1_stg1_stg2_allen_socket_head_dia",
     "a1_bearing_OD",
@@ -3676,7 +3677,7 @@
     "a1_bearing_mount_thickness",
     "a2_Nr",
     "a2_module",
-    "a1_ring_radial_thickness"
+    "a2_ring_radial_thickness"
    ],
    "confidence": "high",
    "reason": "same value as a1_stg1_stg2_mounting_extra_width (the CAD writes it under both stage prefixes); computed by the code: 0 if (a2_Nr * a2_module + a1_ring_radial_thickness * 2 + a1_stg1_stg2_allen_socket_head_dia) / 2 + a1_standard_clearance_1_5mm * 2 + a1_stg1_stg2_allen_socket_head_dia / 2 - (a1_bearing_OD + a1_bearing_mount_thickness * 2) / 2 < 0 else (a2_Nr * a2_module + a1_ring_radial_thickness * 2 + a1_stg1_stg2_allen_socket_head_dia) / 2 + a1_standard_clearance_1_5mm * 2 + a1_stg1_stg2_allen_socket_head_dia / 2 - (a1_bearing_OD + a1_bearing_mount_thickness * 2) / 2",
@@ -3802,6 +3803,32 @@
    },
    "confidence": "high",
    "reason": "smallest rim round the bearing in each planet of both stages, in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "ring_radial_thickness",
+   "attr": "ring_radial_thickness",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "dspg_params.json",
+    "block": "dspg_design_parameters_3DP",
+    "key": "ring_radial_thickness"
+   },
+   "confidence": "high",
+   "reason": "smallest ring gear wall from the pitch circle, both stages (3dp 5 mm, the ring wall; metal 3 mm, the minimum: machined steel ring); used by getRingWallMM and the max-diameter rule"
+  },
+  {
+   "name": "ring_min_rim_tooth_heights",
+   "attr": "ring_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "dspg_params.json",
+    "block": "dspg_design_parameters_3DP",
+    "key": "ring_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest ring rim behind the teeth, both stages, in tooth heights (getRingWallMM, ringFitsConstraint); null: fixed ring wall (3dp), metal 1.2 (AGMA backup ratio)"
   },
   {
    "name": "sun_hub_clearance_multiple",

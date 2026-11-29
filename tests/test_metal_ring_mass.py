@@ -156,10 +156,10 @@ def build_dspg(material, design=DSPG_METAL_DESIGN):
 
 
 def dspg_ring_volume_m3(a, stage):
-    """The steel ring of one stage: ring PCD (Nr x module) to + 2 x ring_radial_thickness, fw_r + clearance_planet long."""
+    """The steel ring of one stage: ring PCD (Nr x module) to + 2 x the stage's ring wall, fw_r + clearance_planet long."""
     s = getattr(a.doubleStagePlanetaryGearbox, f"Stage{stage}")
     ring_id = s.Nr * s.module
-    ring_od = ring_id + 2 * a.ring_radial_thickness
+    ring_od = ring_id + 2 * a.getRingWallMM(stage)
     return math.pi / 4 * (ring_od ** 2 - ring_id ** 2) * (s.fwRingMM + a.clearance_planet) * 1e-9
 
 

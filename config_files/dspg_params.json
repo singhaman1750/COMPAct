@@ -54,6 +54,7 @@
         "sCarrierExtrusionDiaMM_Stg2"                             : 12,
         "sCarrierExtrusionClearanceMM_Stg2"                       : 2,
         "ring_radial_thickness"                                   : 5,
+        "ring_min_rim_tooth_heights"                              : null,
         "planetMinDistanceMM"                                     : 5,
         "clearance_planet"                                        : 1.5,
         "standard_clearance_1_5mm"                                : 1.5,
@@ -143,6 +144,8 @@
         "sec_carrier_thickness2"     : 3,
         "sun_coupler_hub_thickness1" : 3,
         "Motor_case_thickness"       : 2,
-        "base_plate_thickness"       : 2.5
+        "base_plate_thickness"       : 2.5,
+        "ring_radial_thickness"      : 3,
+        "ring_min_rim_tooth_heights" : 1.2
     }
 }
