@@ -1950,14 +1950,20 @@ class doubleStagePlanetaryGearbox:
             "sCarrierExtrusionDiaMM"       : design_parameters["sCarrierExtrusionDiaMM_Stg1"],
             "sCarrierExtrusionClearanceMM" : design_parameters["sCarrierExtrusionClearanceMM_Stg1"],
             "ringRadialWidthMM"            : design_parameters["ring_radial_thickness"], 
-            "planetMinDistanceMM"          : design_parameters["planetMinDistanceMM"]
+            "planetMinDistanceMM"          : design_parameters["planetMinDistanceMM"],
+            # Planet rim check (metal); None (3dp): no check
+            "planet_min_rim_tooth_heights" : design_parameters.get("planet_min_rim_tooth_heights"),
+            "planet_bearing_OD"            : design_parameters.get("planet_bearing_OD1")
         }
 
         dspg_stg2_parameters = {
             "sCarrierExtrusionDiaMM"       : design_parameters["sCarrierExtrusionDiaMM_Stg2"],
             "sCarrierExtrusionClearanceMM" : design_parameters["sCarrierExtrusionClearanceMM_Stg2"],
             "ringRadialWidthMM"            : design_parameters["ring_radial_thickness"], 
-            "planetMinDistanceMM"          : design_parameters["planetMinDistanceMM"]
+            "planetMinDistanceMM"          : design_parameters["planetMinDistanceMM"],
+            # Planet rim check (metal); None (3dp): no check
+            "planet_min_rim_tooth_heights" : design_parameters.get("planet_min_rim_tooth_heights"),
+            "planet_bearing_OD"            : design_parameters.get("planet_bearing_OD2")
         }
 
         self.densityGears     = densityGears
@@ -2048,6 +2054,10 @@ class doubleStagePlanetaryGearbox:
 
     def noPlanetInterferenceConstraint(self):
         return (self.noPlanetInterferenceConstraintStg1() and self.noPlanetInterferenceConstraintStg2())
+
+    # Both stages' planets hold their bearing with a rim (metal); always True in 3dp.
+    def planetHoldsBearingConstraint(self):
+        return (self.Stage1.planetHoldsBearingConstraint() and self.Stage2.planetHoldsBearingConstraint())
 
     def noPlanetInterferenceConstraintStg1(self):
         Ns1        = self.Stage1.Ns
@@ -6867,6 +6877,9 @@ class doubleStagePlanetaryActuator:
         self.case_mounting_hole_wall_overlap            = self.design_params["case_mounting_hole_wall_overlap"] # 0.5
         self.bearing_mount_wall_bolt_dia_multiple       = self.design_params["bearing_mount_wall_bolt_dia_multiple"] # 2
         self.planet_bearing_gap                         = self.design_params["planet_bearing_gap"] # 1.0
+        self.planet_bearings_per_planet                 = self.design_params["planet_bearings_per_planet"] # 2
+        self.planet_bearing_mass_kg                     = self.design_params["planet_bearing_mass_kg"] # 0.001
+        self.planet_min_rim_tooth_heights               = self.design_params["planet_min_rim_tooth_heights"] # None (3dp), 1.2 (metal)
         self.sun_hub_clearance_multiple                 = self.design_params["sun_hub_clearance_multiple"] # 4
 
         ## --------------------------------------------------------------------
@@ -8738,12 +8751,16 @@ class doubleStagePlanetaryActuator:
         bMin_ring_mit2   = (self.FOS * Ft2 * qe2 * qk2 / (self.doubleStagePlanetaryGearbox.Stage2.maxGearAllowableStressPa * module2 * 0.001))
 
         #------------- Contraint in planet to accomodate its bearings------------------------------------------
-        if (bMin_planet_mit1 * 1000 < (self.planet_bearing_width1*2 + self.planet_bearing_gap)) : 
-            bMin_planet_mit1 = (self.planet_bearing_width1*2 + self.planet_bearing_gap) / 1000
+        n_bearings = self.planet_bearings_per_planet
+        planet_bearings_width1 = n_bearings * self.planet_bearing_width1 + (n_bearings - 1) * self.planet_bearing_gap
+        if (bMin_planet_mit1 * 1000 < planet_bearings_width1) : 
+            bMin_planet_mit1 = planet_bearings_width1 / 1000
             bMin_ring_mit1 = bMin_planet_mit1 # FT on both are same
 
-        if (bMin_planet_mit2 * 1000 < (self.planet_bearing_width2*2 + self.planet_bearing_gap)) : 
-            bMin_planet_mit2 = (self.planet_bearing_width2*2 + self.planet_bearing_gap) / 1000
+        n_bearings = self.planet_bearings_per_planet
+        planet_bearings_width2 = n_bearings * self.planet_bearing_width2 + (n_bearings - 1) * self.planet_bearing_gap
+        if (bMin_planet_mit2 * 1000 < planet_bearings_width2) : 
+            bMin_planet_mit2 = planet_bearings_width2 / 1000
             bMin_ring_mit2 = bMin_planet_mit2 # FT on both are same
 
 
@@ -9025,8 +9042,8 @@ class doubleStagePlanetaryActuator:
         #--------------------------------------
         # Mass: dspg_planet_bearing
         #--------------------------------------
-        planet_bearing_mass          = 1 * 0.001 # kg
-        planet_bearing_num           = numPlanet * 2
+        planet_bearing_mass          = self.planet_bearing_mass_kg # kg
+        planet_bearing_num           = numPlanet * self.planet_bearings_per_planet
         planet_bearing_combined_mass = planet_bearing_mass * planet_bearing_num
 
         #--------------------------------------
@@ -9275,8 +9292,8 @@ class doubleStagePlanetaryActuator:
         #--------------------------------------
         # Mass: dspg_planet_bearing
         #--------------------------------------
-        planet_bearing_mass          = 1 * 0.001 # kg
-        planet_bearing_num           = numPlanet * 2
+        planet_bearing_mass          = self.planet_bearing_mass_kg # kg
+        planet_bearing_num           = numPlanet * self.planet_bearings_per_planet
         planet_bearing_combined_mass = planet_bearing_mass * planet_bearing_num
 
 
@@ -11068,13 +11085,15 @@ class optimizationDoubleStagePlanetaryActuator:
                                            self.NUM_PLANET_STAGE1_MIN, self.NUM_PLANET_STAGE1_MAX, Actuator.maxGearboxDiameter,
                                            lambda: (gearbox.Stage1.geometricConstraint()
                                                     and gearbox.Stage1.meshingConstraint()
-                                                    and gearbox.noPlanetInterferenceConstraintStg1()))
+                                                    and gearbox.noPlanetInterferenceConstraintStg1()
+                                                    and gearbox.Stage1.planetHoldsBearingConstraint()))
             stage2_designs = stage_designs(gearbox.Stage2, self.MODULE_STAGE2_MIN, self.MODULE_STAGE2_MAX,
                                            self.NUM_TEETH_SUN_MIN, self.NUM_TEETH_PLANET_MIN,
                                            self.NUM_PLANET_STAGE2_MIN, self.NUM_PLANET_STAGE2_MAX, Actuator.maxGearboxDiameter,
                                            lambda: (gearbox.Stage2.geometricConstraint()
                                                     and gearbox.Stage2.meshingConstraint()
-                                                    and gearbox.noPlanetInterferenceConstraintStg2()))
+                                                    and gearbox.noPlanetInterferenceConstraintStg2()
+                                                    and gearbox.Stage2.planetHoldsBearingConstraint()))
 
             while self.gearRatioIter <= self.GEAR_RATIO_MAX:
                 opt_done  = 0
@@ -11255,7 +11274,8 @@ class optimizationDoubleStagePlanetaryActuator:
                                                         #print("Before Constraints", cntrIterBeforeCons)
                                                         if (Actuator.doubleStagePlanetaryGearbox.geometricConstraint() and 
                                                             Actuator.doubleStagePlanetaryGearbox.meshingConstraint() and 
-                                                            Actuator.doubleStagePlanetaryGearbox.noPlanetInterferenceConstraint()):
+                                                            Actuator.doubleStagePlanetaryGearbox.noPlanetInterferenceConstraint() and
+                                                            Actuator.doubleStagePlanetaryGearbox.planetHoldsBearingConstraint()):
                                                             self.totalFeasibleGearboxes += 1
                                                             # Fiter for the Gear Ratio
                                                             if (Actuator.doubleStagePlanetaryGearbox.gearRatio() >= self.gearRatioIter and 

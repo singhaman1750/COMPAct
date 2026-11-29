@@ -456,7 +456,7 @@
    "attr": "fw_r1",
    "category": "dependent",
    "subtype": "stress rule",
-   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < 2 x planet_bearing_width + planet_bearing_gap (two bearings in the planet), b is raised to that value; fw_r = b",
+   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < planet_bearings_per_planet x planet_bearing_width + (planet_bearings_per_planet - 1) x planet_bearing_gap (the planet's bearings), b is raised to that value; fw_r = b",
    "depends_on": [
     "a1_module",
     "a1_Ns",
@@ -469,10 +469,11 @@
     "FOS",
     "serviceFactor",
     "a1_planet_bearing_width",
-    "planet_bearing_gap"
+    "planet_bearing_gap",
+    "planet_bearings_per_planet"
    ],
    "confidence": "high",
-   "reason": "stage-1 ring face width from the tooth-stress rule (the planet width is a copy), raised to hold the two planet bearings; fixed by the optimisation variables, the motor torque, the gear material and the safety factors"
+   "reason": "stage-1 ring face width from the tooth-stress rule (the planet width is a copy), raised to hold the planet bearings; fixed by the optimisation variables, the motor torque, the gear material and the safety factors"
   },
   {
    "name": "a1_alpha_r",
@@ -1434,7 +1435,7 @@
     "key": "planet_bearing_OD1"
    },
    "confidence": "high",
-   "reason": "constant from the DSPG 3DP design parameters"
+   "reason": "planet bearing outer diameter (3dp 12, MR128; metal 16, 688); metal: the planet rim check"
   },
   {
    "name": "a1_planet_bearing_width",
@@ -1447,7 +1448,7 @@
     "key": "planet_bearing_width1"
    },
    "confidence": "high",
-   "reason": "constant from the DSPG 3DP design parameters"
+   "reason": "planet bearing width (3dp 3.5, MR128; metal 5, 688); with the bearings per planet it sets the smallest face width"
   },
   {
    "name": "a1_planet_bore",
@@ -1460,7 +1461,7 @@
     "key": "planet_bore1"
    },
    "confidence": "high",
-   "reason": "constant from the DSPG 3DP design parameters"
+   "reason": "planet hole for its bearing (3dp 10; metal 16, the 688 bearing's outer diameter); planet mass"
   },
   {
    "name": "a1_sun_shaft_bearing_ID",
@@ -1962,7 +1963,7 @@
    "attr": "fw_r2",
    "category": "dependent",
    "subtype": "stress rule",
-   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque x stage-1 gear ratio / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < 2 x planet_bearing_width + planet_bearing_gap (two bearings in the planet), b is raised to that value; fw_r = b",
+   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque x stage-1 gear ratio / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < planet_bearings_per_planet x planet_bearing_width + (planet_bearings_per_planet - 1) x planet_bearing_gap (the planet's bearings), b is raised to that value; fw_r = b",
    "depends_on": [
     "a2_module",
     "a2_Ns",
@@ -1977,10 +1978,11 @@
     "FOS",
     "serviceFactor",
     "a2_planet_bearing_width",
-    "planet_bearing_gap"
+    "planet_bearing_gap",
+    "planet_bearings_per_planet"
    ],
    "confidence": "high",
-   "reason": "stage-2 ring face width from the tooth-stress rule (the planet width is a copy), raised to hold the two planet bearings; fixed by the optimisation variables, the motor torque, the gear material and the safety factors"
+   "reason": "stage-2 ring face width from the tooth-stress rule (the planet width is a copy), raised to hold the planet bearings; fixed by the optimisation variables, the motor torque, the gear material and the safety factors"
   },
   {
    "name": "a2_alpha_r",
@@ -3296,7 +3298,7 @@
     "key": "planet_bearing_OD2"
    },
    "confidence": "high",
-   "reason": "constant from the DSPG 3DP design parameters"
+   "reason": "planet bearing outer diameter (3dp 12, MR128; metal 16, 688); metal: the planet rim check"
   },
   {
    "name": "a2_planet_bearing_width",
@@ -3309,7 +3311,7 @@
     "key": "planet_bearing_width2"
    },
    "confidence": "high",
-   "reason": "constant from the DSPG 3DP design parameters"
+   "reason": "planet bearing width (3dp 3.5, MR128; metal 5, 688); with the bearings per planet it sets the smallest face width"
   },
   {
    "name": "a2_planet_bore",
@@ -3322,7 +3324,7 @@
     "key": "planet_bore2"
    },
    "confidence": "high",
-   "reason": "constant from the DSPG 3DP design parameters"
+   "reason": "planet hole for its bearing (3dp 10; metal 16, the 688 bearing's outer diameter); planet mass"
   },
   {
    "name": "a2_sun_shaft_bearing_ID",
@@ -3761,6 +3763,45 @@
    },
    "confidence": "high",
    "reason": "axial gap between the two planet bearings in a planet; with the bearing width it sets the smallest planet and ring widths of both stages; one key for both stages (decided 2026-10-31)"
+  },
+  {
+   "name": "planet_bearings_per_planet",
+   "attr": "planet_bearings_per_planet",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "dspg_params.json",
+    "block": "dspg_design_parameters_3DP",
+    "key": "planet_bearings_per_planet"
+   },
+   "confidence": "high",
+   "reason": "bearings inside each planet, both stages (3dp 2, metal 1); sets the smallest planet (and ring) face width and the bearing count in the mass"
+  },
+  {
+   "name": "planet_bearing_mass_kg",
+   "attr": "planet_bearing_mass_kg",
+   "category": "fixed",
+   "subtype": "bearing (chosen part)",
+   "source": {
+    "file": "dspg_params.json",
+    "block": "dspg_design_parameters_3DP",
+    "key": "planet_bearing_mass_kg"
+   },
+   "confidence": "high",
+   "reason": "mass of one planet bearing, both stages (3dp 1 g as before; metal: NSK 688ADD, 4.02 g)"
+  },
+  {
+   "name": "planet_min_rim_tooth_heights",
+   "attr": "planet_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "dspg_params.json",
+    "block": "dspg_design_parameters_3DP",
+    "key": "planet_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest rim round the bearing in each planet of both stages, in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio)"
   },
   {
    "name": "sun_hub_clearance_multiple",

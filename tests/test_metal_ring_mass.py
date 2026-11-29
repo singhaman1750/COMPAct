@@ -140,9 +140,9 @@ def test_cpg_metal_optimum_gets_lighter():
 
 
 # ---- DSPG ----------------------------------------------------------------------------------------
-# The metal golden design (U8_Lite, 20:1), per stage: Ns, Np, Nr, module, planets. The split does not
-# change the optimum here, only its mass.
-DSPG_METAL_DESIGN = ((33, 45, 123, 0.5, 3), (27, 30, 87, 0.6, 3))
+# The metal golden design (U8_Lite, 20:1), per stage: Ns, Np, Nr, module, planets (since the one-bearing
+# planets, test_dspg_metal_planet_bearing.py; 33/45/123 m0.5 and 27/30/87 m0.6 before).
+DSPG_METAL_DESIGN = ((25, 32, 89, 0.7, 3), (26, 31, 88, 0.7, 3))
 
 
 def build_dspg(material, design=DSPG_METAL_DESIGN):
@@ -199,8 +199,9 @@ def test_dspg_3dp_casing_is_unchanged(stage):
 
 
 def test_dspg_metal_optimum_gets_lighter():
-    """The re-recorded metal golden design (same gear sets) at 1,241 g, against 1,743 g before the split."""
-    assert build_dspg("metal").getMassKG_3DP() == pytest.approx(1.241, abs=0.001)
+    """The re-recorded metal golden design at 1,200 g (1,743 g before the split; 1,241 g with the
+    33/45/123 + 27/30/87 sets before the one-bearing planets)."""
+    assert build_dspg("metal").getMassKG_3DP() == pytest.approx(1.200, abs=0.001)
 
 
 # ---- INSSPG --------------------------------------------------------------------------------------

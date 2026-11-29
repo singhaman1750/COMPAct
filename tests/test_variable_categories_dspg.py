@@ -183,17 +183,21 @@ def test_bearing_mount_wall_multiple_comes_from_the_config(monkeypatch, tmp_path
 
 def test_planet_bearing_gap_comes_from_the_config(monkeypatch, tmp_path):
     """planet_bearing_gap (config) sets the smallest planet and ring widths of both stages: two bearings
-    and the gap. On the metal golden design both stages' rings sit at that minimum (2 x 3.5 + 1.0 = 8.0 mm);
-    a 3.0 mm gap makes every ring and planet width 10.0, leaves the sun widths alone and changes nothing
-    outside the downstream chain."""
+    and the gap. On the metal golden design with the 3dp layout (two 3.5 mm bearings per planet) both
+    stages' rings sit at that minimum (2 x 3.5 + 1.0 = 8.0 mm); a 3.0 mm gap makes every ring and planet
+    width 10.0, leaves the sun widths alone and changes nothing outside the downstream chain. Metal
+    itself has one bearing per planet, so the gap does not matter there (5.0 mm, the bearing)."""
+    two = dict(planet_bearings_per_planet=2, planet_bearing_width1=3.5, planet_bearing_width2=3.5)
     def run(gap, folder):
         folder.mkdir()
         actuator, _, _, onshape = design(monkeypatch, folder, "dspg__U8_Lite__20__metal")
-        if gap is not None:
-            onshape = rerun(actuator, folder, planet_bearing_gap=gap).items()
-        return {n: float(x) for n, x in onshape}
+        if gap is None:
+            return {n: float(x) for n, x in onshape}
+        return rerun(actuator, folder, planet_bearing_gap=gap, **two)
 
-    base, more = run(None, tmp_path / "a"), run(3.0, tmp_path / "b")
+    metal = run(None, tmp_path / "m")
+    assert metal["a1_fw_r"] == metal["a2_fw_r"] == 5.0
+    base, more = run(1.0, tmp_path / "a"), run(3.0, tmp_path / "b")
     assert base["a1_fw_r"] == base["a1_fw_p"] == base["a2_fw_r"] == base["a2_fw_p"] == 8.0
     assert max(base["a1_fw_s_calc"], base["a2_fw_s_calc"]) < 8.0                          # at the bearing minimum
     assert more["a1_fw_r"] == more["a1_fw_p"] == more["a2_fw_r"] == more["a2_fw_p"] == 10.0
