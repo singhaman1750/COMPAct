@@ -22,8 +22,9 @@ def test_metal_golden_mass():
     # 1238 g before M1 (the same gear set: 48 and 36 teeth hold the bearing; the 12 mm holes take 9 g):
     # 1229 g after M1, 1211 g with the 2 mm motor-to-case gap (M2), 1160 g with thinner plates (M3),
     # 1132 g with the 4 mm carrier (M3b), 1088 g with the thinner case (M4),
-    # 1059 g with the 2 mm gearbox housing wall (M4b)
-    assert build("metal").getMassKG_3DP() * 1000 == pytest.approx(1058.6, abs=1)
+    # 1059 g with the 2 mm gearbox housing wall (M4b),
+    # 902 g with the 3 mm ring walls (M7: a 76.2 mm output bearing instead of 80 mm)
+    assert build("metal").getMassKG_3DP() * 1000 == pytest.approx(901.6, abs=1)
 
 
 @pytest.mark.parametrize("Np_b, Np_s, holds", [(48, 36, True), (48, 32, True), (48, 31, False), (31, 48, False)])

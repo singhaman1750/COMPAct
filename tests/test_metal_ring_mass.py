@@ -290,12 +290,18 @@ def build_wpg(material, design=WPG_OLD_METAL_DESIGN):
 
 
 def wpg_ring_volumes_m3(a):
-    """The two steel rings: ring gear 1 from its PCD to bearing_ID + 6 (the mass model's ring_gear1_OD),
-    fw_r_b long; ring gear 2 from its PCD to + 2 x module + 2 x small_ring_case_thickness, fw_r_s long."""
+    """The two steel rings: ring gear 1 from its PCD to bearing_ID + 6 (the mass model's ring_gear1_OD;
+    metal: at least PCD + 2 x getRingWallBigMM()), fw_r_b long; ring gear 2 from its PCD to + 2 x module
+    + 2 x small_ring_case_thickness (metal: + 2 x getRingWallSmallMM()), fw_r_s long."""
     gb = a.wolfromPlanetaryGearbox
     pcd1, pcd2 = gb.NrBig * gb.moduleBig, gb.NrSmall * gb.moduleSmall
-    ring1 = math.pi / 4 * ((a.bearing_ID + 4 * a.standard_clearance_1_5mm) ** 2 - pcd1 ** 2) * gb.fwRingBigMM
-    od2 = pcd2 + 2 * gb.moduleSmall + 2 * a.small_ring_case_thickness
+    od1 = a.bearing_ID + 4 * a.standard_clearance_1_5mm
+    if gb.ring_min_rim_tooth_heights is None:
+        od2 = pcd2 + 2 * gb.moduleSmall + 2 * a.small_ring_case_thickness
+    else:
+        od1 = max(od1, pcd1 + 2 * gb.getRingWallBigMM())
+        od2 = pcd2 + 2 * gb.getRingWallSmallMM()
+    ring1 = math.pi / 4 * (od1 ** 2 - pcd1 ** 2) * gb.fwRingBigMM
     ring2 = math.pi / 4 * (od2 ** 2 - pcd2 ** 2) * gb.fwRingSmallMM
     return ring1 * 1e-9, ring2 * 1e-9
 
@@ -343,9 +349,10 @@ def test_wpg_metal_optimum_gets_lighter():
     re-recorded optimum (56/48/36/152/140) is 1,238 g. The 12 mm planet holes (M1,
     test_wpg_metal_planet_bearing.py) take 10 and 9 g off, the 2 mm motor-to-case gap (M2) 17 and 18 g,
     the 3 mm plates (M3) 45 and 51 g, the 4 mm carrier (M3b) 24 and 28 g,
-    the thinner case (M4) 44 g, the 2 mm gearbox housing wall (M4b) 28 and 29 g."""
-    assert build_wpg("metal").getMassKG_3DP() == pytest.approx(0.999, abs=0.001)
-    assert build_wpg("metal", WPG_NEW_METAL_DESIGN).getMassKG_3DP() == pytest.approx(1.059, abs=0.001)
+    the thinner case (M4) 44 g, the 2 mm gearbox housing wall (M4b) 28 and 29 g, the 3 mm ring walls
+    (M7: smaller output bearings) 58 and 157 g."""
+    assert build_wpg("metal").getMassKG_3DP() == pytest.approx(0.941, abs=0.001)
+    assert build_wpg("metal", WPG_NEW_METAL_DESIGN).getMassKG_3DP() == pytest.approx(0.902, abs=0.001)
 
 
 # ---- INWPG ---------------------------------------------------------------------------------------

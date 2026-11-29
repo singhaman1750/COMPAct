@@ -1184,6 +1184,8 @@ class wolfromPlanetaryGearbox:
         # Only set for WPG metal; other users of this class don't have the key.
         self.planet_min_rim_tooth_heights = design_parameters.get("planet_min_rim_tooth_heights")
         self.planet_bearing_OD            = design_parameters.get("planet_bearing_OD")
+        # Ring rims behind the teeth, in tooth heights; None: the fixed walls (see getRingWall*MM)
+        self.ring_min_rim_tooth_heights   = design_parameters.get("ring_min_rim_tooth_heights")
         # self.carrierWidthMM     = carrierWidthMM
         
         #------------------------------
@@ -1217,6 +1219,21 @@ class wolfromPlanetaryGearbox:
             if module * (Np - 2.5) < self.planet_bearing_OD + 2 * min_rim:
                 return False
         return True
+
+    # Ring walls from the pitch circle (WPG metal, ring_min_rim_tooth_heights set): at least the
+    # ring's ringRadialWidthMM* and at least the dedendum plus a rim of ring_min_rim_tooth_heights
+    # tooth heights, as in SSPG and CPG. None (3dp): the fixed ringRadialWidthMM* values.
+    def getRingWallBigMM(self):
+        if self.ring_min_rim_tooth_heights is None:
+            return self.ringRadialWidthBig
+        min_wall = 1.25 * self.moduleBig + self.ring_min_rim_tooth_heights * 2.25 * self.moduleBig
+        return max(self.ringRadialWidthBig, min_wall)
+
+    def getRingWallSmallMM(self):
+        if self.ring_min_rim_tooth_heights is None:
+            return self.ringRadialWidthSmall
+        min_wall = 1.25 * self.moduleSmall + self.ring_min_rim_tooth_heights * 2.25 * self.moduleSmall
+        return max(self.ringRadialWidthSmall, min_wall)
 
     def getMassKG(self):
         # Volume of the Sun gear
@@ -5158,7 +5175,10 @@ class wolfromPlanetaryActuator:
         self.fw_s_used = self.fw_p_s + self.fw_p_b + self.clearance_planet + self.sec_carrier_thickness + self.standard_clearance_1_5mm 
 
         # --- Bearing ---
-        IdrequiredMM = self.module_s * (self.Nr_s) + 2*self.module_s + 2*self.small_ring_case_thickness
+        if self.wolfromPlanetaryGearbox.ring_min_rim_tooth_heights is None:
+            IdrequiredMM = self.module_s * (self.Nr_s) + 2*self.module_s + 2*self.small_ring_case_thickness
+        else:   # metal: the small ring's outer diameter with its rim-rule wall (getRingWallSmallMM)
+            IdrequiredMM = self.module_s * self.Nr_s + 2 * self.wolfromPlanetaryGearbox.getRingWallSmallMM()
         Bearings            = bearings_discrete(IdrequiredMM)
         self.bearing_ID     = Bearings.getBearingIDMM()
         self.bearing_OD     = Bearings.getBearingODMM()
@@ -6436,7 +6456,14 @@ class wolfromPlanetaryActuator:
         #-------------------------------
         # Bearings: Bearing1 & Bearing2
         #-------------------------------
-        IdRequiredMM      = module2 * (Nr2) + 2*module2 + 2*small_ring_case_thickness
+        # The small ring (ring gear 2) is the output bearing's shaft: its outer diameter is the bore
+        # needed. 3dp: module + small_ring_case_thickness beyond the pitch circle; metal: the rim-rule
+        # wall (getRingWallSmallMM).
+        if self.wolfromPlanetaryGearbox.ring_min_rim_tooth_heights is None:
+            small_ring_OD = module2 * (Nr2) + 2*module2 + 2*small_ring_case_thickness
+        else:
+            small_ring_OD = Nr2 * module2 + 2 * self.wolfromPlanetaryGearbox.getRingWallSmallMM()
+        IdRequiredMM      = small_ring_OD
                                                                                
         Bearing           = bearings_discrete(IdRequiredMM)
 
@@ -6534,6 +6561,9 @@ class wolfromPlanetaryActuator:
         # --- Ring gear-1 --- 
         ring_gear1_ID     = (Nr1 * module1)
         ring_gear1_OD     = bearing_ID + standard_clearance_1_5mm * 4
+        if self.wolfromPlanetaryGearbox.ring_min_rim_tooth_heights is not None:
+            # metal: never thinner than the rim-rule wall (the bearing can be smaller than the ring)
+            ring_gear1_OD = max(ring_gear1_OD, Nr1 * module1 + 2 * self.wolfromPlanetaryGearbox.getRingWallBigMM())
         ring_gear1_height = ring1FwMM
 
         ring_gear1_volume = np.pi * (((ring_gear1_OD*0.5)**2) - 
@@ -6610,7 +6640,6 @@ class wolfromPlanetaryActuator:
         # ---
         #-------------------------------------------------------
 
-        small_ring_OD     = module2 * (Nr2) + 2*module2 + 2*small_ring_case_thickness
         small_ring_ID     = module2 * (Nr2) 
         small_ring_height = ring2FwMM + carrier_thickness + carrier_bearing_step_width + clearance_planet
 

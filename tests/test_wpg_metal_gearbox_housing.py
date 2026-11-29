@@ -30,5 +30,5 @@ def test_metal_housing_is_lighter_by_the_wall():
 
 
 def test_metal_golden_is_lighter():
-    # 1088 g before M4b
-    assert build("metal").getMassKG_3DP() * 1000 == pytest.approx(1058.6, abs=1)
+    # 1088 g before M4b, 1059 g after; 902 g with M7's ring walls
+    assert build("metal").getMassKG_3DP() * 1000 == pytest.approx(901.6, abs=1)

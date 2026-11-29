@@ -236,7 +236,7 @@ GEARBOXES = {
         params_name="insspg_params.json", config_file="insspg_motor_config.json"),
     "wpg": Gearbox(
         "wpg", "WPG", "wpg_equations", "wolfromPlanetaryGearbox",
-        counts={"input": 18, "optimisation": 5, "fixed": 52, "dependent": 68}, code_only=37,
+        counts={"input": 18, "optimisation": 5, "fixed": 52, "dependent": 68}, code_only=38,
         set_gears=_set_wpg,
         # [gr, n, Ns, Np_b, Nr_b, Np_s, Nr_s, module_b, module_s]
         from_opt=lambda p: (p[2], p[3], p[5], p[4], p[6], p[7], p[8], p[1]),

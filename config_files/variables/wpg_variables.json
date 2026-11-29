@@ -248,14 +248,16 @@
    "lookup": {
     "function": "bearings_discrete",
     "args": {
-     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_case_thickness"
+     "idRequiredMM": "(module_s * Nr_s + 2 * module_s + 2 * small_ring_case_thickness) if ring_min_rim_tooth_heights is None else (module_s * Nr_s + 2 * (ringRadialWidthMMSmall if ringRadialWidthMMSmall > 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s else 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s))"
     },
     "method": "getBearingIDMM"
    },
    "depends_on": [
     "small_ring_case_thickness",
     "module_s",
-    "Nr_s"
+    "Nr_s",
+    "ring_min_rim_tooth_heights",
+    "ringRadialWidthMMSmall"
    ],
    "confidence": "high",
    "reason": "catalogue bearing chosen by bearings_discrete for the bore the design needs (smallest one that fits); this is its bore"
@@ -268,14 +270,16 @@
    "lookup": {
     "function": "bearings_discrete",
     "args": {
-     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_case_thickness"
+     "idRequiredMM": "(module_s * Nr_s + 2 * module_s + 2 * small_ring_case_thickness) if ring_min_rim_tooth_heights is None else (module_s * Nr_s + 2 * (ringRadialWidthMMSmall if ringRadialWidthMMSmall > 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s else 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s))"
     },
     "method": "getBearingODMM"
    },
    "depends_on": [
     "small_ring_case_thickness",
     "module_s",
-    "Nr_s"
+    "Nr_s",
+    "ring_min_rim_tooth_heights",
+    "ringRadialWidthMMSmall"
    ],
    "confidence": "high",
    "reason": "catalogue bearing chosen by bearings_discrete for the bore the design needs (smallest one that fits); this is its outer diameter"
@@ -288,14 +292,16 @@
    "lookup": {
     "function": "bearings_discrete",
     "args": {
-     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_case_thickness"
+     "idRequiredMM": "(module_s * Nr_s + 2 * module_s + 2 * small_ring_case_thickness) if ring_min_rim_tooth_heights is None else (module_s * Nr_s + 2 * (ringRadialWidthMMSmall if ringRadialWidthMMSmall > 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s else 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s))"
     },
     "method": "getBearingWidthMM"
    },
    "depends_on": [
     "small_ring_case_thickness",
     "module_s",
-    "Nr_s"
+    "Nr_s",
+    "ring_min_rim_tooth_heights",
+    "ringRadialWidthMMSmall"
    ],
    "confidence": "high",
    "reason": "catalogue bearing chosen by bearings_discrete for the bore the design needs (smallest one that fits); this is its width"
@@ -1716,7 +1722,7 @@
     "key": "small_ring_case_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the WPG 3DP design parameters"
+   "reason": "the small ring's wall beyond its addendum circle in 3dp (module + this from the pitch circle; sets the output bearing's bore); metal uses the rim-rule wall instead (getRingWallSmallMM)"
   },
   {
    "name": "small_ring_output_wall_thickness",
@@ -2265,7 +2271,7 @@
     "key": "ringRadialWidthMMSmall"
    },
    "confidence": "high",
-   "reason": "minimum wall of the small ring gear, read by the gearbox class (ring2RadialWidthMM); not written to the CAD file (the CAD ring wall is ring_radial_thickness)"
+   "reason": "minimum wall of the small ring gear (3dp 5; metal 3, the floor of the rim rule), read by the gearbox class (ring2RadialWidthMM, getRingWallSmallMM: in metal the small ring's outer diameter, so the output bearing); not written to the CAD file"
   },
   {
    "name": "ringRadialWidthMMBig",
@@ -2278,7 +2284,7 @@
     "key": "ringRadialWidthMMBig"
    },
    "confidence": "high",
-   "reason": "minimum wall of the big ring gear, read by the gearbox class (ring1RadialWidthMM) and the runner (maxGearboxDiameter); the CAD's ring_radial_thickness reads the same key"
+   "reason": "minimum wall of the big ring gear (3dp 5; metal 3, the floor of the rim rule), read by the gearbox class (ring1RadialWidthMM, getRingWallBigMM) and the runner (maxGearboxDiameter); the CAD's ring_radial_thickness reads the same key"
   },
   {
    "name": "sCarrierExtrusionDiaMM",
@@ -2524,6 +2530,19 @@
    },
    "confidence": "high",
    "reason": "smallest rim round the bearing in each planet gear, in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "ring_min_rim_tooth_heights",
+   "attr": "ring_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "wpg_params.json",
+    "block": "wpg_3DP_design_parameters",
+    "key": "ring_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest rim behind the teeth of both ring gears, in tooth heights (getRingWallBigMM, getRingWallSmallMM); null: the fixed walls (3dp), metal 1.2 (AGMA backup ratio)"
   }
  ],
  "unused_config_blocks": [
