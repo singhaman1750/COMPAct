@@ -141,6 +141,8 @@
         "clearance_motor_and_case_min" : 2,
         "sec_carrier_thickness1"     : 3,
         "sec_carrier_thickness2"     : 3,
-        "sun_coupler_hub_thickness1" : 3
+        "sun_coupler_hub_thickness1" : 3,
+        "Motor_case_thickness"       : 2,
+        "base_plate_thickness"       : 2.5
     }
 }

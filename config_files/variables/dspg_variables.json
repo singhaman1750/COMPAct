@@ -768,7 +768,7 @@
     "key": "Motor_case_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the DSPG 3DP design parameters (one value for both stages)"
+   "reason": "motor case wall (aluminium in metal); one value for both stages; 3dp 2.5, metal 2 (machined, as in SSPG)"
   },
   {
    "name": "a1_Motor_case_ID",
@@ -1027,7 +1027,7 @@
     "key": "base_plate_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the DSPG 3DP design parameters (one value for both stages)"
+   "reason": "motor case base plate (aluminium in metal); one value for both stages; 3dp 4, metal 2.5 (machined, as in SSPG)"
   },
   {
    "name": "a1_case_mounting_nut_thickness",
@@ -2300,7 +2300,7 @@
     "key": "Motor_case_thickness"
    },
    "confidence": "high",
-   "reason": "same value as a1_Motor_case_thickness (the CAD writes it under both stage prefixes); constant from the DSPG 3DP design parameters (one value for both stages)",
+   "reason": "same value as a1_Motor_case_thickness (the CAD writes it under both stage prefixes); 3dp 2.5, metal 2 (as in SSPG)",
    "alias_of": "a1_Motor_case_thickness"
   },
   {
@@ -2584,7 +2584,7 @@
     "key": "base_plate_thickness"
    },
    "confidence": "high",
-   "reason": "same value as a1_base_plate_thickness (the CAD writes it under both stage prefixes); constant from the DSPG 3DP design parameters (one value for both stages)",
+   "reason": "same value as a1_base_plate_thickness (the CAD writes it under both stage prefixes); 3dp 4, metal 2.5 (as in SSPG)",
    "alias_of": "a1_base_plate_thickness"
   },
   {
