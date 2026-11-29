@@ -617,8 +617,10 @@ def test_indspg_3dp_is_unchanged():
 
 def test_indspg_metal_optimum_gets_lighter():
     """The re-recorded metal golden design (same gear sets): 2,032 -> 1,445 g; 1,447 g once the
-    stage-1 ring housing's step above the rotor can no longer be negative (it was -0.4 mm, -1.9 g)."""
-    assert build_indspg("metal").getMassKG_3DP() == pytest.approx(1.447, abs=0.001)
+    stage-1 ring housing's step above the rotor can no longer be negative (it was -0.4 mm, -1.9 g);
+    1,417 g with one 688 per stage-2 planet (M1). M1's golden optimum is another, narrower set
+    (20/28/76 m0.5 + 24/26/76 m0.9, 4 planets, 1,437 g): the cost's width term outweighs 20 g."""
+    assert build_indspg("metal").getMassKG_3DP() == pytest.approx(1.417, abs=0.001)
 
 
 # ---- ISSPG ---------------------------------------------------------------------------------------
