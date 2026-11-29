@@ -715,7 +715,7 @@
     "key": "sec_carrier_thickness1"
    },
    "confidence": "high",
-   "reason": "constant from the DSPG 3DP design parameters"
+   "reason": "stage-1 secondary carrier plate (aluminium in metal); 3dp 5, metal 3 (machined plate, as in SSPG)"
   },
   {
    "name": "a1_sun_coupler_hub_thickness",
@@ -728,7 +728,7 @@
     "key": "sun_coupler_hub_thickness1"
    },
    "confidence": "high",
-   "reason": "constant from the DSPG 3DP design parameters"
+   "reason": "sun hub bolted to the motor (steel in metal); 3dp 4, metal 3 (as in SSPG)"
   },
   {
    "name": "a1_clearance_sun_coupler_sec_carrier",
@@ -2230,7 +2230,7 @@
     "key": "sec_carrier_thickness2"
    },
    "confidence": "high",
-   "reason": "constant from the DSPG 3DP design parameters"
+   "reason": "stage-2 secondary carrier plate (aluminium in metal); 3dp 5, metal 3 (machined plate, as in SSPG)"
   },
   {
    "name": "a2_sun_coupler_hub_thickness",
@@ -2243,7 +2243,7 @@
     "key": "sun_coupler_hub_thickness1"
    },
    "confidence": "high",
-   "reason": "same value as a1_sun_coupler_hub_thickness (the CAD writes it under both stage prefixes); constant from the DSPG 3DP design parameters",
+   "reason": "same value as a1_sun_coupler_hub_thickness (the CAD writes it under both stage prefixes); 3dp 4, metal 3 (as in SSPG)",
    "alias_of": "a1_sun_coupler_hub_thickness"
   },
   {
