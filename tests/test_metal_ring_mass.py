@@ -616,8 +616,9 @@ def test_indspg_3dp_is_unchanged():
 
 
 def test_indspg_metal_optimum_gets_lighter():
-    """The re-recorded metal golden design (same gear sets): 2,032 -> 1,445 g."""
-    assert build_indspg("metal").getMassKG_3DP() == pytest.approx(1.445, abs=0.001)
+    """The re-recorded metal golden design (same gear sets): 2,032 -> 1,445 g; 1,447 g once the
+    stage-1 ring housing's step above the rotor can no longer be negative (it was -0.4 mm, -1.9 g)."""
+    assert build_indspg("metal").getMassKG_3DP() == pytest.approx(1.447, abs=0.001)
 
 
 # ---- ISSPG ---------------------------------------------------------------------------------------

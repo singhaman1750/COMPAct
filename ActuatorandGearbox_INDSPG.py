@@ -1660,7 +1660,8 @@ class inrunnerdoubleStageActuator:
         bearing_height = WidthBearingMM    
         bearing_mass   = BearingMassKG      
 
-        step_above_rotor = (ringFwUsedMM - self.rotor_height - self.loose_clearance_3DP 
+        # Height of the ring housing above the rotor; a ring that fits inside has none (was negative)
+        step_above_rotor = max(0.0, ringFwUsedMM - self.rotor_height - self.loose_clearance_3DP 
                     - self.stator_wire_bottom_height - self.stator_casing_thickness 
                     + self.a1_sun_bottom_casing_bearing_height/2 + 2 
                     + self.sun_coupler_hub_thickness1 + self.standard_clearance_1_5mm 
