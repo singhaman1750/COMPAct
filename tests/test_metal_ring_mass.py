@@ -95,7 +95,8 @@ def build_cpg(material, design=OLD_CPG_METAL_DESIGN):
 
 
 def cpg_ring_od(a):
-    """The mass model's ring OD: ring pitch circle + 2 x ringRadialWidthMM (5 mm). The CAD's
+    """The mass model's ring OD: ring pitch circle + 2 x ringRadialWidthMM (3dp 5 mm; metal 3 mm, the
+    wall up to module 0.76). The CAD's
     ring_OD can be larger (ring grown to the output bearing; ISSUES.md bug 17)."""
     return a.Nr * a.compoundPlanetaryGearbox.moduleSmall + 2 * a.ringRadialWidthMM
 
@@ -119,7 +120,8 @@ def test_cpg_metal_ring_is_steel_and_the_housing_aluminium():
     assert a.ring_mass == pytest.approx(ring * 7850, rel=1e-9)
     assert a.gearbox_housing_mass == pytest.approx(housing * 2700, rel=1e-9)
     assert a.gearbox_casing_mass == pytest.approx(a.ring_mass + a.gearbox_housing_mass, rel=1e-12)
-    assert housing * (7850 - 2700) * 1000 == pytest.approx(226, abs=2)   # the saving on this gear set
+    assert housing * (7850 - 2700) * 1000 == pytest.approx(190, abs=2)   # the saving on this gear set (226 g before M2's smaller case, 210 g before M3's
+    # shorter housing, 186 g before the 3 mm ring wall gave the housing some of the ring's space)
 
 
 def test_cpg_3dp_casing_is_unchanged():
@@ -131,8 +133,10 @@ def test_cpg_3dp_casing_is_unchanged():
 
 
 def test_cpg_metal_optimum_gets_lighter():
-    """The re-recorded metal golden design: 21/54/30/105, module 0.5, at 802 g (1,032 g before)."""
-    assert build_cpg("metal", (21, 54, 30, 105, 0.5, 3)).getMassKG_3DP() == pytest.approx(0.802, abs=0.001)
+    """The re-recorded metal golden design: 21/58/35/114, module 0.5, at 788 g (1,032 g before the steel
+    ring split; 802 g with 21/54/30/105 before the planet rim check, test_cpg_metal_planet_bearing.py;
+    811 g before the 2 mm motor-to-case gap, 788 g before the thinner plates, 762 g before the thinner case, 717 g before the 3 mm ring wall)."""
+    assert build_cpg("metal", (21, 58, 35, 114, 0.5, 3)).getMassKG_3DP() == pytest.approx(0.701, abs=0.001)
 
 
 # ---- DSPG ----------------------------------------------------------------------------------------

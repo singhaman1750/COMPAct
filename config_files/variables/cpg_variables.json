@@ -607,7 +607,7 @@
     "key": "sec_carrier_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the SSPG 3DP design parameters"
+   "reason": "secondary carrier plate (3dp 5 mm; metal 3 mm: aluminium, planet pin load shared by the two carrier plates); sets case_dist, the sun length and the actuator width"
   },
   {
    "name": "sun_coupler_hub_thickness",
@@ -620,7 +620,7 @@
     "key": "sun_coupler_hub_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the SSPG 3DP design parameters"
+   "reason": "sun hub that bolts to the motor (3dp 4 mm; metal 3 mm: steel, motor torque on 4 M4 screws); sets case_dist and the actuator width"
   },
   {
    "name": "clearance_sun_coupler_sec_carrier",
@@ -662,7 +662,7 @@
     "key": "Motor_case_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the SSPG 3DP design parameters"
+   "reason": "motor case wall (3dp 2.5 mm; metal 2 mm: machined aluminium tube, output torque about 1 MPa shear); sets the case diameter and mass"
   },
   {
    "name": "Motor_case_ID",
@@ -778,16 +778,17 @@
    "attr": "ring_radial_thickness",
    "category": "dependent",
    "subtype": "formula",
-   "formula": "ringRadialWidthMM if Nr * module_s + ringRadialWidthMM * 2 > bearing_OD else (bearing_OD + standard_clearance_1_5mm * 2 - Nr * module_s) / 2",
+   "formula": "(ringRadialWidthMM if ring_min_rim_tooth_heights is None else (ringRadialWidthMM if ringRadialWidthMM > 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s else 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s)) if Nr * module_s + (ringRadialWidthMM if ring_min_rim_tooth_heights is None else (ringRadialWidthMM if ringRadialWidthMM > 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s else 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s)) * 2 > bearing_OD else (bearing_OD + standard_clearance_1_5mm * 2 - Nr * module_s) / 2",
    "depends_on": [
     "Nr",
     "module_s",
     "ringRadialWidthMM",
+    "ring_min_rim_tooth_heights",
     "bearing_OD",
     "standard_clearance_1_5mm"
    ],
    "confidence": "high",
-   "reason": "ring gear wall: the configured minimum (ringRadialWidthMM), or thicker so the ring reaches the output bearing. The mass model always uses the minimum (ISSUES bug 17). In SSPG it is a fixed config value"
+   "reason": "ring gear wall: getRingWallMM (3dp: ringRadialWidthMM; metal: max(ringRadialWidthMM, the dedendum plus a rim of ring_min_rim_tooth_heights tooth heights)), or thicker so the ring reaches the output bearing. The mass model always uses getRingWallMM (ISSUES bug 17)"
   },
   {
    "name": "ring_OD",
@@ -924,7 +925,7 @@
     "key": "base_plate_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the SSPG 3DP design parameters"
+   "reason": "motor case end plate the motor bolts to (3dp 4 mm; metal 2.5 mm: aluminium, M3 driver holes tapped, 5 threads); sets the actuator width and case mass"
   },
   {
    "name": "case_mounting_nut_thickness",
@@ -1436,7 +1437,7 @@
     "key": "planet_bore"
    },
    "confidence": "high",
-   "reason": "constant planet bore from the SSPG 3DP design parameters"
+   "reason": "planet hole for the bearings (3dp 10; metal 12, the planet bearings' outer diameter); planet mass"
   },
   {
    "name": "motor_output_hole_PCD",
@@ -1721,7 +1722,7 @@
     "key": "ringRadialWidthMM"
    },
    "confidence": "high",
-   "reason": "minimum ring gear wall, shared by the CAD's ring_radial_thickness rule, the mass model and the gearbox's outer-diameter check"
+   "reason": "smallest ring gear wall from the pitch circle (3dp 5 mm, the ring wall; metal 3 mm, the minimum: machined steel ring); used by getRingWallMM"
   },
   {
    "name": "planetMinDistanceMM",
@@ -1850,7 +1851,7 @@
     "key": "clearance_motor_and_case_min"
    },
    "confidence": "high",
-   "reason": "smallest radial gap between the motor and the case; sets clearance_motor_and_case (CAD) and the case mass"
+   "reason": "smallest radial gap between the motor and the case (3dp 5 mm; metal 2 mm: machined bore concentric with the motor mount); sets clearance_motor_and_case (CAD) and the case mass"
   },
   {
    "name": "case_mounting_hole_wall_overlap",
@@ -2118,6 +2119,32 @@
    },
    "confidence": "high",
    "reason": "optimiser setting: limits of the search, not a part dimension"
+  },
+  {
+   "name": "planet_min_rim_tooth_heights",
+   "attr": "planet_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "cpg_params.json",
+    "block": "cpg_3DP_design_parameters",
+    "key": "planet_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest rim round the bearing in each planet gear, in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "ring_min_rim_tooth_heights",
+   "attr": "ring_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "cpg_params.json",
+    "block": "cpg_3DP_design_parameters",
+    "key": "ring_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest ring rim behind the teeth, in tooth heights (getRingWallMM); null: fixed ring wall (3dp), metal 1.2 (AGMA backup ratio)"
   }
  ],
  "unused_config_blocks": [
