@@ -23,7 +23,7 @@ def test_plate_thicknesses_per_material(material, sec_carrier, sun_hub, retainer
 def test_metal_actuator_is_narrower_by_the_plates():
     # before M3 (5 mm carrier, 4 mm hub): case_dist 6.5 mm, 72.49 mm wide, 1211 g
     a = build("metal")
-    assert a.getMassKG_3DP() * 1000 == pytest.approx(1159.8, abs=1)
+    assert a.getMassKG_3DP() * 1000 == pytest.approx(1131.6, abs=1)   # with M3b's 4 mm carrier
     a.setVariables()
     assert a.case_dist == pytest.approx(3.5)
-    assert a.actuator_width == pytest.approx(72.49 - (5 - 3) - (4 - 3), abs=0.01)
+    assert a.actuator_width == pytest.approx(72.49 - (5 - 3) - (4 - 3) - 2, abs=0.01)   # M3b's carrier takes 2 mm more

@@ -496,7 +496,7 @@
     "key": "carrier_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the WPG 3DP design parameters"
+   "reason": "planet carrier plate thickness (3dp 6; metal 4, aluminium); carrier mass, the small ring's wall round the carrier and the actuator width"
   },
   {
    "name": "carrier_trapezoidal_support_hole_PCD_offset_bearing_ID",

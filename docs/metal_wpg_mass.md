@@ -37,3 +37,8 @@ at 10:1 for either motor).
   - The housing step `case_dist` (6.5 → 3.5 mm) and the sun are shorter: the actuator is **3 mm
     narrower** and 46–51 g lighter, with the same gears. U8_Lite 20:1 1,211 → **1,160 g**,
     72.49 → 69.49 mm.
+- **M3b done (2026-11-29): planet carrier** (`carrier_thickness`, aluminium) 6 → **4 mm**; WPG only
+  (SSPG and CPG have no such plate setting). It sets the carrier mass, the small ring's wall round
+  the carrier and the actuator width. 3dp keeps 6 mm.
+  - **2 mm narrower** and 25–28 g lighter, with the same gears. U8_Lite 20:1 1,160 → **1,132 g**,
+    69.49 → 67.49 mm.
