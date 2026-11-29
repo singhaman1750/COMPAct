@@ -75,10 +75,10 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | # | Variable | Sub-type | Source / formula | Depends on | Confidence | Why |
 |---|---|---|---|---|---|---|
 | 1 | `Motor_case_OD_base_to_chamfer` | feature size | wpg_params.json → wpg_3DP_design_parameters → `Motor_case_OD_base_to_chamfer` |  | high | constant from the WPG 3DP design parameters |
-| 2 | `Motor_case_thickness` | wall thickness | wpg_params.json → wpg_3DP_design_parameters → `Motor_case_thickness` |  | high | constant from the WPG 3DP design parameters |
+| 2 | `Motor_case_thickness` | wall thickness | wpg_params.json → wpg_3DP_design_parameters → `Motor_case_thickness` |  | high | motor case wall (3dp 2.5; metal 2, machined aluminium); case diameters and mass |
 | 3 | `air_flow_hole_offset` | feature size | wpg_params.json → wpg_3DP_design_parameters → `air_flow_hole_offset` |  | high | constant from the WPG 3DP design parameters |
 | 4 | `standard_bearing_insertion_chamfer` | feature size | wpg_params.json → wpg_3DP_design_parameters → `standard_bearing_insertion_chamfer` |  | high | constant from the WPG 3DP design parameters |
-| 5 | `base_plate_thickness` | wall thickness | wpg_params.json → wpg_3DP_design_parameters → `base_plate_thickness` |  | high | constant from the WPG 3DP design parameters |
+| 5 | `base_plate_thickness` | wall thickness | wpg_params.json → wpg_3DP_design_parameters → `base_plate_thickness` |  | high | motor case base plate (3dp 4; metal 2.5, machined aluminium); actuator width and case mass |
 | 6 | `bearing_retainer_thickness` | wall thickness | wpg_params.json → wpg_3DP_design_parameters → `bearing_retainer_thickness` |  | high | constant from the WPG 3DP design parameters |
 | 7 | `carrier_bearing_step_width` | feature size | wpg_params.json → wpg_3DP_design_parameters → `carrier_bearing_step_width` |  | high | constant from the WPG 3DP design parameters |
 | 8 | `carrier_small_ring_inner_bearing_ID` | bearing (chosen part) | wpg_params.json → wpg_3DP_design_parameters → `carrier_small_ring_inner_bearing_ID` |  | high | constant from the WPG 3DP design parameters |

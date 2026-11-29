@@ -140,6 +140,7 @@ Per type:
   at U8_Lite 20:1, [docs/metal_wpg_mass.md](docs/metal_wpg_mass.md)); M2 done (motor-to-case gap 2 mm;
   1,229 → 1,211 g, case 6 mm smaller); M3 done (secondary carrier and sun hub 3 mm, retainer kept 2 mm;
   1,211 → 1,160 g, 3 mm narrower); M3b done (planet carrier 4 mm; 1,160 → 1,132 g, 2 mm narrower)
+  M4 done (case wall 2 mm, base plate 2.5 mm, mounting surface kept 4 mm; 1,132 → 1,088 g, 1.5 mm narrower)
 - [ ] DSPG
 - [ ] ISSPG inside
 - [ ] ISSPG compact

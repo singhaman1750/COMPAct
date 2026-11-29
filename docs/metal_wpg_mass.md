@@ -42,3 +42,8 @@ at 10:1 for either motor).
   the carrier and the actuator width. 3dp keeps 6 mm.
   - **2 mm narrower** and 25–28 g lighter, with the same gears. U8_Lite 20:1 1,160 → **1,132 g**,
     69.49 → 67.49 mm.
+- **M4 done (2026-11-29): motor case**, as in SSPG and CPG: case wall (`Motor_case_thickness`)
+  2.5 → **2 mm** and base plate (`base_plate_thickness`) 4 → **2.5 mm**, machined aluminium; the
+  case mounting surface stays 4 mm. 3dp keeps 2.5 / 4 / 4 mm.
+  - The case is 1 mm smaller in diameter and the actuator 1.5 mm narrower; 44–47 g lighter with
+    the same gears. U8_Lite 20:1 1,132 → **1,088 g**, 67.49 → 65.99 mm.

@@ -20,6 +20,6 @@ def test_carrier_thickness_per_material(material, carrier_mm):
 def test_metal_actuator_is_narrower_by_the_carrier():
     # before M3b (6 mm carrier): 69.49 mm wide, 1160 g
     a = build("metal")
-    assert a.getMassKG_3DP() * 1000 == pytest.approx(1131.6, abs=1)
+    assert a.getMassKG_3DP() * 1000 == pytest.approx(1087.7, abs=1)   # with M4's case
     a.setVariables()
-    assert a.actuator_width == pytest.approx(69.49 - 2, abs=0.01)
+    assert a.actuator_width == pytest.approx(69.49 - 2 - 1.5, abs=0.01)   # M4's base plate takes 1.5 mm more

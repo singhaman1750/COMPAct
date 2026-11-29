@@ -18,6 +18,7 @@ def test_motor_case_gap_per_material(material, gap_mm):
 def test_metal_case_is_smaller_by_twice_the_gap_change():
     # 5 mm before M2: case 102.1 mm, mounting ears 111.6 mm
     a = build("metal")
-    assert a.motor_case_OD_base == pytest.approx(102.1 - 2 * 3)
-    assert a.Motor_case_OD_max == pytest.approx(111.6 - 2 * 3)
-    assert a.getMassKG_3DP() * 1000 == pytest.approx(1131.6, abs=1)   # 1229 g before M2; 1132 g after M3b
+    # (the case wall is 0.5 mm thinner since M4)
+    assert a.motor_case_OD_base == pytest.approx(102.1 - 2 * 3 - 2 * 0.5)
+    assert a.Motor_case_OD_max == pytest.approx(111.6 - 2 * 3 - 2 * 0.5)
+    assert a.getMassKG_3DP() * 1000 == pytest.approx(1087.7, abs=1)   # 1229 g before M2; 1088 g after M4

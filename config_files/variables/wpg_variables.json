@@ -129,7 +129,7 @@
     "key": "Motor_case_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the WPG 3DP design parameters"
+   "reason": "motor case wall (3dp 2.5; metal 2, machined aluminium); case diameters and mass"
   },
   {
    "name": "air_flow_hole_offset",
@@ -238,7 +238,7 @@
     "key": "base_plate_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the WPG 3DP design parameters"
+   "reason": "motor case base plate (3dp 4; metal 2.5, machined aluminium); actuator width and case mass"
   },
   {
    "name": "bearing_ID",
