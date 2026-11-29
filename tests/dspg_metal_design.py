@@ -11,6 +11,10 @@ import gearbox_runner  # noqa: E402
 # per stage: Ns, Np, Nr, module, planets
 DESIGN = ((25, 32, 89, 0.7, 3), (26, 31, 88, 0.7, 3))
 
+# Its metal mass, g, after each step: 1241 before (33/45/123 m0.5 + 27/30/87 m0.6, 8 mm planets);
+# M1 one 688 per planet: 1200 (this design, 5 mm planets, 6 mm narrower); M2 2 mm motor-to-case gap: 1163
+GOLDEN_G = 1162.9
+
 
 def build(material, design=DESIGN, motor="U8_Lite"):
     actuator, _ = gearbox_runner.build("dspg", motor, material)

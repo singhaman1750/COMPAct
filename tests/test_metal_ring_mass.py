@@ -199,9 +199,10 @@ def test_dspg_3dp_casing_is_unchanged(stage):
 
 
 def test_dspg_metal_optimum_gets_lighter():
-    """The re-recorded metal golden design at 1,200 g (1,743 g before the split; 1,241 g with the
-    33/45/123 + 27/30/87 sets before the one-bearing planets)."""
-    assert build_dspg("metal").getMassKG_3DP() == pytest.approx(1.200, abs=0.001)
+    """The re-recorded metal golden design (1,743 g before the split; 1,241 g with the 33/45/123 +
+    27/30/87 sets before the one-bearing planets; the later steps in dspg_metal_design.GOLDEN_G)."""
+    from dspg_metal_design import GOLDEN_G
+    assert build_dspg("metal").getMassKG_3DP() * 1000 == pytest.approx(GOLDEN_G, abs=1)
 
 
 # ---- INSSPG --------------------------------------------------------------------------------------

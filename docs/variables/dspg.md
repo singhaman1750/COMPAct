@@ -316,7 +316,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 
 | # | Variable | Sub-type | Source / formula | Depends on | Confidence | Why |
 |---|---|---|---|---|---|---|
-| 1 | `clearance_motor_and_case_min` | clearance | dspg_params.json → dspg_design_parameters_3DP → `clearance_motor_and_case_min` |  | high | smallest radial gap between the motor and the case (stage 1); sets a1_clearance_motor_and_case (CAD) and the case mass |
+| 1 | `clearance_motor_and_case_min` | clearance | dspg_params.json → dspg_design_parameters_3DP → `clearance_motor_and_case_min` |  | high | smallest radial gap between the motor and the case (stage 1); sets a1_clearance_motor_and_case (CAD) and the case mass; 3dp 5, metal 2 (a machined case bore is concentric with the motor mount; the wires leave from the motor base) |
 | 2 | `case_mounting_hole_wall_overlap` | clearance | dspg_params.json → dspg_design_parameters_3DP → `case_mounting_hole_wall_overlap` |  | high | how far the case bolt holes overlap the case wall; sets a1_case_mounting_hole_shift |
 | 3 | `bearing_mount_wall_bolt_dia_multiple` | wall thickness | dspg_params.json → dspg_design_parameters_3DP → `bearing_mount_wall_bolt_dia_multiple` |  | high | wall around the output bearing, in output-bolt diameters on each side; one key for both stages, CAD and mass code (decided 2026-10-31) |
 | 4 | `planet_bearing_gap` | clearance | dspg_params.json → dspg_design_parameters_3DP → `planet_bearing_gap` |  | high | axial gap between the two planet bearings in a planet; with the bearing width it sets the smallest planet and ring widths of both stages; one key for both stages (decided 2026-10-31) |

@@ -6,7 +6,7 @@ makes sure each planet can hold it. 3D-printed mode keeps two bearings, the 10 m
 """
 import pytest
 
-from dspg_metal_design import build
+from dspg_metal_design import GOLDEN_G, build
 
 
 @pytest.mark.parametrize("material, hole, per_planet, bearing_g, min_width",
@@ -24,8 +24,8 @@ def test_planet_hole_bearings_and_smallest_width(material, hole, per_planet, bea
 
 def test_metal_golden_mass():
     # 1241 g before M1 (33/45/123 m0.5 + 27/30/87 m0.6, 8 mm planets; 30 teeth at m0.6 cannot hold
-    # the 16 mm bearing): 1200 g after M1 with 25/32/89 + 26/31/88 at m0.7, 5 mm planets, 6 mm narrower
-    assert build("metal").getMassKG_3DP() * 1000 == pytest.approx(1199.9, abs=1)
+    # the 16 mm bearing): 1200 g after M1 with 25/32/89 + 26/31/88 at m0.7; later steps in GOLDEN_G
+    assert build("metal").getMassKG_3DP() * 1000 == pytest.approx(GOLDEN_G, abs=1)
 
 
 @pytest.mark.parametrize("Np, module, holds", [(40, 0.5, True), (39, 0.5, False), (31, 0.7, True), (30, 0.7, False)])
