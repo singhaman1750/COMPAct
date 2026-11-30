@@ -602,6 +602,7 @@ class internalsingleStagePlanetaryActuator:
         self.planet_bearing_mass_kg                     = self.design_params.get("planet_bearing_mass_kg", 0.001) # 3dp 0.001
         self.carrier_thickness_mid_min                  = self.design_params["carrier_thickness_mid_min"] # 6
         self.carrier_fill_wall_mm                       = self.design_params.get("carrier_fill_wall_mm") # None (3dp): solid fill
+        self.sun_hub_web_thickness                      = self.design_params.get("sun_hub_web_thickness") # None (3dp): solid hub
         self.ring_hub_thickness_min                     = self.design_params["ring_hub_thickness_min"] # 3
         self.output_bearing_ID_clearance                = self.design_params["output_bearing_ID_clearance"] # 20
         self.sun_hub_clearance_multiple                 = self.design_params["sun_hub_clearance_multiple"] # 4
@@ -1650,6 +1651,18 @@ class internalsingleStagePlanetaryActuator:
         sun_hub_carrier_volume = (np.pi * (((sun_hub_carrier_OD*0.5)**2) - ((sun_hub_carrier_ID*0.5)**2)) * sun_hub_carrier_height)* 1e-9 
 
         sun_volume       = sun_hub_volume + sun_gear_volume + sun_shaft_volume + magnet_structure_volume-central_bolt_volume - sun_hub_carrier_volume
+
+        # Metal (X3): the hub is a web of sun_hub_web_thickness over its full diameter plus a rim of the same wall at
+        # its OD, full height (the input bearing's seat), instead of the solid disc minus its recess; the rotor bolts
+        # go through the web, and the central bolt hole only through the web (its share over the rest is given back).
+        # A modelling assumption with no CAD (metal writes none); None (3dp): solid, as before.
+        if self.sun_hub_web_thickness is not None:
+            web    = self.sun_hub_web_thickness
+            rim_ID = max(0.0, sun_hub_dia - 2*web)
+            hub_web_rim_volume = (np.pi * ((sun_hub_dia*0.5)**2) * web
+                                  + np.pi * ((sun_hub_dia*0.5)**2 - (rim_ID*0.5)**2) * (sun_coupler_hub_thickness - web)) * 1e-9
+            hub_bolt_hole_above_web = np.pi * ((self.sun_central_bolt_dia*0.5)**2) * (sun_coupler_hub_thickness - web) * 1e-9
+            sun_volume += hub_web_rim_volume - (sun_hub_volume - sun_hub_carrier_volume) + hub_bolt_hole_above_web
 
         # Only the sun gear and its shaft (sun-1 bearing seat) are gear material; the hub disc that couples the sun
         # to the rotor (minus the hub-carrier recess cut into it) and the encoder magnet holder (non-magnetic) are

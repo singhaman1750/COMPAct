@@ -109,3 +109,31 @@ def test_metal_ring_fits_the_stator_bore(gb, Nr, fits):
     a = build(gb, "metal")                           # RO100: 74 mm stator bore; m0.5: 0.5 x Nr + 2 x 3 mm
     a.planetaryGearbox.setNr(Nr)
     assert a.maxRingGearOD() is fits
+
+
+# ---- X3: sun hub as a 3 mm web + rim -------------------------------------------------------------
+def hub_g(a, web):
+    """The aluminium hub (grams) with the web on or off (sun_hub_mass also holds the inside magnet holder)."""
+    a.design_params = {**a.design_params, "sun_hub_web_thickness": web}
+    a.getMassKG_3DP()
+    return a.sun_hub_mass * 1000
+
+
+@pytest.mark.parametrize("gb, saved_g", [("isspg_inside", 63.0), ("isspg_compact", 43.8)])
+def test_metal_sun_hub_web_and_rim(gb, saved_g):
+    a = build(gb, "metal")
+    assert a.sun_hub_web_thickness == 3.0
+    D, T, w = a.sun_hub_dia, a.sun_coupler_hub_thickness, 3.0
+    web_rim = math.pi / 4 * (D ** 2 * w + (D ** 2 - (D - 2 * w) ** 2) * (T - w))
+    with_web, solid = hub_g(a, 3.0), hub_g(a, None)
+    assert solid - with_web == pytest.approx(saved_g, abs=0.5)
+    if gb == "isspg_inside":           # web + rim, and the bolt hole over the rest given back
+        recess = math.pi / 4 * ((a.sun2_bearing_OD + 15) ** 2 - a.sun2_bearing_ID ** 2) * (T - 3)
+        bolt = math.pi / 4 * a.sun_central_bolt_dia ** 2 * (T - w)
+        cut = math.pi / 4 * D ** 2 * T - recess - web_rim - bolt
+        assert solid - with_web == pytest.approx(cut * 1e-9 * 2700 * 1000, rel=1e-9)
+
+
+@pytest.mark.parametrize("gb", TYPES)
+def test_3dp_sun_hub_stays_solid(gb):
+    assert build(gb, "3dp").sun_hub_web_thickness is None

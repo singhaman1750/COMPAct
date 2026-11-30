@@ -23,9 +23,9 @@ Confidence:
 |---|---|---|
 | Input | 26 | 2 |
 | Optimisation | 4 | 0 |
-| Fixed | 54 | 36 |
+| Fixed | 54 | 37 |
 | Dependent | 63 | 4 |
-| **Total** | **147** | **42** |
+| **Total** | **147** | **43** |
 
 CAD variables by confidence: high 147, medium 0, low 0
 
@@ -204,7 +204,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 62 | `actuactor_mount_nut_wrench_size` | lookup | `nuts_and_bolts_dimensions(bolt_dia=actuactor_mount_hole_dia, bolt_type=socket_head)` → nut_width_across_flats | actuactor_mount_hole_dia | high | standard socket-head fastener size for the chosen bolt diameter |
 | 63 | `actuactor_mount_nut_depth` | lookup | `nuts_and_bolts_dimensions(bolt_dia=actuactor_mount_hole_dia, bolt_type=socket_head)` → nut_thickness | actuactor_mount_hole_dia | high | standard socket-head fastener size for the chosen bolt diameter |
 
-## Used by the code, not written to the CAD file (42)
+## Used by the code, not written to the CAD file (43)
 
 | # | Variable | Sub-type | Source / formula | Depends on | Confidence | Why |
 |---|---|---|---|---|---|---|
@@ -221,35 +221,36 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 11 | `carrier_thickness_mid_min` | wall thickness | isspg_params.json → isspg_3DP_design_parameters → `carrier_thickness_mid_min` |  | high | smallest middle carrier plate (3dp 6 mm; metal 4 mm: aluminium, as WPG's carrier); the plate grows when the ring hub would otherwise be thinner than ring_hub_thickness_min |
 | 12 | `carrier_fill_wall_mm` | wall thickness | isspg_params.json → isspg_3DP_design_parameters → `carrier_fill_wall_mm` |  | high | metal only: when the ring hub is at its minimum, the middle carrier plate above carrier_thickness_mid_min is a tube of this wall at the plate's outer diameter, not solid (mass only, no CAD; a modelling assumption); null: solid (3dp), metal 3 mm |
 | 13 | `input_bearing_bore_slack_mm` | constraint constant | isspg_params.json → isspg_3DP_design_parameters → `input_bearing_bore_slack_mm` |  | high | metal only: the input bearing is the lightest one whose bore is at most this much above the required bore (lightest_bearing_by_id); null: the smallest bore that fits (3dp), metal 3 mm |
-| 14 | `ring_hub_thickness_min` | wall thickness | isspg_params.json → isspg_3DP_design_parameters → `ring_hub_thickness_min` |  | high | smallest ring hub thickness (3 mm); below it the carrier is thickened to close the stack |
-| 15 | `sun_coupler_hub_extra_thickness` | wall thickness | isspg_params.json → isspg_3DP_design_parameters → `sun_coupler_hub_extra_thickness` |  | high | in the config (shared with ISSPG compact) but not read by ISSPG inside, whose sun coupler hub is the input bearing width plus the bearing step |
-| 16 | `output_bearing_ID_clearance` | clearance | isspg_params.json → isspg_3DP_design_parameters → `output_bearing_ID_clearance` |  | high | radial room added to the output-bearing bore request beyond the sun bearing and the carrier nut (20 mm) |
-| 17 | `sun_hub_clearance_multiple` | clearance | isspg_params.json → isspg_3DP_design_parameters → `sun_hub_clearance_multiple` |  | high | margin around the sun hub's bolt circle, in multiples of standard_clearance_1_5mm (4); used for the input-bearing request (which then sets the sun hub); one shared key name across the gearbox types |
-| 18 | `maxGearboxDiameter` | formula | `stator_ID` | stator_ID | high | largest gearbox diameter the optimiser may use: the stator's inner diameter (the gears sit inside the frameless outrunner) |
-| 19 | `actuator_width` | formula | `motor_case_thickness + motor_case_thickness + motor_case_height` | motor_case_height, motor_case_thickness | high | axial width: both motor-case walls plus the motor case height, written to the results CSV |
-| 20 | `fw_limit_mm` | formula | `stator_height - gear_axial_margin_mm` | stator_height, gear_axial_margin_mm | high | the widest gear the stator height allows: the stator height less gear_axial_margin_mm (the width cap of the stress rule) |
-| 21 | `planetMinDistanceMM` | constraint constant | isspg_params.json → isspg_3DP_design_parameters → `planetMinDistanceMM` |  | high | read by the code but not written to the CAD file |
-| 22 | `sCarrierExtrusionDiaMM` | constraint constant | isspg_params.json → isspg_3DP_design_parameters → `sCarrierExtrusionDiaMM` |  | high | read by the code but not written to the CAD file |
-| 23 | `sCarrierExtrusionClearanceMM` | constraint constant | isspg_params.json → isspg_3DP_design_parameters → `sCarrierExtrusionClearanceMM` |  | high | read by the code but not written to the CAD file |
-| 24 | `ring_hub_to_case_hole_nut_wrench_size_config` | fastener size | isspg_params.json → isspg_3DP_design_parameters → `ring_hub_to_case_hole_nut_wrench_size` |  | high | config value ring_hub_to_case_hole_nut_wrench_size (the CAD variable of the same name is not read from it): in the config but never read |
-| 25 | `ring_hub_to_case_hole_nut_depth_config` | fastener size | isspg_params.json → isspg_3DP_design_parameters → `ring_hub_to_case_hole_nut_depth` |  | high | config value ring_hub_to_case_hole_nut_depth (the CAD variable of the same name is not read from it): in the config but never read |
-| 26 | `stator_hole_PCD_config` | feature size | isspg_params.json → isspg_3DP_design_parameters → `stator_hole_PCD` |  | high | config value stator_hole_PCD (the CAD variable of the same name is not read from it): in the config but never read |
-| 27 | `stator_hole_dia_config` | fastener size | isspg_params.json → isspg_3DP_design_parameters → `stator_hole_dia` |  | high | config value stator_hole_dia (the CAD variable of the same name is not read from it): in the config but never read |
-| 28 | `sun_hub_dia_config` | feature size | isspg_params.json → isspg_3DP_design_parameters → `sun_hub_dia` |  | high | config value sun_hub_dia (the CAD variable of the same name is not read from it): in the config but never read |
-| 29 | `case_mounting_hole_shift_config` | feature size | isspg_params.json → isspg_3DP_design_parameters → `case_mounting_hole_shift` |  | high | config value case_mounting_hole_shift (the CAD variable of the same name is not read from it): in the config but never read |
-| 30 | `input_bearing_ID_config` | bearing (chosen part) | isspg_params.json → isspg_3DP_design_parameters → `input_bearing_ID` |  | high | config value input_bearing_ID (the CAD variable of the same name is not read from it): in the config but never read |
-| 31 | `input_bearing_OD_config` | bearing (chosen part) | isspg_params.json → isspg_3DP_design_parameters → `input_bearing_OD` |  | high | config value input_bearing_OD (the CAD variable of the same name is not read from it): in the config but never read |
-| 32 | `input_bearing_width_config` | bearing (chosen part) | isspg_params.json → isspg_3DP_design_parameters → `input_bearing_width` |  | high | config value input_bearing_width (the CAD variable of the same name is not read from it): in the config but never read |
-| 33 | `gear_axial_margin_mm` | feature size | isspg_params.json → isspg_3DP_design_parameters → `gear_axial_margin_mm` |  | high | read by the code but not written to the CAD file |
-| 34 | `GEAR_RATIO_MIN` | search bound | isspg_params.json → isspg_optimization_parameters → `GEAR_RATIO_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 35 | `GEAR_RATIO_MAX` | search bound | isspg_params.json → isspg_optimization_parameters → `GEAR_RATIO_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 36 | `GEAR_RATIO_STEP` | search bound | isspg_params.json → isspg_optimization_parameters → `GEAR_RATIO_STEP` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 37 | `MODULE_MIN` | search bound | isspg_params.json → isspg_optimization_parameters → `MODULE_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 38 | `MODULE_MAX` | search bound | isspg_params.json → isspg_optimization_parameters → `MODULE_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 39 | `NUM_PLANET_MIN` | search bound | isspg_params.json → isspg_optimization_parameters → `NUM_PLANET_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 40 | `NUM_PLANET_MAX` | search bound | isspg_params.json → isspg_optimization_parameters → `NUM_PLANET_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 41 | `NUM_TEETH_SUN_MIN` | search bound | isspg_params.json → isspg_optimization_parameters → `NUM_TEETH_SUN_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 42 | `NUM_TEETH_PLANET_MIN` | search bound | isspg_params.json → isspg_optimization_parameters → `NUM_TEETH_PLANET_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 14 | `sun_hub_web_thickness` | wall thickness | isspg_params.json → isspg_3DP_design_parameters → `sun_hub_web_thickness` |  | high | metal only: the sun hub is a web of this thickness over its full diameter plus a rim of the same wall at its OD (the input bearing's seat), not a solid disc (mass only, no CAD; a modelling assumption); null: solid (3dp), metal 3 mm |
+| 15 | `ring_hub_thickness_min` | wall thickness | isspg_params.json → isspg_3DP_design_parameters → `ring_hub_thickness_min` |  | high | smallest ring hub thickness (3 mm); below it the carrier is thickened to close the stack |
+| 16 | `sun_coupler_hub_extra_thickness` | wall thickness | isspg_params.json → isspg_3DP_design_parameters → `sun_coupler_hub_extra_thickness` |  | high | in the config (shared with ISSPG compact) but not read by ISSPG inside, whose sun coupler hub is the input bearing width plus the bearing step |
+| 17 | `output_bearing_ID_clearance` | clearance | isspg_params.json → isspg_3DP_design_parameters → `output_bearing_ID_clearance` |  | high | radial room added to the output-bearing bore request beyond the sun bearing and the carrier nut (20 mm) |
+| 18 | `sun_hub_clearance_multiple` | clearance | isspg_params.json → isspg_3DP_design_parameters → `sun_hub_clearance_multiple` |  | high | margin around the sun hub's bolt circle, in multiples of standard_clearance_1_5mm (4); used for the input-bearing request (which then sets the sun hub); one shared key name across the gearbox types |
+| 19 | `maxGearboxDiameter` | formula | `stator_ID` | stator_ID | high | largest gearbox diameter the optimiser may use: the stator's inner diameter (the gears sit inside the frameless outrunner) |
+| 20 | `actuator_width` | formula | `motor_case_thickness + motor_case_thickness + motor_case_height` | motor_case_height, motor_case_thickness | high | axial width: both motor-case walls plus the motor case height, written to the results CSV |
+| 21 | `fw_limit_mm` | formula | `stator_height - gear_axial_margin_mm` | stator_height, gear_axial_margin_mm | high | the widest gear the stator height allows: the stator height less gear_axial_margin_mm (the width cap of the stress rule) |
+| 22 | `planetMinDistanceMM` | constraint constant | isspg_params.json → isspg_3DP_design_parameters → `planetMinDistanceMM` |  | high | read by the code but not written to the CAD file |
+| 23 | `sCarrierExtrusionDiaMM` | constraint constant | isspg_params.json → isspg_3DP_design_parameters → `sCarrierExtrusionDiaMM` |  | high | read by the code but not written to the CAD file |
+| 24 | `sCarrierExtrusionClearanceMM` | constraint constant | isspg_params.json → isspg_3DP_design_parameters → `sCarrierExtrusionClearanceMM` |  | high | read by the code but not written to the CAD file |
+| 25 | `ring_hub_to_case_hole_nut_wrench_size_config` | fastener size | isspg_params.json → isspg_3DP_design_parameters → `ring_hub_to_case_hole_nut_wrench_size` |  | high | config value ring_hub_to_case_hole_nut_wrench_size (the CAD variable of the same name is not read from it): in the config but never read |
+| 26 | `ring_hub_to_case_hole_nut_depth_config` | fastener size | isspg_params.json → isspg_3DP_design_parameters → `ring_hub_to_case_hole_nut_depth` |  | high | config value ring_hub_to_case_hole_nut_depth (the CAD variable of the same name is not read from it): in the config but never read |
+| 27 | `stator_hole_PCD_config` | feature size | isspg_params.json → isspg_3DP_design_parameters → `stator_hole_PCD` |  | high | config value stator_hole_PCD (the CAD variable of the same name is not read from it): in the config but never read |
+| 28 | `stator_hole_dia_config` | fastener size | isspg_params.json → isspg_3DP_design_parameters → `stator_hole_dia` |  | high | config value stator_hole_dia (the CAD variable of the same name is not read from it): in the config but never read |
+| 29 | `sun_hub_dia_config` | feature size | isspg_params.json → isspg_3DP_design_parameters → `sun_hub_dia` |  | high | config value sun_hub_dia (the CAD variable of the same name is not read from it): in the config but never read |
+| 30 | `case_mounting_hole_shift_config` | feature size | isspg_params.json → isspg_3DP_design_parameters → `case_mounting_hole_shift` |  | high | config value case_mounting_hole_shift (the CAD variable of the same name is not read from it): in the config but never read |
+| 31 | `input_bearing_ID_config` | bearing (chosen part) | isspg_params.json → isspg_3DP_design_parameters → `input_bearing_ID` |  | high | config value input_bearing_ID (the CAD variable of the same name is not read from it): in the config but never read |
+| 32 | `input_bearing_OD_config` | bearing (chosen part) | isspg_params.json → isspg_3DP_design_parameters → `input_bearing_OD` |  | high | config value input_bearing_OD (the CAD variable of the same name is not read from it): in the config but never read |
+| 33 | `input_bearing_width_config` | bearing (chosen part) | isspg_params.json → isspg_3DP_design_parameters → `input_bearing_width` |  | high | config value input_bearing_width (the CAD variable of the same name is not read from it): in the config but never read |
+| 34 | `gear_axial_margin_mm` | feature size | isspg_params.json → isspg_3DP_design_parameters → `gear_axial_margin_mm` |  | high | read by the code but not written to the CAD file |
+| 35 | `GEAR_RATIO_MIN` | search bound | isspg_params.json → isspg_optimization_parameters → `GEAR_RATIO_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 36 | `GEAR_RATIO_MAX` | search bound | isspg_params.json → isspg_optimization_parameters → `GEAR_RATIO_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 37 | `GEAR_RATIO_STEP` | search bound | isspg_params.json → isspg_optimization_parameters → `GEAR_RATIO_STEP` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 38 | `MODULE_MIN` | search bound | isspg_params.json → isspg_optimization_parameters → `MODULE_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 39 | `MODULE_MAX` | search bound | isspg_params.json → isspg_optimization_parameters → `MODULE_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 40 | `NUM_PLANET_MIN` | search bound | isspg_params.json → isspg_optimization_parameters → `NUM_PLANET_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 41 | `NUM_PLANET_MAX` | search bound | isspg_params.json → isspg_optimization_parameters → `NUM_PLANET_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 42 | `NUM_TEETH_SUN_MIN` | search bound | isspg_params.json → isspg_optimization_parameters → `NUM_TEETH_SUN_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 43 | `NUM_TEETH_PLANET_MIN` | search bound | isspg_params.json → isspg_optimization_parameters → `NUM_TEETH_PLANET_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
 
 ## Config blocks ISSPG_INSIDE doesn't read
 

@@ -2311,6 +2311,19 @@
    "reason": "in the config (shared with ISSPG inside) but not read by ISSPG compact, whose input bearing is fixed by config keys"
   },
   {
+   "name": "sun_hub_web_thickness",
+   "attr": "sun_hub_web_thickness",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "isspg_params.json",
+    "block": "isspg_3DP_design_parameters",
+    "key": "sun_hub_web_thickness"
+   },
+   "confidence": "high",
+   "reason": "metal only: the sun hub is a web of this thickness over its full diameter, the centre boss and a wall of the same thickness round the sun-2 bearing pocket, not a solid disc (mass only, no CAD; a modelling assumption); null: solid (3dp), metal 3 mm"
+  },
+  {
    "name": "ring_hub_thickness_min",
    "attr": "ring_hub_thickness_min",
    "category": "fixed",
