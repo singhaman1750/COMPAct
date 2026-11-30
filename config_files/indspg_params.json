@@ -175,6 +175,9 @@
         "planet_bore2"                 : 16,
         "planet_bearing_mass_kg"       : 0.00402,
         "planet_min_rim_tooth_heights" : 1.2,
-        "stator_casing_thickness"      : 2
+        "stator_casing_thickness"      : 2,
+        "sec_carrier_thickness1"       : 3,
+        "sec_carrier_thickness2"       : 3,
+        "sun_coupler_hub_thickness1"   : 3
     }
 }

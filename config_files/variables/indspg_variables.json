@@ -451,7 +451,7 @@
     "key": "sec_carrier_thickness1"
    },
    "confidence": "high",
-   "reason": "constant from the INDSPG 3DP design parameters"
+   "reason": "constant from the INDSPG 3DP design parameters; 3dp 4 mm, metal 3 mm (aluminium)"
   },
   {
    "name": "a1_sun_coupler_hub_thickness",
@@ -464,7 +464,7 @@
     "key": "sun_coupler_hub_thickness1"
    },
    "confidence": "high",
-   "reason": "constant from the INDSPG 3DP design parameters"
+   "reason": "constant from the INDSPG 3DP design parameters; 3dp 4 mm, metal 3 mm"
   },
   {
    "name": "a1_clearance_sun_coupler_sec_carrier",
@@ -1534,7 +1534,7 @@
     "key": "sec_carrier_thickness2"
    },
    "confidence": "high",
-   "reason": "constant from the INDSPG 3DP design parameters"
+   "reason": "constant from the INDSPG 3DP design parameters; 3dp 5 mm, metal 3 mm (aluminium)"
   },
   {
    "name": "a2_sun_coupler_hub_thickness",

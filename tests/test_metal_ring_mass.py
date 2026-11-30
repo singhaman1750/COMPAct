@@ -620,8 +620,9 @@ def test_indspg_metal_optimum_gets_lighter():
     stage-1 ring housing's step above the rotor can no longer be negative (it was -0.4 mm, -1.9 g);
     1,417 g with one 688 per stage-2 planet (M1). M1's golden optimum is another, narrower set
     (20/28/76 m0.5 + 24/26/76 m0.9, 4 planets, 1,437 g): the cost's width term outweighs 20 g.
-    Then 1,288 g with a 2 mm case wall and plates (M4)"""
-    assert build_indspg("metal").getMassKG_3DP() == pytest.approx(1.288, abs=0.001)
+    Then 1,288 g with a 2 mm case wall and plates (M4),
+    1,262 g with 3 mm secondary carriers and sun hub (M3)"""
+    assert build_indspg("metal").getMassKG_3DP() == pytest.approx(1.262, abs=0.001)
 
 
 # ---- ISSPG ---------------------------------------------------------------------------------------
