@@ -2076,7 +2076,7 @@
     "key": "ring_stator_case_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the ISSPG 3DP design parameters"
+   "reason": "wall of the ring housing at the stator bore; also the steel ring wall beyond the module (3dp: pitch circle + module + 3 mm, in the mass and the max-diameter check) and, in metal, the 3 mm floor of getRingWallMM"
   },
   {
    "name": "ring_hub_offset_stator_hole_PCD",
@@ -2312,6 +2312,18 @@
    },
    "confidence": "high",
    "reason": "smallest planet rim round its bearing, in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "ring_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "isspg_params.json",
+    "block": "isspg_3DP_design_parameters",
+    "key": "ring_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest ring rim behind the teeth, in tooth heights (getRingWallMM: the steel ring wall and the ring-fits check maxRingGearOD); null: module + ring_stator_case_thickness as before (3dp), metal 1.2 (AGMA backup ratio), at least 3 mm"
   },
   {
    "name": "carrier_thickness_mid_min",

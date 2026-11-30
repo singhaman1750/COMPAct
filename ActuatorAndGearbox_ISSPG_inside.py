@@ -69,6 +69,10 @@ class internalsingleStagePlanetaryGearbox:
         # Planet rim round its bearing, in tooth heights (2.25 x module); None: not checked (3dp).
         self.planet_min_rim_tooth_heights = design_params.get("planet_min_rim_tooth_heights")
         self.planet_bearing_OD            = design_params.get("planet_bearing_OD")
+        # Ring rim behind the teeth, in tooth heights; None: today's wall, module + ring_stator_case_thickness
+        # (see getRingWallMM). ring_stator_case_thickness is also the metal wall's 3 mm floor.
+        self.ring_min_rim_tooth_heights   = design_params.get("ring_min_rim_tooth_heights")
+        self.ring_stator_case_thickness   = design_params.get("ring_stator_case_thickness")
     
     #------------------------------------
     # Constraints
@@ -85,6 +89,16 @@ class internalsingleStagePlanetaryGearbox:
         min_rim         = self.planet_min_rim_tooth_heights * 2.25 * self.module
         return planet_root_dia >= self.planet_bearing_OD + 2 * min_rim
     
+    # Steel ring wall from the pitch circle. None (3dp): module + ring_stator_case_thickness, the ring the
+    # max-diameter check has always allowed. Metal: the dedendum (1.25 x module) plus a rim of
+    # ring_min_rim_tooth_heights tooth heights (AGMA backup ratio), at least ring_stator_case_thickness (3 mm),
+    # as in SSPG; aluminium runs on to the stator bore.
+    def getRingWallMM(self):
+        if self.ring_min_rim_tooth_heights is None:
+            return self.module + self.ring_stator_case_thickness
+        min_wall = 1.25 * self.module + self.ring_min_rim_tooth_heights * 2.25 * self.module
+        return max(self.ring_stator_case_thickness, min_wall)
+
     def meshingConstraint(self):
         return ((self.Ns + self.Nr) % self.numPlanet == 0)
 
@@ -1062,7 +1076,10 @@ class internalsingleStagePlanetaryActuator:
         max_ring_gear_ha=self.max_ring_gear_ha
         Nr     = self.planetaryGearbox.Nr      # ← live value
         module = self.planetaryGearbox.module  # ← live value
-        result = max_ring_gear_ha > ((Nr * module) + 2*module)
+        if self.planetaryGearbox.ring_min_rim_tooth_heights is None:   # 3dp: as before
+            result = max_ring_gear_ha > ((Nr * module) + 2*module)
+        else:                                                          # metal: the ring with its real wall fits the stator bore
+            result = Nr * module + 2 * self.planetaryGearbox.getRingWallMM() <= self.stator_ID
         return result
  
 
@@ -1540,7 +1557,10 @@ class internalsingleStagePlanetaryActuator:
         # Only the ring gear itself (ring PCD to PCD + 2 x module + 2 x ring_stator_case_thickness, the ring the search
         # allows in maxRingGearOD(); ringFwUsedMM long) is gear material; the rest out to the stator bore, the bearing
         # holder, the ring-stator tube and the ring hub are structure: steel ring, aluminium housing in metal mode.
-        ring_gear_steel_OD     = min(ring_ID + 2*module + 2*self.ring_stator_case_thickness, ring_OD)
+        if self.planetaryGearbox.ring_min_rim_tooth_heights is None:   # 3dp: as before, bit-identical
+            ring_gear_steel_OD = min(ring_ID + 2*module + 2*self.ring_stator_case_thickness, ring_OD)
+        else:                                                          # metal: getRingWallMM()
+            ring_gear_steel_OD = min(ring_ID + 2*self.planetaryGearbox.getRingWallMM(), ring_OD)
         ring_gear_steel_volume = np.pi * (((ring_gear_steel_OD*0.5)**2) - ((ring_ID)*0.5)**2) * ringFwUsedMM * 1e-9
         ring_gear_steel_mass   = ring_gear_steel_volume * density_gears
         if density_gears == density_structure:  # one material (3D printed): the original sum, bit-identical

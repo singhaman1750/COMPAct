@@ -91,3 +91,21 @@ def test_3dp_planet_rims_are_not_checked(gb):
     g = build(gb, "3dp").planetaryGearbox
     g.setNp(28)
     assert g.planetHoldsBearingConstraint()
+
+
+# ---- M7: ring wall from the rim rule, ring-fits check --------------------------------------------
+@pytest.mark.parametrize("gb", TYPES)
+@pytest.mark.parametrize("material, module, wall", [("3dp", 0.5, 3.5), ("3dp", 1.0, 4.0),
+                                                     ("metal", 0.5, 3.0), ("metal", 1.0, 3.95)])
+def test_ring_wall(gb, material, module, wall):
+    g = build(gb, material).planetaryGearbox
+    g.setModule(module)
+    assert g.getRingWallMM() == pytest.approx(wall)
+
+
+@pytest.mark.parametrize("gb", TYPES)
+@pytest.mark.parametrize("Nr, fits", [(136, True), (138, False)])
+def test_metal_ring_fits_the_stator_bore(gb, Nr, fits):
+    a = build(gb, "metal")                           # RO100: 74 mm stator bore; m0.5: 0.5 x Nr + 2 x 3 mm
+    a.planetaryGearbox.setNr(Nr)
+    assert a.maxRingGearOD() is fits
