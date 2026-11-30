@@ -371,8 +371,9 @@ def test_wpg_metal_optimum_gets_lighter():
 # M4 (2 mm case wall and plates): 1.4562 / 1.5882 kg.
 # M4b (2 mm gearbox housing wall): 1.4022 / 1.5392 kg.
 # M7 (ring walls from the rim rule, at least 3 mm): 1.3398 / 1.4537 kg.
-INWPG_METAL = {"inwpg_dependent": ((18, 36, 90, 21, 75, 0.8, 0.8, 3), 1.3398),
-               "inwpg_independent": ((63, 35, 133, 28, 126, 0.5, 0.5, 7), 1.4537)}
+# T (lightest output bearing within 11 mm of the bore): 1.2661 / 1.3824 kg.
+INWPG_METAL = {"inwpg_dependent": ((18, 36, 90, 21, 75, 0.8, 0.8, 3), 1.2661),
+               "inwpg_independent": ((63, 35, 133, 28, 126, 0.5, 0.5, 7), 1.3824)}
 
 
 def build_inwpg(gb_type, material):

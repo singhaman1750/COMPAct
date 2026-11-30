@@ -23,9 +23,9 @@ Confidence:
 |---|---|---|
 | Input | 21 | 2 |
 | Optimisation | 5 | 1 |
-| Fixed | 57 | 29 |
+| Fixed | 57 | 30 |
 | Dependent | 63 | 3 |
-| **Total** | **146** | **35** |
+| **Total** | **146** | **36** |
 
 CAD variables by confidence: high 146, medium 0, low 0
 
@@ -187,9 +187,9 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 46 | `rotor_hub_sun_hole_CSK_OD` | lookup | `nuts_and_bolts_dimensions(bolt_dia=rotor_hub_sun_hole_dia, bolt_type=CSK)` → bolt_head_dia | rotor_hub_sun_hole_dia | high | standard countersunk fastener size for the chosen bolt diameter |
 | 47 | `rotor_hub_sun_hole_CSK_head_height` | lookup | `nuts_and_bolts_dimensions(bolt_dia=rotor_hub_sun_hole_dia, bolt_type=CSK)` → bolt_head_height | rotor_hub_sun_hole_dia | high | standard countersunk fastener size for the chosen bolt diameter |
 | 48 | `sun_hub_dia` | formula | `rotor_ID - 2 * rotor_hub_thickness` | rotor_ID, rotor_hub_thickness | high | sun coupler hub, sized to the motor's output holes |
-| 49 | `output_bearing_ID` | lookup | `bearings_discrete(idRequiredMM=module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width)` → getBearingIDMM | small_ring_radial_width, module_s, Nr_s | high | catalogue bearing chosen by bearings_discrete for the bore the design needs (smallest one that fits); this is its bore |
-| 50 | `output_bearing_OD` | lookup | `bearings_discrete(idRequiredMM=module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width)` → getBearingODMM | small_ring_radial_width, module_s, Nr_s | high | catalogue bearing chosen by bearings_discrete for the bore the design needs (smallest one that fits); this is its outer diameter |
-| 51 | `output_bearing_width` | lookup | `bearings_discrete(idRequiredMM=module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width)` → getBearingWidthMM | small_ring_radial_width, module_s, Nr_s | high | catalogue bearing chosen by bearings_discrete for the bore the design needs (smallest one that fits); this is its width |
+| 49 | `output_bearing_ID` | lookup | `lightest_bearing_by_id(idRequiredMM=module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width, slackMM=output_bearing_bore_slack_MM)` → getBearingIDMM | small_ring_radial_width, module_s, Nr_s, output_bearing_bore_slack_MM | high | catalogue bearing for the bore the design needs: the smallest bore that fits (bearings_discrete) when output_bearing_bore_slack_MM is null (3dp), else the lightest one with a bore up to that slack over it (metal, a thin-section bearing); this is its bore |
+| 50 | `output_bearing_OD` | lookup | `lightest_bearing_by_id(idRequiredMM=module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width, slackMM=output_bearing_bore_slack_MM)` → getBearingODMM | small_ring_radial_width, module_s, Nr_s, output_bearing_bore_slack_MM | high | catalogue bearing for the bore the design needs: the smallest bore that fits (bearings_discrete) when output_bearing_bore_slack_MM is null (3dp), else the lightest one with a bore up to that slack over it (metal, a thin-section bearing); this is its outer diameter |
+| 51 | `output_bearing_width` | lookup | `lightest_bearing_by_id(idRequiredMM=module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width, slackMM=output_bearing_bore_slack_MM)` → getBearingWidthMM | small_ring_radial_width, module_s, Nr_s, output_bearing_bore_slack_MM | high | catalogue bearing for the bore the design needs: the smallest bore that fits (bearings_discrete) when output_bearing_bore_slack_MM is null (3dp), else the lightest one with a bore up to that slack over it (metal, a thin-section bearing); this is its width |
 | 52 | `carrier_trapezoidal_support_hole_socket_head_dia` | lookup | `nuts_and_bolts_dimensions(bolt_dia=carrier_trapezoidal_support_hole_dia, bolt_type=socket_head)` → bolt_head_dia | carrier_trapezoidal_support_hole_dia | high | standard socket-head fastener size for the chosen bolt diameter |
 | 53 | `carrier_trapezoidal_support_hole_wrench_size` | lookup | `nuts_and_bolts_dimensions(bolt_dia=carrier_trapezoidal_support_hole_dia, bolt_type=socket_head)` → nut_width_across_flats | carrier_trapezoidal_support_hole_dia | high | standard socket-head fastener size for the chosen bolt diameter |
 | 54 | `carrier_trapezoidal_support_nut_depth` | lookup | `nuts_and_bolts_dimensions(bolt_dia=carrier_trapezoidal_support_hole_dia, bolt_type=socket_head)` → nut_thickness | carrier_trapezoidal_support_hole_dia | high | standard socket-head fastener size for the chosen bolt diameter |
@@ -203,7 +203,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 62 | `case_mounting_hole_shift` | formula | `case_mounting_hole_dia / 2` | case_mounting_hole_dia | high | how far the case bolt circle sits outside the case wall: half the bolt hole, less the configured overlap |
 | 63 | `fw_s_used` | formula | `bearing_step_width + sec_carrier_thickness + clearance_planet + fw_p_b + fw_p_s` | fw_p_s, fw_p_b, clearance_planet, bearing_step_width, sec_carrier_thickness | high | printed sun length: planet width plus the carrier and clearances |
 
-## Used by the code, not written to the CAD file (35)
+## Used by the code, not written to the CAD file (36)
 
 | # | Variable | Sub-type | Source / formula | Depends on | Confidence | Why |
 |---|---|---|---|---|---|---|
@@ -242,6 +242,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 33 | `ringRadialWidthMMSmall` | wall thickness | inwpg_params_dependent.json → inwpg_3DP_design_parameters → `ringRadialWidthMMSmall` |  | high | small ring wall: 3dp 4, the wall beyond the addendum; metal 3, the smallest wall from the pitch circle (floor of the rim rule, getRingWallMM) |
 | 34 | `ring_min_rim_tooth_heights` | constraint constant | inwpg_params_dependent.json → inwpg_3DP_design_parameters → `ring_min_rim_tooth_heights` |  | high | smallest rim behind the teeth of both ring gears, in tooth heights (getRingWallMM); null: the fixed walls (3dp), metal 1.2 (AGMA backup ratio) |
 | 35 | `ring_fits_wall_MM` | wall thickness | inwpg_params_dependent.json → inwpg_3DP_design_parameters → `ring_fits_wall_MM` |  | high | ring wall the max-diameter rule allows for (5 mm, the 3dp big ring's ringRadialWidthMMBig): in metal, ringFitsConstraint keeps the big ring OD within maxGearboxDiameter + 2 x this |
+| 36 | `output_bearing_bore_slack_MM` | constraint constant | inwpg_params_dependent.json → inwpg_3DP_design_parameters → `output_bearing_bore_slack_MM` |  | high | how far over the required bore the output bearing may be (outputBearing): null, the smallest bore that fits (3dp, bearings_discrete); metal 11 mm, the lightest catalogue bearing in that range (lightest_bearing_by_id: RI100 gets the thin 76.2 x 88.9 x 6.35 mm) |
 
 ## Config blocks INWPG_DEPENDENT doesn't read
 

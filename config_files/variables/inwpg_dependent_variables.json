@@ -1786,19 +1786,21 @@
    "category": "dependent",
    "subtype": "lookup",
    "lookup": {
-    "function": "bearings_discrete",
+    "function": "lightest_bearing_by_id",
     "args": {
-     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width"
+     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width",
+     "slackMM": "output_bearing_bore_slack_MM"
     },
     "method": "getBearingIDMM"
    },
    "depends_on": [
     "small_ring_radial_width",
     "module_s",
-    "Nr_s"
+    "Nr_s",
+    "output_bearing_bore_slack_MM"
    ],
    "confidence": "high",
-   "reason": "catalogue bearing chosen by bearings_discrete for the bore the design needs (smallest one that fits); this is its bore"
+   "reason": "catalogue bearing for the bore the design needs: the smallest bore that fits (bearings_discrete) when output_bearing_bore_slack_MM is null (3dp), else the lightest one with a bore up to that slack over it (metal, a thin-section bearing); this is its bore"
   },
   {
    "name": "output_bearing_OD",
@@ -1806,19 +1808,21 @@
    "category": "dependent",
    "subtype": "lookup",
    "lookup": {
-    "function": "bearings_discrete",
+    "function": "lightest_bearing_by_id",
     "args": {
-     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width"
+     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width",
+     "slackMM": "output_bearing_bore_slack_MM"
     },
     "method": "getBearingODMM"
    },
    "depends_on": [
     "small_ring_radial_width",
     "module_s",
-    "Nr_s"
+    "Nr_s",
+    "output_bearing_bore_slack_MM"
    ],
    "confidence": "high",
-   "reason": "catalogue bearing chosen by bearings_discrete for the bore the design needs (smallest one that fits); this is its outer diameter"
+   "reason": "catalogue bearing for the bore the design needs: the smallest bore that fits (bearings_discrete) when output_bearing_bore_slack_MM is null (3dp), else the lightest one with a bore up to that slack over it (metal, a thin-section bearing); this is its outer diameter"
   },
   {
    "name": "output_bearing_width",
@@ -1826,19 +1830,21 @@
    "category": "dependent",
    "subtype": "lookup",
    "lookup": {
-    "function": "bearings_discrete",
+    "function": "lightest_bearing_by_id",
     "args": {
-     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width"
+     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width",
+     "slackMM": "output_bearing_bore_slack_MM"
     },
     "method": "getBearingWidthMM"
    },
    "depends_on": [
     "small_ring_radial_width",
     "module_s",
-    "Nr_s"
+    "Nr_s",
+    "output_bearing_bore_slack_MM"
    ],
    "confidence": "high",
-   "reason": "catalogue bearing chosen by bearings_discrete for the bore the design needs (smallest one that fits); this is its width"
+   "reason": "catalogue bearing for the bore the design needs: the smallest bore that fits (bearings_discrete) when output_bearing_bore_slack_MM is null (3dp), else the lightest one with a bore up to that slack over it (metal, a thin-section bearing); this is its width"
   },
   {
    "name": "carrier_trapezoidal_support_hole_socket_head_dia",
@@ -2550,6 +2556,18 @@
    },
    "confidence": "high",
    "reason": "ring wall the max-diameter rule allows for (5 mm, the 3dp big ring's ringRadialWidthMMBig): in metal, ringFitsConstraint keeps the big ring OD within maxGearboxDiameter + 2 x this"
+  },
+  {
+   "name": "output_bearing_bore_slack_MM",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "inwpg_params_dependent.json",
+    "block": "inwpg_3DP_design_parameters",
+    "key": "output_bearing_bore_slack_MM"
+   },
+   "confidence": "high",
+   "reason": "how far over the required bore the output bearing may be (outputBearing): null, the smallest bore that fits (3dp, bearings_discrete); metal 11 mm, the lightest catalogue bearing in that range (lightest_bearing_by_id: RI100 gets the thin 76.2 x 88.9 x 6.35 mm)"
   }
  ],
  "unused_config_blocks": []

@@ -37,6 +37,7 @@
         "loose_clearance_3DP"                                : 0.8,
         "planet_bearing_gap"                                : 1.0,
         "bearing_step_width"                                 : 2,
+        "output_bearing_bore_slack_MM"                       : null,
 
         "motor_mount_driver_hole_dia"                        : 3,
         "motor_mount_driver_hole_num"                        : 4,
@@ -120,6 +121,7 @@
         "ring_gearbox_casing_thickness"                      : 2,
         "ringRadialWidthMMBig"                               : 3,
         "ringRadialWidthMMSmall"                             : 3,
-        "ring_min_rim_tooth_heights"                         : 1.2
+        "ring_min_rim_tooth_heights"                         : 1.2,
+        "output_bearing_bore_slack_MM"                       : 11
     }
 }

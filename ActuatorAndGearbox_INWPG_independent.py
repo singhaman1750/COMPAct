@@ -6,7 +6,7 @@ import sys
 import time
 
 from CommonComponents import material, bearings_discrete, nuts_and_bolts_dimensions, motor_driver, motor_frameless_inrunner as motor
-from CommonComponents import restores_stdout, cad_path, per_motor_value
+from CommonComponents import restores_stdout, cad_path, per_motor_value, lightest_bearing_by_id
 
 class inrunnerWolfromPlanetaryGearbox:
     def __init__(self,
@@ -882,6 +882,16 @@ class inrunnerWolfromPlanetaryActuator:
         ring_OD = gb.NrBig * gb.moduleBig + 2 * gb.getRingWallMM(gb.moduleBig, self.design_params["ringRadialWidthMMBig"])
         return ring_OD <= self.maxGearboxDiameter + 2 * self.design_params["ring_fits_wall_MM"]
 
+    # The output bearing round the small ring: the catalogue bearing with the smallest bore that fits (3dp,
+    # output_bearing_bore_slack_MM null), or in metal the lightest one whose bore is at most
+    # output_bearing_bore_slack_MM over the required bore (a thin-section bearing; the sleeve between the
+    # ring and the bearing grows with it in the mass model).
+    def outputBearing(self, idRequiredMM):
+        slack = self.design_params["output_bearing_bore_slack_MM"]
+        if slack is None:
+            return bearings_discrete(idRequiredMM)
+        return lightest_bearing_by_id(idRequiredMM, slack)
+
     def planetPCDConstraint(self):
         module    = self.inrunnerWolfromPlanetaryGearbox.moduleBig  # Module of the gear
         Ns        = self.inrunnerWolfromPlanetaryGearbox.Ns
@@ -1131,7 +1141,7 @@ class inrunnerWolfromPlanetaryActuator:
 
         #----------------------- Bearings------------------------------------
         OutputIDrequiredMM         = self.module_s * (self.Nr_s) + 2*self.module_s + 2*self.small_ring_radial_width 
-        OutputBearings             = bearings_discrete(OutputIDrequiredMM)
+        OutputBearings             = self.outputBearing(OutputIDrequiredMM)
         self.output_bearing_ID     = OutputBearings.getBearingIDMM()
         self.output_bearing_OD     = OutputBearings.getBearingODMM()
         self.output_bearing_width  = OutputBearings.getBearingWidthMM()
@@ -2418,7 +2428,7 @@ class inrunnerWolfromPlanetaryActuator:
         # Bearing Selection
         #-----------------------------------------
         OutputIdrequiredMM      = module * (Nr2) + 2*module + 2*self.small_ring_radial_width
-        OutputBearings          = bearings_discrete(OutputIdrequiredMM)
+        OutputBearings          = self.outputBearing(OutputIdrequiredMM)
         OutputInnerDiaBearingMM = OutputBearings.getBearingIDMM()
         OutputOuterDiaBearingMM = OutputBearings.getBearingODMM()
         OutputWidthBearingMM    = OutputBearings.getBearingWidthMM()
