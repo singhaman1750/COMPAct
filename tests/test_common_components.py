@@ -8,7 +8,9 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-from CommonComponents import CAD_DIR_ENV, bearing_mass_kg, cad_path, per_motor_value, restores_stdout  # noqa: E402
+from CommonComponents import (  # noqa: E402
+    CAD_DIR_ENV, bearing_mass_kg, bearings_discrete, cad_path, lightest_bearing_by_id, per_motor_value, restores_stdout,
+)
 
 
 @pytest.mark.parametrize(
@@ -28,6 +30,25 @@ def test_bearing_mass_kg_is_not_fooled_by_same_bore():
 def test_bearing_mass_kg_rejects_unknown_size():
     with pytest.raises(ValueError, match="No bearing 25x40x9"):
         bearing_mass_kg(25, 40, 9)
+
+
+def _size(b):
+    return (b.getBearingIDMM(), b.getBearingODMM(), b.getBearingWidthMM(), b.getBearingMassKG())
+
+
+def test_lightest_bearing_by_id_picks_thin_bearing_within_slack():
+    # 75x95x10 (149 g) is the smallest bore >= 75; 76.2x88.9x6.35 (70 g) is within 3 mm.
+    assert _size(bearings_discrete(idRequiredMM=75)) == (75, 95, 10, 0.149)
+    assert _size(lightest_bearing_by_id(75, 3)) == (76.2, 88.9, 6.35, 0.07)
+
+
+def test_lightest_bearing_by_id_zero_slack_matches_smallest_bore_when_exact():
+    assert _size(lightest_bearing_by_id(40, 0)) == _size(bearings_discrete(idRequiredMM=40))
+
+
+def test_lightest_bearing_by_id_falls_back_when_nothing_in_range():
+    # No bore in [41, 42]: same as bearings_discrete (45x58x7).
+    assert _size(lightest_bearing_by_id(41, 1)) == _size(bearings_discrete(idRequiredMM=41))
 
 
 def test_restores_stdout_after_exception():
