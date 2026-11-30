@@ -92,12 +92,14 @@
         "clearance_motor_and_case": 2,
         "motor_case_thickness": 2,
         "sec_carrier_thickness": 3.0,
-        "carrier_fill_wall_mm": 3.0
+        "carrier_fill_wall_mm": 3.0,
+        "carrier_thickness_mid_min": 4
     },
     "isspg_compact_metal_design_parameters": {
         "clearance_motor_and_case": 2,
         "motor_case_thickness": 2,
         "sec_carrier_thickness": 3.0,
-        "carrier_fill_wall_mm": 3.0
+        "carrier_fill_wall_mm": 3.0,
+        "carrier_thickness_mid_min": 4
     }
 }

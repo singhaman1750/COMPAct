@@ -96,7 +96,7 @@ def _branches_icpg(a):
 
 
 def _branches_isspg(a):
-    return {"carrier / ring hub: the ring hub reaches its 3 mm minimum": a.carrier_thickness_mid != 6,
+    return {"carrier / ring hub: the ring hub reaches its 3 mm minimum": a.carrier_thickness_mid != a.carrier_thickness_mid_min,
             "stator-height cap applies": a.torque_carried_fraction < 1.0}
 
 

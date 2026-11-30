@@ -2286,7 +2286,7 @@
     "key": "carrier_thickness_mid_min"
    },
    "confidence": "high",
-   "reason": "smallest middle carrier plate (6 mm); the plate grows when the ring hub would otherwise be thinner than ring_hub_thickness_min"
+   "reason": "smallest middle carrier plate (3dp 6 mm; metal 4 mm: aluminium, as WPG's carrier); the plate grows when the ring hub would otherwise be thinner than ring_hub_thickness_min"
   },
   {
    "name": "carrier_fill_wall_mm",
