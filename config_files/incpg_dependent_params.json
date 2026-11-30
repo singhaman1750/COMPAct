@@ -104,6 +104,7 @@
         "motor_case_thickness"                               : 2.0,
         "base_plate_thickness"                               : 2.5,
         "ringRadialWidthMM"                                  : 3.0,
-        "ring_min_rim_tooth_heights"                         : 1.2
+        "ring_min_rim_tooth_heights"                         : 1.2,
+        "ring_gearbox_casing_thickness"                      : 2.0
     }
 }

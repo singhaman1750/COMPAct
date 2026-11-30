@@ -130,7 +130,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 51 | `magnet_pattern_bulge_number` | feature size | incpg_dependent_params.json → incpg_3DP_design_parameters → `magnet_pattern_bulge_number` |  | high | constant from the INCPG 3DP design parameters |
 | 52 | `magnet_mount_height` | feature size | incpg_dependent_params.json → incpg_3DP_design_parameters → `magnet_mount_height` |  | high | constant from the INCPG 3DP design parameters |
 | 53 | `ring_radial_width` | constraint constant | incpg_dependent_params.json → incpg_3DP_design_parameters → `ringRadialWidthMM` |  | high | ring wall: the config's ringRadialWidthMM (3dp 3 mm, measured in the mass model from pitch + module, so 3.3 mm from the pitch circle at module 0.6; metal at least 3 mm from the pitch circle, see ring_min_rim_tooth_heights); also used by the gearbox class (getRingWallMM) and the mass code |
-| 54 | `ring_gearbox_casing_thickness` | wall thickness | incpg_dependent_params.json → incpg_3DP_design_parameters → `ring_gearbox_casing_thickness` |  | high | constant from the INCPG 3DP design parameters |
+| 54 | `ring_gearbox_casing_thickness` | wall thickness | incpg_dependent_params.json → incpg_3DP_design_parameters → `ring_gearbox_casing_thickness` |  | high | gearbox casing wall round the big planets (3dp 5 mm; metal 2 mm: machined aluminium, as WPG's gearbox casing 4 -> 2); sets the case-mounting structure's diameter |
 
 ## Dependent (54)
 

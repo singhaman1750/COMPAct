@@ -2,7 +2,7 @@
 carrier (machined aluminium) 6 -> 3 mm; the aluminium sun hub 5 -> 4 mm (the rotor hub's M4 screws thread
 into it). M4: the motor case wall (motor_case_thickness) 4 / 3.5 -> 2 mm and the base plate (new key
 base_plate_thickness) -> 2.5 mm; the case-mounting plate (new key case_mounting_plate_thickness) keeps its
-3dp 4 / 3.5 mm. 3D-printed mode keeps its values (the golden baselines check that bit for bit)."""
+3dp 4 / 3.5 mm. X2: the gearbox casing round the big planets 5 -> 2 mm. 3D-printed mode keeps its values (the golden baselines check that bit for bit)."""
 import pytest
 
 from test_incpg_metal_planet_bearing import TYPES, build
@@ -42,3 +42,10 @@ def test_thinner_case_and_base_plate_are_lighter_and_narrower(gb):
     a.setVariables()
     a.updateFacewidth()
     assert a.getMassKG_3DP() - thin > 0.05 and a.actuator_width == pytest.approx(width + 1.5)
+
+
+@pytest.mark.parametrize("gb", TYPES)
+@pytest.mark.parametrize("material, casing", [("3dp", 5), ("metal", 2)])
+def test_gearbox_casing_wall(gb, material, casing):
+    # X2: the casing round the big planets (ring_gearbox_casing_thickness) 5 -> 2 mm in metal, as WPG's 4 -> 2
+    assert build(gb, material).ring_gearbox_casing_thickness == casing

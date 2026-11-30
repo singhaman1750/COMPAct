@@ -1128,7 +1128,7 @@
     "key": "ring_gearbox_casing_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the INCPG 3DP design parameters"
+   "reason": "gearbox casing wall round the big planets (3dp 5 mm; metal 2 mm: machined aluminium, as WPG's gearbox casing 4 -> 2); sets the case-mounting structure's diameter"
   },
   {
    "name": "rotor_top_bearing_holder_thickness",
