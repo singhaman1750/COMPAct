@@ -137,3 +137,20 @@ def test_metal_sun_hub_web_and_rim(gb, saved_g):
 @pytest.mark.parametrize("gb", TYPES)
 def test_3dp_sun_hub_stays_solid(gb):
     assert build(gb, "3dp").sun_hub_web_thickness is None
+
+
+# ---- X4 (inside): input-bearing seat as a 3 mm ring ----------------------------------------------
+def test_inside_metal_input_bearing_seat_ring():
+    a = build("isspg_inside", "metal")
+    assert a.input_bearing_seat_wall_mm == 3.0
+    ring = a.Motor_case_mass
+    a.design_params = {**a.design_params, "input_bearing_seat_wall_mm": None}
+    a.getMassKG_3DP()
+    case_ID = a.motor_OD + 2 * a.clearance_motor_and_case
+    od = a.input_bearing_OD + 6
+    cut = math.pi / 4 * (case_ID ** 2 - od ** 2) * (a.input_bearing_width + a.bearing_step_width) * 1e-9 * 2700
+    assert a.Motor_case_mass - ring == pytest.approx(cut, rel=1e-9)
+
+
+def test_inside_3dp_input_bearing_seat_is_solid():
+    assert build("isspg_inside", "3dp").input_bearing_seat_wall_mm is None

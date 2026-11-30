@@ -638,8 +638,8 @@ def test_indspg_metal_optimum_gets_lighter():
 # the 3.4 mm go into a thicker solid middle carrier plate); X5 carrier fill as a 3 mm tube 1,613 / 1,685 g;
 # X1 middle carrier minimum 4 mm 1,606 / 1,678 g; M1 one MR128 per planet 1,612 / 1,684 g (10 mm stress-set
 # planets lose one pocket); M7 ring walls from the rim rule 1,605 / 1,679 g;
-# X3 sun hub as a 3 mm web + rim 1,562 / 1,616 g
-ISSPG_METAL = {"isspg_compact": 1.5617, "isspg_inside": 1.6156}
+# X3 sun hub as a 3 mm web + rim 1,562 / 1,616 g; X4 (inside) input-bearing seat as a 3 mm ring 1,576 g
+ISSPG_METAL = {"isspg_compact": 1.5617, "isspg_inside": 1.5762}
 ISSPG_METAL_DESIGN = (24, 54, 132, 0.5, 3)
 
 

@@ -32,6 +32,7 @@
         "carrier_fill_wall_mm": null,
         "input_bearing_bore_slack_mm": null,
         "sun_hub_web_thickness": null,
+        "input_bearing_seat_wall_mm": null,
         "ring_hub_thickness_min": 3,
         "sun_coupler_hub_extra_thickness": 3,
         "output_bearing_ID_clearance": 20,
@@ -105,7 +106,8 @@
         "planet_bearing_mass_kg": 0.001,
         "planet_min_rim_tooth_heights": 1.2,
         "ring_min_rim_tooth_heights": 1.2,
-        "sun_hub_web_thickness": 3.0
+        "sun_hub_web_thickness": 3.0,
+        "input_bearing_seat_wall_mm": 3.0
     },
     "isspg_compact_metal_design_parameters": {
         "clearance_motor_and_case": 2,

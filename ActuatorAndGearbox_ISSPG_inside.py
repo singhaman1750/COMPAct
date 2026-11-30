@@ -603,6 +603,7 @@ class internalsingleStagePlanetaryActuator:
         self.carrier_thickness_mid_min                  = self.design_params["carrier_thickness_mid_min"] # 6
         self.carrier_fill_wall_mm                       = self.design_params.get("carrier_fill_wall_mm") # None (3dp): solid fill
         self.sun_hub_web_thickness                      = self.design_params.get("sun_hub_web_thickness") # None (3dp): solid hub
+        self.input_bearing_seat_wall_mm                 = self.design_params.get("input_bearing_seat_wall_mm") # None (3dp): solid to the case bore
         self.ring_hub_thickness_min                     = self.design_params["ring_hub_thickness_min"] # 3
         self.output_bearing_ID_clearance                = self.design_params["output_bearing_ID_clearance"] # 20
         self.sun_hub_clearance_multiple                 = self.design_params["sun_hub_clearance_multiple"] # 4
@@ -1497,6 +1498,10 @@ class internalsingleStagePlanetaryActuator:
         #input bearing structure
         input_bearing_structure_ID = self.input_bearing_OD
         input_bearing_structure_OD = Motor_case_ID
+        # Metal (X4): a seat ring of input_bearing_seat_wall_mm round the bearing, not solid out to the case bore
+        # (the bottom plate already closes the case). A modelling assumption with no CAD; None (3dp): as before.
+        if self.input_bearing_seat_wall_mm is not None:
+            input_bearing_structure_OD = min(Motor_case_ID, self.input_bearing_OD + 2*self.input_bearing_seat_wall_mm)
         input_bearing_structure_width = self.input_bearing_width + self.bearing_step_width
         input_bearing_structure_volume = (np.pi * ((input_bearing_structure_OD  * 0.5)**2 
                                         - (input_bearing_structure_ID * 0.5)**2) * input_bearing_structure_width
