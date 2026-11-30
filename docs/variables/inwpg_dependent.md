@@ -23,9 +23,9 @@ Confidence:
 |---|---|---|
 | Input | 21 | 2 |
 | Optimisation | 5 | 1 |
-| Fixed | 59 | 21 |
+| Fixed | 59 | 24 |
 | Dependent | 61 | 3 |
-| **Total** | **146** | **27** |
+| **Total** | **146** | **30** |
 
 CAD variables by confidence: high 146, medium 0, low 0
 
@@ -203,7 +203,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 60 | `case_mounting_hole_shift` | formula | `case_mounting_hole_dia / 2` | case_mounting_hole_dia | high | how far the case bolt circle sits outside the case wall: half the bolt hole, less the configured overlap |
 | 61 | `fw_s_used` | formula | `bearing_step_width + sec_carrier_thickness + clearance_planet + fw_p_b + fw_p_s` | fw_p_s, fw_p_b, clearance_planet, bearing_step_width, sec_carrier_thickness | high | printed sun length: planet width plus the carrier and clearances |
 
-## Used by the code, not written to the CAD file (27)
+## Used by the code, not written to the CAD file (30)
 
 | # | Variable | Sub-type | Source / formula | Depends on | Confidence | Why |
 |---|---|---|---|---|---|---|
@@ -234,6 +234,9 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 25 | `NUM_TEETH_PLANET_BIG_MIN` | search bound | inwpg_params_dependent.json → inwpg_optimization_parameters → `NUM_TEETH_PLANET_BIG_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 26 | `NUM_TEETH_PLANET_SMALL_MIN` | search bound | inwpg_params_dependent.json → inwpg_optimization_parameters → `NUM_TEETH_PLANET_SMALL_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 27 | `MAX_GB_DIA_MULT_FACTOR` | search bound | inwpg_params_dependent.json → inwpg_optimization_parameters → `MAX_GB_DIA_MULT_FACTOR` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 28 | `planet_bore` | planet part | inwpg_params_dependent.json → inwpg_3DP_design_parameters → `planet_bore` |  | high | planet hole in the mass model; null (3dp): planet_bearing_ID + standard_clearance_1_5mm = 9.5 mm as before, metal 10 (the MR105 bearings' outer diameter); planet mass, not written to the CAD file |
+| 29 | `planet_bearing_mass_kg` | bearing (chosen part) | inwpg_params_dependent.json → inwpg_3DP_design_parameters → `planet_bearing_mass_kg` |  | high | mass of one planet bearing, two per planet (3dp 1 g as before; metal: MR105 5 x 10 x 4 mm, 1.2 g) |
+| 30 | `planet_min_rim_tooth_heights` | constraint constant | inwpg_params_dependent.json → inwpg_3DP_design_parameters → `planet_min_rim_tooth_heights` |  | high | smallest rim round the bearing in each planet gear (big and small, each with its own module), in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio) |
 
 ## Config blocks INWPG_DEPENDENT doesn't read
 

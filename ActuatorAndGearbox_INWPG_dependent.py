@@ -69,6 +69,9 @@ class inrunnerWolfromPlanetaryGearbox:
         self.planetMinDistanceMM  = design_parameters["planetMinDistanceMM"]    # mm
         self.ringRadialWidthMMSmall = design_parameters["ringRadialWidthMMSmall"] # ringRadialWidthSmall
         self.ringRadialWidthMMBig   = design_parameters["ringRadialWidthMMBig"]   # ringRadialWidthBig
+        # Planet rim round its bearings, in tooth heights (2.25 x module); None: not checked (3dp).
+        self.planet_min_rim_tooth_heights = design_parameters.get("planet_min_rim_tooth_heights")
+        self.planet_bearing_OD            = design_parameters.get("planet_bearing_OD")
         # self.carrierWidthMM     = carrierWidthMM
         
         #------------------------------
@@ -91,6 +94,18 @@ class inrunnerWolfromPlanetaryGearbox:
     
     def noPlanetInterferenceConstraint(self):
         return 2*(self.Ns + self.NpBig)*self.moduleBig*np.sin(np.pi/self.numPlanet) >= 2*self.moduleBig*self.NpBig + self.planetMinDistanceMM
+
+    # Each planet gear holds one of the planet's two bearings: its root circle must leave a rim of
+    # planet_min_rim_tooth_heights tooth heights round the bearing (AGMA backup ratio), as in WPG.
+    # Each gear with its own module. None (3dp): not checked (planetPCDConstraint still applies).
+    def planetHoldsBearingConstraint(self):
+        if self.planet_min_rim_tooth_heights is None:
+            return True
+        for Np, module in ((self.NpBig, self.moduleBig), (self.NpSmall, self.moduleSmall)):
+            min_rim = self.planet_min_rim_tooth_heights * 2.25 * module
+            if module * (Np - 2.5) < self.planet_bearing_OD + 2 * min_rim:
+                return False
+        return True
 
     def getMassKG(self):
         # Volume of the Sun gear
@@ -972,6 +987,11 @@ class inrunnerWolfromPlanetaryActuator:
         self.planet_bearing_OD        = self.design_params["planet_bearing_OD"] # 12 
         self.planet_bearing_width     = self.design_params["planet_bearing_width"] # 3.5
         self.planet_bearing_ID        = self.design_params["planet_bearing_ID"] # 8
+        self.planet_bearing_mass_kg   = self.design_params["planet_bearing_mass_kg"] # 3dp 1 g, metal MR105
+        # Planet hole (mass model): planet_bore; None (3dp) keeps planet_bearing_ID + standard_clearance_1_5mm
+        planet_bore = self.design_params["planet_bore"]
+        self.planet_bore = (self.planet_bearing_ID + self.design_params["standard_clearance_1_5mm"]
+                            if planet_bore is None else planet_bore)
 
         # --- Sun coupler and sun central bolt ---
         self.sun_coupler_hub_thickness = self.design_params["sun_coupler_hub_thickness"] # 4
@@ -2611,7 +2631,7 @@ class inrunnerWolfromPlanetaryActuator:
         #--------------------------------------
         # Mass: inwpg_planet
         #--------------------------------------
-        planet_bore = planet_bearing_ID + standard_clearance_1_5mm 
+        planet_bore = self.planet_bore # 3dp: planet_bearing_ID + standard_clearance_1_5mm; metal: the bearing OD
         planet1_volume = (np.pi * ((DiaPlanet1MM*0.5)**2 - (planet_bore*0.5)**2) * planet1FwMM) * 1e-9
         planet2_volume = (np.pi * ((DiaPlanet2MM*0.5)**2 - (planet_bore*0.5)**2) * planet2FwMM) * 1e-9
         planet_mass   = (planet1_volume + planet2_volume) * density_gears
@@ -2684,7 +2704,7 @@ class inrunnerWolfromPlanetaryActuator:
         #--------------------------------------
         # Mass: incpg_planet_bearing
         #--------------------------------------
-        planet_bearing_mass          = 1 * 0.001 # kg
+        planet_bearing_mass          = self.planet_bearing_mass_kg # kg; 3dp 1 g, metal MR105
         planet_bearing_num           = numPlanet * 2
         planet_bearing_combined_mass = planet_bearing_mass * planet_bearing_num
 
@@ -2939,6 +2959,7 @@ class optimizationInrunnerWolfromPlanetaryActuator:
                                                 Actuator.sunPCDConstraint() and
                                                 Actuator.rotorTopBearingConstraint() and
                                                 Actuator.planetPCDConstraint() and
+                                                Actuator.inrunnerWolfromPlanetaryGearbox.planetHoldsBearingConstraint() and
                                                 Actuator.noSecCarrierInterferenceConstraint()):
                                                 self.totalFeasibleGearboxes += 1
                                                 # Fiter for the Gear Ratio

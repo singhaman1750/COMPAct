@@ -23,9 +23,9 @@ Confidence:
 |---|---|---|
 | Input | 21 | 2 |
 | Optimisation | 5 | 1 |
-| Fixed | 62 | 20 |
+| Fixed | 62 | 23 |
 | Dependent | 62 | 3 |
-| **Total** | **150** | **26** |
+| **Total** | **150** | **29** |
 
 CAD variables by confidence: high 150, medium 0, low 0
 
@@ -207,7 +207,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 61 | `fw_s_used` | formula | `bearing_step_width + rotor_top_bearing_width - sun_coupler_hub_thickness + bearing_step_width + standard_clearance_1_5mm + sec_carrier_thickness + clearance_planet + fw_p_b + fw_p_s` | fw_p_s, fw_p_b, clearance_planet, sec_carrier_thickness, standard_clearance_1_5mm, bearing_step_width, sun_coupler_hub_thickness, rotor_top_bearing_width | high | printed sun length: planet width plus the carrier and clearances |
 | 62 | `rotor_top_bearing_holder_thickness` | formula | `bearing_step_width + rotor_top_bearing_width - (standard_clearance_1_5mm / 2 + stator_top_height + stator_mid_height - rotor_height - bearing_step_width)` | bearing_step_width, rotor_top_bearing_width, rotor_height, stator_mid_height, stator_top_height, standard_clearance_1_5mm | high | computed by the code: bearing_step_width + rotor_top_bearing_width - (standard_clearance_1_5mm / 2 + stator_top_height + stator_mid_height - rotor_height - bearing_step_width) |
 
-## Used by the code, not written to the CAD file (26)
+## Used by the code, not written to the CAD file (29)
 
 | # | Variable | Sub-type | Source / formula | Depends on | Confidence | Why |
 |---|---|---|---|---|---|---|
@@ -237,6 +237,9 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 24 | `NUM_TEETH_PLANET_BIG_MIN` | search bound | inwpg_params_independent.json → inwpg_optimization_parameters → `NUM_TEETH_PLANET_BIG_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 25 | `NUM_TEETH_PLANET_SMALL_MIN` | search bound | inwpg_params_independent.json → inwpg_optimization_parameters → `NUM_TEETH_PLANET_SMALL_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 26 | `MAX_GB_DIA_MULT_FACTOR` | search bound | inwpg_params_independent.json → inwpg_optimization_parameters → `MAX_GB_DIA_MULT_FACTOR` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 27 | `planet_bore` | planet part | inwpg_params_independent.json → inwpg_3DP_design_parameters → `planet_bore` |  | high | planet hole in the mass model; null (3dp): planet_bearing_ID + standard_clearance_1_5mm = 9.5 mm as before, metal 10 (the MR105 bearings' outer diameter); planet mass, not written to the CAD file |
+| 28 | `planet_bearing_mass_kg` | bearing (chosen part) | inwpg_params_independent.json → inwpg_3DP_design_parameters → `planet_bearing_mass_kg` |  | high | mass of one planet bearing, two per planet (3dp 1 g as before; metal: MR105 5 x 10 x 4 mm, 1.2 g) |
+| 29 | `planet_min_rim_tooth_heights` | constraint constant | inwpg_params_independent.json → inwpg_3DP_design_parameters → `planet_min_rim_tooth_heights` |  | high | smallest rim round the bearing in each planet gear (big and small, each with its own module), in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio) |
 
 ## Config blocks INWPG_INDEPENDENT doesn't read
 

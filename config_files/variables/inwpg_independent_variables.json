@@ -2496,6 +2496,43 @@
    },
    "confidence": "high",
    "reason": "optimiser setting: limits of the search, not a part dimension"
+  },
+  {
+   "name": "planet_bore",
+   "category": "fixed",
+   "subtype": "planet part",
+   "source": {
+    "file": "inwpg_params_independent.json",
+    "block": "inwpg_3DP_design_parameters",
+    "key": "planet_bore"
+   },
+   "confidence": "high",
+   "reason": "planet hole in the mass model; null (3dp): planet_bearing_ID + standard_clearance_1_5mm = 9.5 mm as before, metal 10 (the MR105 bearings' outer diameter); planet mass, not written to the CAD file"
+  },
+  {
+   "name": "planet_bearing_mass_kg",
+   "attr": "planet_bearing_mass_kg",
+   "category": "fixed",
+   "subtype": "bearing (chosen part)",
+   "source": {
+    "file": "inwpg_params_independent.json",
+    "block": "inwpg_3DP_design_parameters",
+    "key": "planet_bearing_mass_kg"
+   },
+   "confidence": "high",
+   "reason": "mass of one planet bearing, two per planet (3dp 1 g as before; metal: MR105 5 x 10 x 4 mm, 1.2 g)"
+  },
+  {
+   "name": "planet_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "inwpg_params_independent.json",
+    "block": "inwpg_3DP_design_parameters",
+    "key": "planet_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest rim round the bearing in each planet gear (big and small, each with its own module), in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio)"
   }
  ],
  "unused_config_blocks": []

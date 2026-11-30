@@ -56,6 +56,9 @@
         "planet_bearing_OD"                                  : 12,
         "planet_bearing_width"                               : 3.5,
         "planet_bearing_ID"                                  : 8,
+        "planet_bore"                                        : null,
+        "planet_bearing_mass_kg"                             : 0.001,
+        "planet_min_rim_tooth_heights"                       : null,
 
         "sun_coupler_hub_thickness"                          : 5,
         "sun_shaft_bearing_ID"                               : 8,
@@ -98,5 +101,14 @@
         "magnet_mount_height"                                : 2,
         "planet_stack_stator_heights"                        : 2.0
 
+    },
+
+    "inwpg_independent_metal_design_parameters": {
+        "planet_bearing_OD"                                  : 10,
+        "planet_bearing_ID"                                  : 5,
+        "planet_bearing_width"                               : 4,
+        "planet_bore"                                        : 10,
+        "planet_bearing_mass_kg"                             : 0.0012,
+        "planet_min_rim_tooth_heights"                       : 1.2
     }
 }

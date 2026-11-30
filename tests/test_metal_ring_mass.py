@@ -365,8 +365,10 @@ def test_wpg_metal_optimum_gets_lighter():
 # As WPG: ring gear 1 (fixed, in gearbox_casing_mass) and ring gear 2 (the output ring, small_ring_mass).
 # Golden metal designs (RI100, 20:1): Ns, Np big, Nr big, Np small, Nr small, module big, module small,
 # planets (the order of tests/test_fresh_design_state.py); the split does not change the optimum here.
-INWPG_METAL = {"inwpg_dependent": ((18, 36, 90, 21, 75, 0.8, 0.8, 3), 1.673),
-               "inwpg_independent": ((54, 30, 114, 24, 108, 0.6, 0.6, 6), 1.802)}
+# INWPG metal M1 (two MR105 per planet, 10 mm hole, rim check): dependent same set 1.673 -> 1.6615 kg; the
+# independent 54/30/24 m0.6 set fails the rim check, its new optimum 63/35/28 m0.5 n7 is 1.7835 kg.
+INWPG_METAL = {"inwpg_dependent": ((18, 36, 90, 21, 75, 0.8, 0.8, 3), 1.6615),
+               "inwpg_independent": ((63, 35, 133, 28, 126, 0.5, 0.5, 7), 1.7835)}
 
 
 def build_inwpg(gb_type, material):
