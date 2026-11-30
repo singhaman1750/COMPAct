@@ -161,6 +161,7 @@
         "sec_carrier_thickness2"       : 3,
         "sun_coupler_hub_thickness1"   : 3,
         "motor_casing_thickness"       : 2,
-        "case_base_plate_thickness"    : 2.5
+        "case_base_plate_thickness"    : 2.5,
+        "a1_ring_gear_thickness_mounting_casing" : 3
     }
 }
