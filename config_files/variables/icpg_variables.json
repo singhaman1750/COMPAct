@@ -1318,7 +1318,7 @@
     "key": "Motor_case_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the ICPG 3DP design parameters"
+   "reason": "motor case wall, bottom plate and the ring's lid flange, one value (3dp 3 mm; metal 2 mm: machined aluminium, as the other types' case wall); sets the case diameter and mass"
   },
   {
    "name": "sun_sec_carrier_bearing_height",

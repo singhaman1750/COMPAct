@@ -111,7 +111,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 28 | `bearing_retainer_hole_dia` | fastener size | icpg_params.json → cpg_3DP_design_parameters → `bearing_retainer_hole_dia` |  | high | constant from the ICPG 3DP design parameters |
 | 29 | `bearing_retainer_hole_num` | fastener size | icpg_params.json → cpg_3DP_design_parameters → `bearing_retainer_hole_num` |  | high | constant from the ICPG 3DP design parameters |
 | 30 | `ring_gear_thickness_mounting_casing` | wall thickness | icpg_params.json → cpg_3DP_design_parameters → `ring_gear_thickness_mounting_casing` |  | high | constant from the ICPG 3DP design parameters |
-| 31 | `motor_casing_thickness` | wall thickness | icpg_params.json → cpg_3DP_design_parameters → `Motor_case_thickness` |  | high | constant from the ICPG 3DP design parameters |
+| 31 | `motor_casing_thickness` | wall thickness | icpg_params.json → cpg_3DP_design_parameters → `Motor_case_thickness` |  | high | motor case wall, bottom plate and the ring's lid flange, one value (3dp 3 mm; metal 2 mm: machined aluminium, as the other types' case wall); sets the case diameter and mass |
 | 32 | `sun_sec_carrier_bearing_height` | bearing (chosen part) | icpg_params.json → cpg_3DP_design_parameters → `sun_sec_carrier_bearing_height` |  | high | constant from the ICPG 3DP design parameters |
 | 33 | `sun_sec_carrier_bearing_ID` | bearing (chosen part) | icpg_params.json → cpg_3DP_design_parameters → `sun_sec_carrier_bearing_ID` |  | high | constant from the ICPG 3DP design parameters |
 | 34 | `sun_sec_carrier_bearing_OD` | bearing (chosen part) | icpg_params.json → cpg_3DP_design_parameters → `sun_sec_carrier_bearing_OD` |  | high | constant from the ICPG 3DP design parameters |

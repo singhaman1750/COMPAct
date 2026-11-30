@@ -856,8 +856,8 @@ def test_icpg_3dp_is_unchanged():
 
 def test_icpg_metal_optimum_gets_lighter():
     """The re-recorded metal golden design (same gear set): 2,714 -> 2,125 g; metal M2 (2 mm rotor-to-case gap) 2,112 g;
-    M3 (3 mm secondary carrier, 4 mm sun hub) 2,077 g."""
-    assert build_icpg("metal").getMassKG_3DP() == pytest.approx(2.0768, abs=0.001)
+    M3 (3 mm secondary carrier, 4 mm sun hub) 2,077 g; M4 (2 mm case) 1,992 g."""
+    assert build_icpg("metal").getMassKG_3DP() == pytest.approx(1.9919, abs=0.001)
 
 
 # ---- Sun hubs: INSSPG and INWPG ------------------------------------------------------------------

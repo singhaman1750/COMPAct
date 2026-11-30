@@ -1,6 +1,7 @@
 """ICPG metal motor case (ISSUES.md, "Metal: realistic values"). M2: the radial gap from the spinning
 outer rotor to the case wall is 2 mm instead of the 3D-printed 3 mm (a machined case bore is concentric
-with the stator mount). Only the code's case size and mass change; metal writes no CAD files. 3D-printed
+with the stator mount). M4: the case wall, its bottom plate and the ring's lid flange 3 -> 2 mm, one value
+(machined aluminium). Only the code's case size and mass change; metal writes no CAD files. 3D-printed
 mode keeps its values (the golden baselines check that bit for bit).
 """
 import sys
@@ -40,3 +41,16 @@ def test_smaller_gap_is_lighter():
     a.design_params["clearance_rotor_and_case"] = 3
     assert a.getMassKG_3DP() > small
     assert a.actuator_width == build("metal").actuator_width          # radial only
+
+
+@pytest.mark.parametrize("material, wall_mm", [("3dp", 3), ("metal", 2)])
+def test_case_wall_per_material(material, wall_mm):
+    assert build(material).Motor_case_thickness == wall_mm
+
+
+def test_thinner_case_is_lighter_not_narrower():
+    a = build("metal")
+    case, width = a.motor_casing_mass_kg, a.actuator_width
+    a.design_params["Motor_case_thickness"] = 3
+    a.getMassKG_3DP()
+    assert a.motor_casing_mass_kg > case and a.actuator_width == width
