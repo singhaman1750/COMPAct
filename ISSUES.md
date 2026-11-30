@@ -604,8 +604,10 @@ Related, not part of this fix:
 - the sun-shaft (4 g) and planet (1 g) bearing masses are fixed numbers that don't follow the
   bearing actually chosen.
 
-**Status:** open — planned as Phase 1 fix 2.2; unblocked now that the IDSPG Onshape link is in
-the README (bug 3).
+**Status:** fixed 2026-11-30 (both modes): the duplicate lines are deleted; `bearing_mass_stg1/2` count each
+bearing once. IDSPG golden re-recorded, same gears: 3dp RO100 20:1 1,828.8 -> 1,804.8 g (-24 g), metal
+2,435.1 -> 2,413.1 g (-22 g). The `2*0.006` now has a comment (probably the two 20 x 27 x 4 sun bearings);
+the fixed 4 g / 1 g values stay (metal sets the planet bearing mass per stage from M1 on).
 
 ### 8. RO100 rotor screw size — M4 or M5 differs between gearbox types
 

@@ -1909,6 +1909,8 @@ class internaldoubleStagePlanetaryActuator:
         #--------------------------------------
         # Mass: idspg_planet_bearing
         #--------------------------------------
+        # 2 x 6 g: probably the two 20 x 27 x 4 sun bearings (a1_sun_bottom_casing_bearing_*, a1_sun_carrier_bearing_*);
+        # not documented by the author, fixed numbers (ISSUES bug 7, related; plan B4)
         bearing_mass = BearingMassKG + sun_shaft_bearing_mass + planet_bearing_combined_mass + 2*0.006# kg
 
         #--------------------------------------
@@ -1941,7 +1943,7 @@ class internaldoubleStagePlanetaryActuator:
         #----------------------------------------
         # Total Actuator Mass
         #----------------------------------------
-        #TODO: sun_shaft_bearing_mass_stg1 and planet_bearing_combined_mass_stg1 are already inside bearing_mass_stg1; adding them here counts them twice. See ISSUES.md bug 7.
+        # bearing_mass_stg1 holds every stage-1 bearing (output, sun shaft, planets, two sun bearings) once (ISSUES bug 7)
         Actuator_mass = (self.motorMassKG 
                         + self.ring_gear_mass_stg1 
                         + self.motor_casing_mass_stg1 
@@ -1949,8 +1951,6 @@ class internaldoubleStagePlanetaryActuator:
                         + self.sun_mass_stg1 
                         + self.sec_carrier_mass_stg1 
                         + self.planet_mass_stg1 * numPlanet 
-                        + self.planet_bearing_combined_mass_stg1 
-                        + self.sun_shaft_bearing_mass_stg1 
                         + self.bearing_mass_stg1 
                         + self.bearing_retainer_mass_stg1)
         
@@ -2169,13 +2169,11 @@ class internaldoubleStagePlanetaryActuator:
         #----------------------------------------
         # Total Actuator Mass
         #----------------------------------------
-        #TODO: sun_shaft_bearing_mass_stg2 and planet_bearing_combined_mass_stg2 are already inside bearing_mass_stg2; adding them here counts them twice. See ISSUES.md bug 7.
+        # bearing_mass_stg2 holds every stage-2 bearing (output, sun shaft, planets) once (ISSUES bug 7)
         Actuator_mass = (self.ring_gear_mass_stg2
                        + self.carrier_mass_stg2 
                        + self.sec_carrier_mass_stg2 
                        + self.planet_mass_stg2 * numPlanet 
-                       + self.planet_bearing_combined_mass_stg2 
-                       + self.sun_shaft_bearing_mass_stg2 
                        + self.bearing_mass_stg2 
                        + self.bearing_retainer_mass_stg2)
         
