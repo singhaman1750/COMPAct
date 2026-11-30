@@ -777,7 +777,7 @@
     "key": "sun_coupler_hub_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the INCPG 3DP design parameters"
+   "reason": "sun hub the rotor hub bolts to (3dp 5 mm; metal 4 mm: aluminium, the rotor hub's four M4 screws thread into it, about 5 threads); sets the sun hub mass and the CAD sun length"
   },
   {
    "name": "sun_shaft_bearing_ID",
@@ -842,7 +842,7 @@
     "key": "sec_carrier_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the INCPG 3DP design parameters"
+   "reason": "secondary carrier plate (3dp 6 mm; metal 3 mm: aluminium, as SSPG/CPG, the M5 planet-pin nut sits outside it); sets the sun length, the case-mounting height and the actuator width"
   },
   {
    "name": "carrier_trapezoidal_support_sun_offset",

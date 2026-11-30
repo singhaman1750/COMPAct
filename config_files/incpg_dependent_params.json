@@ -95,6 +95,8 @@
     "incpg_dependent_metal_design_parameters": {
         "planet_bore"                                        : 12.0,
         "planet_min_rim_tooth_heights"                       : 1.2,
-        "planet_width_floor_per_gear"                        : true
+        "planet_width_floor_per_gear"                        : true,
+        "sec_carrier_thickness"                              : 3.0,
+        "sun_coupler_hub_thickness"                          : 4.0
     }
 }

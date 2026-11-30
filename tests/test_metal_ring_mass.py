@@ -737,7 +737,7 @@ def test_isspg_metal_optimum_gets_lighter(gb_type):
 # The ring piece runs out to the bearing holder / case mounting; only pitch -> the code's ring_OD
 # (pitch + module + 2 x ringRadialWidthMM) is steel. The sun hub (and the magnet-carrying journal / shaft)
 # is aluminium. The old golden metal design (RI100, 10:1) for both: Ns, Np big, Np small, Nr, modules, planets.
-INCPG_METAL = {"incpg_dependent": 1.323, "incpg_independent": 1.426}
+INCPG_METAL = {"incpg_dependent": 1.291, "incpg_independent": 1.393}
 
 
 def build_incpg(gb_type, material):
@@ -795,7 +795,7 @@ def test_incpg_3dp_is_unchanged(gb_type):
 def test_incpg_metal_optimum_gets_lighter(gb_type):
     """The old metal golden gear set (dependent 1,776 -> 1,320 g, independent 1,848 -> 1,423 g with the steel ring and
     aluminium hub); since the metal steps (docs/metal_incpg_mass.md) the optimum is another set:
-    M1 (12 mm planet hole, 4 mm per-gear floor) 1,323 / 1,426 g."""
+    M1 (12 mm planet hole, 4 mm per-gear floor) 1,323 / 1,426 g, M3 (plates) 1,291 / 1,393 g."""
     assert build_incpg(gb_type, "metal").getMassKG_3DP() == pytest.approx(INCPG_METAL[gb_type], abs=0.001)
 
 
