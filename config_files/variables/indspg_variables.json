@@ -2545,7 +2545,7 @@
     "key": "stator_casing_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the INDSPG 3DP design parameters (one value for both stages)"
+   "reason": "constant from the INDSPG 3DP design parameters (one value for both stages): case wall round the stator, base plate, the plate over the stator and the stage-2 ring flange; 3dp 3.5 mm, metal 2 mm (machined aluminium)"
   },
   {
    "name": "stator_casing_hole_allen_socket_head_dia",
