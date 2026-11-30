@@ -153,7 +153,14 @@ Per type:
 - [ ] ISSPG inside
 - [ ] ISSPG compact
 - [ ] ICPG
-- [ ] IDSPG
+- [x] IDSPG — [docs/metal_idspg_mass.md](docs/metal_idspg_mass.md): fixes in both modes first (bug 20 stage-2
+  bearing step, bug 7 bearings counted once; 3dp golden 1,825.6 → 1,804.8 g); M1 done (one 688 per stage-2 planet,
+  two MR128 with a 12 mm hole in stage 1, rim check on both; 2,413 → 2,408 g at RO100 20:1, 3 mm narrower); M2 done
+  (rotor-to-case gap 2 mm, stage-2 ring must fit the case; → 2,390 g); M3 done (secondary carriers and sun hub
+  3 mm; → 2,304 g, 3 mm narrower); M4 done (case wall 2 mm, base plate 2.5 mm with a 36 mm boss; → 2,139 g); X1
+  done (plate over the motor 3 mm, stage-2 flange kept 4 mm; → 2,098 g, 2 mm narrower); M7 done (per-stage ring
+  walls max(3 mm, 3.95 × module), ring-fits checks; → 2,046 g); X2 done (hollow stage-2 sun, no CAD; → 1,924 g);
+  pin loads over the bearing ratings (noted); M5, M6, M8 not doing
 - [x] INSSPG type 1 and type 2 — [docs/metal_insspg_mass.md](docs/metal_insspg_mass.md): M1 done (one 688 per
   planet, 16 mm hole, rim check; planets 8 → 5 mm; 1,499 → 1,404 g type 1, 1,274 → 1,199 g type 2 at RI100
   6.5:1); M3 done (secondary carrier 3 mm, sun hub kept 4 mm; → 1,374 / 1,172 g); M4 done (case wall and
