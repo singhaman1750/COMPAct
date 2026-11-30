@@ -15,7 +15,7 @@ def housing_without_step_m3(a):
     output bearing's seat."""
     s2 = a.internaldoubleStagePlanetaryGearbox.Stage2
     ring_od = s2.Nr * s2.module + 2 * a.ring_radial_thickness
-    case_od = a.Rotor_OD + 2 * a.motor_casing_thickness + 4 * a.standard_clearance_1_5mm
+    case_od = a.Rotor_OD + 2 * a.motor_casing_thickness + 2 * a.clearance_rotor_and_case
     seat_od = a.bearing2_OD + 2 * (a.a2_bearing_retainer_nut_wrench_size + a.standard_clearance_1_5mm)
     assert seat_od < ring_od                        # the golden design's seat is inside the ring
     flange = math.pi / 4 * (case_od ** 2 - ring_od ** 2) * a.a2_ring_gear_thickness_mounting_casing

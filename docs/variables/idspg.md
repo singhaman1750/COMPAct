@@ -23,9 +23,9 @@ Confidence:
 |---|---|---|
 | Input | 20 | 4 |
 | Optimisation | 15 | 0 |
-| Fixed | 79 | 50 |
+| Fixed | 79 | 51 |
 | Dependent | 84 | 2 |
-| **Total** | **198** | **56** |
+| **Total** | **198** | **57** |
 
 CAD variables by confidence: high 193, medium 5, low 0
 
@@ -263,7 +263,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 83 | `a1_ring_gear_relation` | formula | `Stator_height + a1_ring_gear_thickness_mounting_casing - bearing_retainer_thickness - a1_bearing_height - a1_carrier_bearing_step_width - a1_clearance_planet - a1_fw_r - a1_clearance_planet * 0.5` | a1_fw_r, a1_clearance_planet, a1_carrier_bearing_step_width, a1_bearing_height, bearing_retainer_thickness, Stator_height, a1_ring_gear_thickness_mounting_casing | medium | axial-fill check for stage 1: the stator height and mounting casing less the stage-1 stack (a value written for the CAD, not used by the code) (rule under review: designer question Q6) |
 | 84 | `a2_ring_gear_relation` | formula | `a1_fw_s_used + a1_standard_clearance_1_5mm + a1_carrier_bearing_step_width + a1_bearing_height + a1_fw_s_used2 - a2_fw_p - Stator_height - a1_ring_gear_thickness_mounting_casing - rotor_bottom_thickness - motor_stator_extrusion_depth` | motor_stator_extrusion_depth, rotor_bottom_thickness, a1_ring_gear_thickness_mounting_casing, Stator_height, a2_fw_p, a1_fw_s_used2, a1_bearing_height, a1_carrier_bearing_step_width, a1_fw_s_used, a1_standard_clearance_1_5mm | medium | axial-fill check for stage 2: the two stage lengths less the stator, rotor base and extrusion (a value written for the CAD, not used by the code) (rule under review: designer question Q6) |
 
-## Used by the code, not written to the CAD file (56)
+## Used by the code, not written to the CAD file (57)
 
 | # | Variable | Sub-type | Source / formula | Depends on | Confidence | Why |
 |---|---|---|---|---|---|---|
@@ -277,52 +277,53 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 8 | `planet_bearing_mass_kg1` | bearing (chosen part) | idspg_params.json → idspg_design_parameters_3DP → `planet_bearing_mass_kg1` |  | high | mass of one stage-1 planet bearing (1 g in both modes, as before) |
 | 9 | `planet_bearing_mass_kg2` | bearing (chosen part) | idspg_params.json → idspg_design_parameters_3DP → `planet_bearing_mass_kg2` |  | high | mass of one stage-2 planet bearing (3dp 1 g as before; metal: NSK 688, 4.02 g) |
 | 10 | `planet_min_rim_tooth_heights` | constraint constant | idspg_params.json → idspg_design_parameters_3DP → `planet_min_rim_tooth_heights` |  | high | smallest rim round the bearing(s) in each planet of both stages, in tooth heights (planetHoldsBearingConstraint, each stage with its own bearing OD); null: not checked (3dp), metal 1.2 (AGMA backup ratio) |
-| 11 | `sun_hub_clearance_multiple` | clearance | idspg_params.json → idspg_design_parameters_3DP → `sun_hub_clearance_multiple` |  | high | margin around the sun hub's bolt circle, in multiples of standard_clearance_1_5mm (5); used for the stage-1 sun hub (CAD and stage-1 mass code); one shared key name across the gearbox types |
-| 12 | `maxGearboxDiameter` | formula | `MAX_GB_DIA_MULT_FACTOR * (a1_motor_OD + a1_standard_clearance_1_5mm * 2)` | MAX_GB_DIA_MULT_FACTOR, a1_motor_OD, a1_standard_clearance_1_5mm | high | largest gearbox diameter the optimiser may use (gearbox_runner max_diameter): the motor's outer diameter plus two clearances, times a factor |
-| 13 | `maxGearboxDiameter_Stg1` | formula | `Stator_ID - ring1RadialWidthMM * 2` | Stator_ID, ring1RadialWidthMM | high | largest stage-1 diameter the optimiser may use (gearbox_runner max_diameter_stage1): the stator bore less two ring walls |
-| 14 | `motorDiaMM` | motor | motors.json → motors.<motor>.geometry → `motor_OD` |  | high | read from the chosen motor's geometry |
-| 15 | `motorLengthMM` | motor | motors.json → motors.<motor>.geometry → `motor_height` |  | high | read from the chosen motor's geometry |
-| 16 | `bearingIDClearanceMM` | constraint constant | idspg_params.json → idspg_design_parameters_3DP → `bearingIDClearanceMM` |  | high | constant from the IDSPG 3DP design parameters (one value for both stages) |
-| 17 | `sCarrierExtrusionDiaMM_Stg1` | feature size | idspg_params.json → idspg_design_parameters_3DP → `sCarrierExtrusionDiaMM_Stg1` |  | high | read by the code but not written to the CAD file |
-| 18 | `sCarrierExtrusionClearanceMM_Stg1` | clearance | idspg_params.json → idspg_design_parameters_3DP → `sCarrierExtrusionClearanceMM_Stg1` |  | high | read by the code but not written to the CAD file |
-| 19 | `sCarrierExtrusionDiaMM_Stg2` | feature size | idspg_params.json → idspg_design_parameters_3DP → `sCarrierExtrusionDiaMM_Stg2` |  | high | read by the code but not written to the CAD file |
-| 20 | `sCarrierExtrusionClearanceMM_Stg2` | clearance | idspg_params.json → idspg_design_parameters_3DP → `sCarrierExtrusionClearanceMM_Stg2` |  | high | read by the code but not written to the CAD file |
-| 21 | `planetMinDistanceMM` | constraint constant | idspg_params.json → idspg_design_parameters_3DP → `planetMinDistanceMM` |  | high | read by the code but not written to the CAD file |
-| 22 | `Motor_case_thickness` | wall thickness | idspg_params.json → idspg_design_parameters_3DP → `Motor_case_thickness` |  | high | read by the code but not written to the CAD file |
-| 23 | `clearance_case_mount_holes_shell_thickness` | clearance | idspg_params.json → idspg_design_parameters_3DP → `clearance_case_mount_holes_shell_thickness` |  | high | read by the code but not written to the CAD file |
-| 24 | `output_mounting_hole_dia1` | fastener size | idspg_params.json → idspg_design_parameters_3DP → `output_mounting_hole_dia1` |  | high | read by the code but not written to the CAD file |
-| 25 | `case_mounting_hole_dia` | fastener size | idspg_params.json → idspg_design_parameters_3DP → `case_mounting_hole_dia` |  | high | read by the code but not written to the CAD file |
-| 26 | `case_mounting_bolt_depth` | fastener size | idspg_params.json → idspg_design_parameters_3DP → `case_mounting_bolt_depth` |  | high | read by the code but not written to the CAD file |
-| 27 | `case_mounting_surface_height` | wall thickness | idspg_params.json → idspg_design_parameters_3DP → `case_mounting_surface_height` |  | high | read by the code but not written to the CAD file |
-| 28 | `bearing_retainer_thickness1` | wall thickness | idspg_params.json → idspg_design_parameters_3DP → `bearing_retainer_thickness1` |  | high | in the config but never read |
-| 29 | `central_hole_offset_from_motor_mount_PCD` | feature size | idspg_params.json → idspg_design_parameters_3DP → `central_hole_offset_from_motor_mount_PCD` |  | high | read by the code but not written to the CAD file |
-| 30 | `base_plate_thickness` | wall thickness | idspg_params.json → idspg_design_parameters_3DP → `base_plate_thickness` |  | high | read by the code but not written to the CAD file |
-| 31 | `air_flow_hole_offset` | feature size | idspg_params.json → idspg_design_parameters_3DP → `air_flow_hole_offset` |  | high | read by the code but not written to the CAD file |
-| 32 | `output_mounting_nut_depth1` | fastener size | idspg_params.json → idspg_design_parameters_3DP → `output_mounting_nut_depth1` |  | high | read by the code but not written to the CAD file |
-| 33 | `ring_to_chamfer_clearance1` | clearance | idspg_params.json → idspg_design_parameters_3DP → `ring_to_chamfer_clearance1` |  | high | read by the code but not written to the CAD file |
-| 34 | `Motor_case_OD_base_to_chamfer` | feature size | idspg_params.json → idspg_design_parameters_3DP → `Motor_case_OD_base_to_chamfer` |  | high | read by the code but not written to the CAD file |
-| 35 | `case_mounting_nut_clearance` | clearance | idspg_params.json → idspg_design_parameters_3DP → `case_mounting_nut_clearance` |  | high | read by the code but not written to the CAD file |
-| 36 | `clearance_case_mount_holes_shell_thickness2` | clearance | idspg_params.json → idspg_design_parameters_3DP → `clearance_case_mount_holes_shell_thickness2` |  | high | read by the code but not written to the CAD file |
-| 37 | `ring_to_chamfer_clearance2` | clearance | idspg_params.json → idspg_design_parameters_3DP → `ring_to_chamfer_clearance2` |  | high | read by the code but not written to the CAD file |
-| 38 | `bearing_retainer_thickness2` | wall thickness | idspg_params.json → idspg_design_parameters_3DP → `bearing_retainer_thickness2` |  | high | in the config but never read |
-| 39 | `stg1_stg2_mounting_hole_dia` | fastener size | idspg_params.json → idspg_design_parameters_3DP → `stg1_stg2_mounting_hole_dia` |  | high | read by the code but not written to the CAD file |
-| 40 | `stg1_stg2_mounting_pattern_width` | wall thickness | idspg_params.json → idspg_design_parameters_3DP → `stg1_stg2_mounting_pattern_width` |  | high | read by the code but not written to the CAD file |
-| 41 | `ring1RadialWidthMM` | wall thickness | idspg_params.json → idspg_design_parameters_3DP → `ring1RadialWidthMM` |  | high | read by the code but not written to the CAD file |
-| 42 | `ring2RadialWidthMM` | wall thickness | idspg_params.json → idspg_design_parameters_3DP → `ring2RadialWidthMM` |  | high | read by the code but not written to the CAD file |
-| 43 | `GEAR_RATIO_MIN` | search bound | idspg_params.json → idspg_optimization_parameters → `GEAR_RATIO_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 44 | `GEAR_RATIO_MAX` | search bound | idspg_params.json → idspg_optimization_parameters → `GEAR_RATIO_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 45 | `GEAR_RATIO_STEP` | search bound | idspg_params.json → idspg_optimization_parameters → `GEAR_RATIO_STEP` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 46 | `MODULE_STAGE1_MIN` | search bound | idspg_params.json → idspg_optimization_parameters → `MODULE_STAGE1_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 47 | `MODULE_STAGE1_MAX` | search bound | idspg_params.json → idspg_optimization_parameters → `MODULE_STAGE1_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 48 | `MODULE_STAGE2_MIN` | search bound | idspg_params.json → idspg_optimization_parameters → `MODULE_STAGE2_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 49 | `MODULE_STAGE2_MAX` | search bound | idspg_params.json → idspg_optimization_parameters → `MODULE_STAGE2_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 50 | `NUM_PLANET_STAGE1_MIN` | search bound | idspg_params.json → idspg_optimization_parameters → `NUM_PLANET_STAGE1_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 51 | `NUM_PLANET_STAGE1_MAX` | search bound | idspg_params.json → idspg_optimization_parameters → `NUM_PLANET_STAGE1_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 52 | `NUM_PLANET_STAGE2_MIN` | search bound | idspg_params.json → idspg_optimization_parameters → `NUM_PLANET_STAGE2_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 53 | `NUM_PLANET_STAGE2_MAX` | search bound | idspg_params.json → idspg_optimization_parameters → `NUM_PLANET_STAGE2_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 54 | `NUM_TEETH_SUN_MIN` | search bound | idspg_params.json → idspg_optimization_parameters → `NUM_TEETH_SUN_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 55 | `NUM_TEETH_PLANET_MIN` | search bound | idspg_params.json → idspg_optimization_parameters → `NUM_TEETH_PLANET_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 56 | `MAX_GB_DIA_MULT_FACTOR` | search bound | idspg_params.json → idspg_optimization_parameters → `MAX_GB_DIA_MULT_FACTOR` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 11 | `clearance_rotor_and_case` | clearance | idspg_params.json → idspg_design_parameters_3DP → `clearance_rotor_and_case` |  | high | radial gap between the spinning rotor and the motor case wall (case bore = rotor OD + 2 x gap; also the case, top plate and stage-2 flange OD); 3dp 3 (was 4 x standard_clearance_1_5mm on the diameter), metal 2; read by the code but not written to the CAD file |
+| 12 | `sun_hub_clearance_multiple` | clearance | idspg_params.json → idspg_design_parameters_3DP → `sun_hub_clearance_multiple` |  | high | margin around the sun hub's bolt circle, in multiples of standard_clearance_1_5mm (5); used for the stage-1 sun hub (CAD and stage-1 mass code); one shared key name across the gearbox types |
+| 13 | `maxGearboxDiameter` | formula | `MAX_GB_DIA_MULT_FACTOR * (a1_motor_OD + a1_standard_clearance_1_5mm * 2)` | MAX_GB_DIA_MULT_FACTOR, a1_motor_OD, a1_standard_clearance_1_5mm | high | largest gearbox diameter the optimiser may use (gearbox_runner max_diameter): the motor's outer diameter plus two clearances, times a factor |
+| 14 | `maxGearboxDiameter_Stg1` | formula | `Stator_ID - ring1RadialWidthMM * 2` | Stator_ID, ring1RadialWidthMM | high | largest stage-1 diameter the optimiser may use (gearbox_runner max_diameter_stage1): the stator bore less two ring walls |
+| 15 | `motorDiaMM` | motor | motors.json → motors.<motor>.geometry → `motor_OD` |  | high | read from the chosen motor's geometry |
+| 16 | `motorLengthMM` | motor | motors.json → motors.<motor>.geometry → `motor_height` |  | high | read from the chosen motor's geometry |
+| 17 | `bearingIDClearanceMM` | constraint constant | idspg_params.json → idspg_design_parameters_3DP → `bearingIDClearanceMM` |  | high | constant from the IDSPG 3DP design parameters (one value for both stages) |
+| 18 | `sCarrierExtrusionDiaMM_Stg1` | feature size | idspg_params.json → idspg_design_parameters_3DP → `sCarrierExtrusionDiaMM_Stg1` |  | high | read by the code but not written to the CAD file |
+| 19 | `sCarrierExtrusionClearanceMM_Stg1` | clearance | idspg_params.json → idspg_design_parameters_3DP → `sCarrierExtrusionClearanceMM_Stg1` |  | high | read by the code but not written to the CAD file |
+| 20 | `sCarrierExtrusionDiaMM_Stg2` | feature size | idspg_params.json → idspg_design_parameters_3DP → `sCarrierExtrusionDiaMM_Stg2` |  | high | read by the code but not written to the CAD file |
+| 21 | `sCarrierExtrusionClearanceMM_Stg2` | clearance | idspg_params.json → idspg_design_parameters_3DP → `sCarrierExtrusionClearanceMM_Stg2` |  | high | read by the code but not written to the CAD file |
+| 22 | `planetMinDistanceMM` | constraint constant | idspg_params.json → idspg_design_parameters_3DP → `planetMinDistanceMM` |  | high | read by the code but not written to the CAD file |
+| 23 | `Motor_case_thickness` | wall thickness | idspg_params.json → idspg_design_parameters_3DP → `Motor_case_thickness` |  | high | read by the code but not written to the CAD file |
+| 24 | `clearance_case_mount_holes_shell_thickness` | clearance | idspg_params.json → idspg_design_parameters_3DP → `clearance_case_mount_holes_shell_thickness` |  | high | read by the code but not written to the CAD file |
+| 25 | `output_mounting_hole_dia1` | fastener size | idspg_params.json → idspg_design_parameters_3DP → `output_mounting_hole_dia1` |  | high | read by the code but not written to the CAD file |
+| 26 | `case_mounting_hole_dia` | fastener size | idspg_params.json → idspg_design_parameters_3DP → `case_mounting_hole_dia` |  | high | read by the code but not written to the CAD file |
+| 27 | `case_mounting_bolt_depth` | fastener size | idspg_params.json → idspg_design_parameters_3DP → `case_mounting_bolt_depth` |  | high | read by the code but not written to the CAD file |
+| 28 | `case_mounting_surface_height` | wall thickness | idspg_params.json → idspg_design_parameters_3DP → `case_mounting_surface_height` |  | high | read by the code but not written to the CAD file |
+| 29 | `bearing_retainer_thickness1` | wall thickness | idspg_params.json → idspg_design_parameters_3DP → `bearing_retainer_thickness1` |  | high | in the config but never read |
+| 30 | `central_hole_offset_from_motor_mount_PCD` | feature size | idspg_params.json → idspg_design_parameters_3DP → `central_hole_offset_from_motor_mount_PCD` |  | high | read by the code but not written to the CAD file |
+| 31 | `base_plate_thickness` | wall thickness | idspg_params.json → idspg_design_parameters_3DP → `base_plate_thickness` |  | high | read by the code but not written to the CAD file |
+| 32 | `air_flow_hole_offset` | feature size | idspg_params.json → idspg_design_parameters_3DP → `air_flow_hole_offset` |  | high | read by the code but not written to the CAD file |
+| 33 | `output_mounting_nut_depth1` | fastener size | idspg_params.json → idspg_design_parameters_3DP → `output_mounting_nut_depth1` |  | high | read by the code but not written to the CAD file |
+| 34 | `ring_to_chamfer_clearance1` | clearance | idspg_params.json → idspg_design_parameters_3DP → `ring_to_chamfer_clearance1` |  | high | read by the code but not written to the CAD file |
+| 35 | `Motor_case_OD_base_to_chamfer` | feature size | idspg_params.json → idspg_design_parameters_3DP → `Motor_case_OD_base_to_chamfer` |  | high | read by the code but not written to the CAD file |
+| 36 | `case_mounting_nut_clearance` | clearance | idspg_params.json → idspg_design_parameters_3DP → `case_mounting_nut_clearance` |  | high | read by the code but not written to the CAD file |
+| 37 | `clearance_case_mount_holes_shell_thickness2` | clearance | idspg_params.json → idspg_design_parameters_3DP → `clearance_case_mount_holes_shell_thickness2` |  | high | read by the code but not written to the CAD file |
+| 38 | `ring_to_chamfer_clearance2` | clearance | idspg_params.json → idspg_design_parameters_3DP → `ring_to_chamfer_clearance2` |  | high | read by the code but not written to the CAD file |
+| 39 | `bearing_retainer_thickness2` | wall thickness | idspg_params.json → idspg_design_parameters_3DP → `bearing_retainer_thickness2` |  | high | in the config but never read |
+| 40 | `stg1_stg2_mounting_hole_dia` | fastener size | idspg_params.json → idspg_design_parameters_3DP → `stg1_stg2_mounting_hole_dia` |  | high | read by the code but not written to the CAD file |
+| 41 | `stg1_stg2_mounting_pattern_width` | wall thickness | idspg_params.json → idspg_design_parameters_3DP → `stg1_stg2_mounting_pattern_width` |  | high | read by the code but not written to the CAD file |
+| 42 | `ring1RadialWidthMM` | wall thickness | idspg_params.json → idspg_design_parameters_3DP → `ring1RadialWidthMM` |  | high | read by the code but not written to the CAD file |
+| 43 | `ring2RadialWidthMM` | wall thickness | idspg_params.json → idspg_design_parameters_3DP → `ring2RadialWidthMM` |  | high | read by the code but not written to the CAD file |
+| 44 | `GEAR_RATIO_MIN` | search bound | idspg_params.json → idspg_optimization_parameters → `GEAR_RATIO_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 45 | `GEAR_RATIO_MAX` | search bound | idspg_params.json → idspg_optimization_parameters → `GEAR_RATIO_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 46 | `GEAR_RATIO_STEP` | search bound | idspg_params.json → idspg_optimization_parameters → `GEAR_RATIO_STEP` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 47 | `MODULE_STAGE1_MIN` | search bound | idspg_params.json → idspg_optimization_parameters → `MODULE_STAGE1_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 48 | `MODULE_STAGE1_MAX` | search bound | idspg_params.json → idspg_optimization_parameters → `MODULE_STAGE1_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 49 | `MODULE_STAGE2_MIN` | search bound | idspg_params.json → idspg_optimization_parameters → `MODULE_STAGE2_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 50 | `MODULE_STAGE2_MAX` | search bound | idspg_params.json → idspg_optimization_parameters → `MODULE_STAGE2_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 51 | `NUM_PLANET_STAGE1_MIN` | search bound | idspg_params.json → idspg_optimization_parameters → `NUM_PLANET_STAGE1_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 52 | `NUM_PLANET_STAGE1_MAX` | search bound | idspg_params.json → idspg_optimization_parameters → `NUM_PLANET_STAGE1_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 53 | `NUM_PLANET_STAGE2_MIN` | search bound | idspg_params.json → idspg_optimization_parameters → `NUM_PLANET_STAGE2_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 54 | `NUM_PLANET_STAGE2_MAX` | search bound | idspg_params.json → idspg_optimization_parameters → `NUM_PLANET_STAGE2_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 55 | `NUM_TEETH_SUN_MIN` | search bound | idspg_params.json → idspg_optimization_parameters → `NUM_TEETH_SUN_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 56 | `NUM_TEETH_PLANET_MIN` | search bound | idspg_params.json → idspg_optimization_parameters → `NUM_TEETH_PLANET_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 57 | `MAX_GB_DIA_MULT_FACTOR` | search bound | idspg_params.json → idspg_optimization_parameters → `MAX_GB_DIA_MULT_FACTOR` |  | high | optimiser setting: limits of the search, not a part dimension |
 
 ## Config blocks IDSPG doesn't read
 

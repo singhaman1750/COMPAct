@@ -2944,6 +2944,19 @@
    "reason": "smallest rim round the bearing(s) in each planet of both stages, in tooth heights (planetHoldsBearingConstraint, each stage with its own bearing OD); null: not checked (3dp), metal 1.2 (AGMA backup ratio)"
   },
   {
+   "name": "clearance_rotor_and_case",
+   "attr": "clearance_rotor_and_case",
+   "category": "fixed",
+   "subtype": "clearance",
+   "source": {
+    "file": "idspg_params.json",
+    "block": "idspg_design_parameters_3DP",
+    "key": "clearance_rotor_and_case"
+   },
+   "confidence": "high",
+   "reason": "radial gap between the spinning rotor and the motor case wall (case bore = rotor OD + 2 x gap; also the case, top plate and stage-2 flange OD); 3dp 3 (was 4 x standard_clearance_1_5mm on the diameter), metal 2; read by the code but not written to the CAD file"
+  },
+  {
    "name": "sun_hub_clearance_multiple",
    "attr": "sun_hub_clearance_multiple",
    "category": "fixed",

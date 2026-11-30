@@ -272,6 +272,7 @@ class internaldoubleStagePlanetaryActuator:
         self.carrier_bearing_step_width                 = self.design_params["carrier_bearing_step_width"] # 1.5
         self.planet_shaft_step_offset                   = self.design_params["planet_shaft_step_offset"] # 1
         self.motor_casing_thickness                     = self.design_params["motor_casing_thickness"] # 3.5
+        self.clearance_rotor_and_case                   = self.design_params["clearance_rotor_and_case"] # radial gap rotor to case wall (3dp 3 = 2 x 1.5)
         self.bearingIDClearanceMM                       = self.design_params["bearingIDClearanceMM"]
         self.planet_bearing_gap                         = self.design_params["planet_bearing_gap"] # 1.0
         self.sun_hub_clearance_multiple                 = self.design_params["sun_hub_clearance_multiple"] # 5
@@ -808,6 +809,18 @@ class internaldoubleStagePlanetaryActuator:
         self.setVariables_stg2()
 
         self.actuator_width = self.gearbox_width_Stg1 + self.gearbox_width_Stg2             # total width #TODO: why this not used in cost fun
+
+    # Outer diameter of the motor case (and of the top plate and the stage-2 flange that reach it)
+    def getCaseODMM(self):
+        return self.motor.motor_OD + self.design_params["motor_casing_thickness"] * 2 + self.design_params["clearance_rotor_and_case"] * 2
+
+    # The stage-2 ring, with its wall, stays inside the case OD (the flange from the ring to the case
+    # would otherwise be negative). The max-diameter rule (motor OD + 2 x 1.5, gearbox_runner) only
+    # keeps it inside because the 5 mm ring wall and the 3.5 mm case wall + 3 mm gap match (plan B5).
+    # Cannot bind in 3dp.
+    def ringFitsConstraint(self):
+        s = self.internaldoubleStagePlanetaryGearbox.Stage2
+        return s.Nr * s.module + 2 * self.design_params["ring_radial_thickness"] <= self.getCaseODMM() + 1e-9
 
 # ══════════════════════════════════════════════════════════════════════
 # CAD equation file generation
@@ -1779,8 +1792,8 @@ class internaldoubleStagePlanetaryActuator:
         ring_gear_volume = np.pi * ((ring_OD*0.5)**2 - (ring_ID*0.5)**2) * (ringFwUsedMM+standard_clearance_1_5mm) * 1e-9
         bearing_step_volume = np.pi * ((ring_OD*0.5)**2 - (bearing_OD*0.5)**2) * (self.Stator_height+self.a1_ring_gear_thickness_mounting_casing-self.a1_ring_gear_relation-ringFwUsedMM-standard_clearance_1_5mm) * 1e-9
         bearing_step_volume2 = np.pi * ((bearing_OD*0.5)**2 - ((bearing_OD-standard_clearance_1_5mm*2)*0.5)**2) * standard_clearance_1_5mm * 1e-9
-        ring_gear_top_support_volume = np.pi * (((self.Rotor_OD+motor_casing_thickness*2+standard_clearance_1_5mm*4)*0.5)**2 - (ring_OD*0.5)**2) * self.a1_ring_gear_thickness_mounting_casing * 1e-9
-        pattern_bulge_vol = np.pi * (((self.Rotor_OD+motor_casing_thickness*2+standard_clearance_1_5mm*4)*0.5)**2 - ((self.Rotor_OD+standard_clearance_1_5mm*4)*0.5)**2) * (standard_clearance_1_5mm*2) * 1e-9
+        ring_gear_top_support_volume = np.pi * (((self.Rotor_OD+motor_casing_thickness*2+self.clearance_rotor_and_case*2)*0.5)**2 - (ring_OD*0.5)**2) * self.a1_ring_gear_thickness_mounting_casing * 1e-9
+        pattern_bulge_vol = np.pi * (((self.Rotor_OD+motor_casing_thickness*2+self.clearance_rotor_and_case*2)*0.5)**2 - ((self.Rotor_OD+self.clearance_rotor_and_case*2)*0.5)**2) * (standard_clearance_1_5mm*2) * 1e-9
 
         ring_gear_total_volume = ring_gear_volume + bearing_step_volume + bearing_step_volume2 + ring_gear_top_support_volume + pattern_bulge_vol
 
@@ -1801,8 +1814,8 @@ class internaldoubleStagePlanetaryActuator:
         # Mass: idspg_motor_casing
         #--------------------------------------
 
-        casing_OD     = self.Rotor_OD + motor_casing_thickness * 2 + standard_clearance_1_5mm * 4
-        casing_ID     = self.Rotor_OD + standard_clearance_1_5mm * 4
+        casing_OD     = self.Rotor_OD + motor_casing_thickness * 2 + self.clearance_rotor_and_case * 2
+        casing_ID     = self.Rotor_OD + self.clearance_rotor_and_case * 2   # radial gap round the spinning rotor
         casing_height = self.Rotor_height + sun_coupler_hub_thickness + standard_clearance_1_5mm*2.5
         casing_bottom_height = self.a1_sun_bottom_casing_bearing_height + standard_clearance_1_5mm
         casing_bottom_ID = self.a1_sun_bottom_casing_bearing_ID
@@ -2077,7 +2090,7 @@ class internaldoubleStagePlanetaryActuator:
         bearing_height = WidthBearingMM    
         bearing_mass   = BearingMassKG      
 
-        ring_gear_casing_support_OD = (self.Rotor_OD+motor_casing_thickness*2+standard_clearance_1_5mm*4)
+        ring_gear_casing_support_OD = (self.Rotor_OD+motor_casing_thickness*2+self.clearance_rotor_and_case*2)
         bearing_support_OD = bearing_OD + (self.a2_bearing_retainer_nut_wrench_size + standard_clearance_1_5mm)*2
 
         ring_gear_volume = np.pi * ((ring_OD*0.5)**2 - (ring_ID*0.5)**2) * (ringFwUsedMM+standard_clearance_1_5mm) * 1e-9
@@ -2360,7 +2373,8 @@ class optimizationinternalDoubleStagePlanetaryActuator:
                                            lambda: (gearbox.Stage2.geometricConstraint()
                                                     and gearbox.Stage2.meshingConstraint()
                                                     and gearbox.noPlanetInterferenceConstraintStg2()
-                                                    and gearbox.Stage2.planetHoldsBearingConstraint()))
+                                                    and gearbox.Stage2.planetHoldsBearingConstraint()
+                                                    and Actuator.ringFitsConstraint()))
 
             while self.gearRatioIter <= self.GEAR_RATIO_MAX:
                 opt_done  = 0
@@ -2544,7 +2558,8 @@ class optimizationinternalDoubleStagePlanetaryActuator:
                                                         if (Actuator.internaldoubleStagePlanetaryGearbox.geometricConstraint() and 
                                                             Actuator.internaldoubleStagePlanetaryGearbox.meshingConstraint() and 
                                                             Actuator.internaldoubleStagePlanetaryGearbox.noPlanetInterferenceConstraint() and
-                                                            Actuator.internaldoubleStagePlanetaryGearbox.planetHoldsBearingConstraint()):
+                                                            Actuator.internaldoubleStagePlanetaryGearbox.planetHoldsBearingConstraint() and
+                                                            Actuator.ringFitsConstraint()):
                                                             self.totalFeasibleGearboxes += 1
                                                             # Fiter for the Gear Ratio
                                                             if (Actuator.internaldoubleStagePlanetaryGearbox.gearRatio() >= self.gearRatioIter and 

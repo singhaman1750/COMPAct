@@ -17,7 +17,7 @@ from test_fresh_design_state import set_design
 
 # RO100 20:1 metal golden optimum after M1, per stage: Ns, Np, Nr, module, planets
 GOLDEN_DESIGN = ((29, 46, 121, 0.5, 3), (30, 28, 86, 1.3, 4))
-GOLDEN_G = 2408.2
+GOLDEN_G = 2390.2   # 2,408.2 g after M1; 2 mm rotor-to-case gap (M2)
 
 
 def build(material, design=GOLDEN_DESIGN):
