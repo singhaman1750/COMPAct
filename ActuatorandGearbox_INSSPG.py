@@ -63,10 +63,23 @@ class singleStagePlanetaryGearbox:
         
         self.sCarrierExtrusionDiaMM       =  design_params.get("sCarrierExtrusionDiaMM", 8.0)       
         self.sCarrierExtrusionClearanceMM =  design_params.get("sCarrierExtrusionClearanceMM", 1.0) 
+
+        # Planet rim round its bearing, in tooth heights (2.25 x module); None: not checked (3dp).
+        self.planet_min_rim_tooth_heights = design_params.get("planet_min_rim_tooth_heights")
+        self.planet_bearing_OD            = design_params.get("planet_bearing_OD")
     
     def geometricConstraint(self):
         return (self.Ns + 2*self.Np == self.Nr) 
     
+    # The planet's root circle must hold its bearing with a rim of planet_min_rim_tooth_heights
+    # tooth heights (AGMA backup ratio), as in SSPG; None (3dp): not checked.
+    def planetHoldsBearingConstraint(self):
+        if self.planet_min_rim_tooth_heights is None:
+            return True
+        planet_root_dia = self.module * (self.Np - 2.5)
+        min_rim         = self.planet_min_rim_tooth_heights * 2.25 * self.module
+        return planet_root_dia >= self.planet_bearing_OD + 2 * min_rim
+
     def meshingConstraint(self):
         return ((self.Ns + self.Nr) % self.numPlanet == 0)
 
@@ -415,6 +428,8 @@ class singleStagePlanetaryActuator:
         self.loose_clearance_3DP                = self.design_params["loose_clearance_3DP"]
         self.Rotor_tight_clearance              = self.design_params["Rotor_tight_clearance"]
         self.planet_bearing_gap                 = self.design_params["planet_bearing_gap"] # 1.0
+        self.planet_bearings_per_planet         = self.design_params["planet_bearings_per_planet"] # 2
+        self.planet_bearing_mass_kg             = self.design_params["planet_bearing_mass_kg"] # 0.001
         self.rotor_support_bearing_OD_clearance             = self.design_params["rotor_support_bearing_OD_clearance"] # 4
         self.rotor_upper_support_bearing_clearance_multiple = self.design_params["rotor_upper_support_bearing_clearance_multiple"] # 5
         self.sun_support_OD_max                 = self.design_params["sun_support_OD_max"] # 21
@@ -881,8 +896,11 @@ class singleStagePlanetaryActuator:
         bMin_planet_mit = (self.FOS * Ft * qe * qk / (self.planetaryGearbox.maxGearAllowableStressPa * module * 0.001))
         bMin_ring_mit   = (self.FOS * Ft * qe * qk / (self.planetaryGearbox.maxGearAllowableStressPa * module * 0.001))
 
-        if (bMin_planet_mit * 1000 < (self.planet_bearing_width*2 + self.planet_bearing_gap)) : 
-            bMin_planet_mit = (self.planet_bearing_width*2 + self.planet_bearing_gap) / 1000
+        # The planet holds its bearings side by side: n x width + (n - 1) x gap (3dp: 2 x 3.5 + 1 = 8 mm)
+        n_b = self.planet_bearings_per_planet
+        bearings_width = self.planet_bearing_width * n_b + self.planet_bearing_gap * (n_b - 1)
+        if (bMin_planet_mit * 1000 < bearings_width) :
+            bMin_planet_mit = bearings_width / 1000
             bMin_ring_mit = bMin_planet_mit 
 
         bMin_sun_mitMM    = bMin_sun_mit    * 1000
@@ -1106,8 +1124,8 @@ class singleStagePlanetaryActuator:
 
         #TODO: typed-in rotor support bearing masses (6.6 g + 7.9 g); which bearings type 2 uses is unknown. See ISSUES.md bug 6.
         sun_shaft_bearing_mass       = 4 * 0.001 + 0.0066 + 0.0079 # mass of both rotor support bearing added
-        planet_bearing_mass          = 1 * 0.001 
-        planet_bearing_num           = numPlanet * 2
+        planet_bearing_mass          = self.planet_bearing_mass_kg # 3dp 1 g, metal NSK 688
+        planet_bearing_num           = numPlanet * self.planet_bearings_per_planet
         planet_bearing_combined_mass = planet_bearing_mass * planet_bearing_num
 
         ## -------- motor_casing_mass----------##
@@ -1360,8 +1378,8 @@ class singleStagePlanetaryActuator:
         ##------sun and planet bearing mass ---------##
 
         sun_shaft_bearing_mass       = 4 * 0.001 + self.bearing_mass_R_S + self.bearing_mass_R_U_S # sun shaft bearing + both rotor support bearings chosen in setVariables()
-        planet_bearing_mass          = 1 * 0.001 
-        planet_bearing_num           = numPlanet * 2
+        planet_bearing_mass          = self.planet_bearing_mass_kg # 3dp 1 g, metal NSK 688
+        planet_bearing_num           = numPlanet * self.planet_bearings_per_planet
         planet_bearing_combined_mass = planet_bearing_mass * planet_bearing_num
 
         ## -------- motor_casing_mass----------##
@@ -1727,7 +1745,8 @@ class optimizationSingleStageActuator:
                                     # 1. Base constraints all gearboxes must pass
                                     passes_base = (Actuator.planetaryGearbox.geometricConstraint() and 
                                                    Actuator.planetaryGearbox.meshingConstraint() and 
-                                                   Actuator.planetaryGearbox.noPlanetInterferenceConstraint())
+                                                   Actuator.planetaryGearbox.noPlanetInterferenceConstraint() and
+                                                   Actuator.planetaryGearbox.planetHoldsBearingConstraint())
                                         
                                     # 2. Type 2 specific geometry constraint
                                     passes_type2 = True
@@ -1885,7 +1904,8 @@ class optimizationSingleStageActuator:
                                         # 1. Base constraints all gearboxes must pass
                                         passes_base = (Actuator.planetaryGearbox.geometricConstraint() and 
                                                        Actuator.planetaryGearbox.meshingConstraint() and 
-                                                       Actuator.planetaryGearbox.noPlanetInterferenceConstraint())
+                                                       Actuator.planetaryGearbox.noPlanetInterferenceConstraint() and
+                                                       Actuator.planetaryGearbox.planetHoldsBearingConstraint())
                                             
                                         # 2. Type 2 specific geometry constraint
                                         passes_type2 = True

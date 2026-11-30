@@ -126,7 +126,8 @@ def test_every_config_key_is_accounted_for(gb):
     used = {(s["block"], s["key"]) for e in cad + code
             for s in (e.get("source", {}), e.get("otherwise", {})) if s.get("file") == pfile}
     unused = {b["block"] for b in SPECS[gb]["unused_config_blocks"]}
-    metal = {gearbox_runner.METAL_DESIGN_KEY.format(gb_type=gb), gearbox_runner.METAL_OPTIMIZATION_KEY.format(gb_type=gb)}
+    metal = {key.format(gb_type=g) for g in GEARBOXES if GEARBOXES[g].params_file == pfile    # INSSPG: both types
+             for key in (gearbox_runner.METAL_DESIGN_KEY, gearbox_runner.METAL_OPTIMIZATION_KEY)}  # share one file
     assert set(params) - metal == unused | {b for b, _ in used}   # metal sections: override keys only (build() checks them)
     params = {b: keys for b, keys in params.items() if b not in metal}
     for block, keys in params.items():

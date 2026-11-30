@@ -23,9 +23,9 @@ Confidence:
 |---|---|---|
 | Input | 12 | 4 |
 | Optimisation | 4 | 0 |
-| Fixed | 56 | 59 |
+| Fixed | 56 | 62 |
 | Dependent | 35 | 2 |
-| **Total** | **107** | **65** |
+| **Total** | **107** | **68** |
 
 CAD variables by confidence: high 106, medium 1, low 0
 
@@ -148,12 +148,12 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 14 | `beta_s` | formula | `(360 / (4 * Ns) - alpha_s) * 2` | alpha_s, Ns | high | tooth angle used to draw the tooth |
 | 15 | `dp_p` | formula | `module * Np` | module, Np | high | pitch diameter |
 | 16 | `db_p` | formula | `dp_p * cos(pressure_angle_rad)` | dp_p, pressure_angle_rad | high | base-circle diameter |
-| 17 | `fw_p` | stress rule | b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < 2 x planet_bearing_width + planet_bearing_gap, b is raised to that value; fw_p = b | module, Ns, Np, Nr, num_planet, pressure_angle_rad, motor_peak_torque, gear_allowable_stress, FOS, serviceFactor, planet_bearing_width, planet_bearing_gap | high | planet face width from the tooth-stress rule, raised to hold its two bearings; the ring width is the same value |
+| 17 | `fw_p` | stress rule | b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < planet_bearings_per_planet x planet_bearing_width + (planet_bearings_per_planet - 1) x planet_bearing_gap (3dp 8 mm, metal 5 mm), b is raised to that value; fw_p = b | module, Ns, Np, Nr, num_planet, pressure_angle_rad, motor_peak_torque, gear_allowable_stress, FOS, serviceFactor, planet_bearing_width, planet_bearing_gap | high | planet face width from the tooth-stress rule, raised to hold its two bearings; the ring width is the same value |
 | 18 | `alpha_p` | formula | `sqrt(dp_p ** 2 - db_p ** 2) / db_p * 180 / pi - pressure_angle` | pressure_angle, db_p, dp_p | high | involute angle used to draw the tooth |
 | 19 | `beta_p` | formula | `(360 / (4 * Np) - alpha_p) * 2` | alpha_p, Np | high | tooth angle used to draw the tooth |
 | 20 | `dp_r` | formula | `module * Nr` | module, Nr | high | pitch diameter |
 | 21 | `db_r` | formula | `dp_r * cos(pressure_angle_rad)` | dp_r, pressure_angle_rad | high | base-circle diameter |
-| 22 | `fw_r` | stress rule | b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < 2 x planet_bearing_width + planet_bearing_gap, b is raised to that value; fw_r = b | module, Ns, Np, Nr, num_planet, pressure_angle_rad, motor_peak_torque, gear_allowable_stress, FOS, serviceFactor, planet_bearing_width, planet_bearing_gap | high | ring face width from the tooth-stress rule, raised to the planet-bearing minimum (the same value as the planet) |
+| 22 | `fw_r` | stress rule | b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < planet_bearings_per_planet x planet_bearing_width + (planet_bearings_per_planet - 1) x planet_bearing_gap (3dp 8 mm, metal 5 mm), b is raised to that value; fw_r = b | module, Ns, Np, Nr, num_planet, pressure_angle_rad, motor_peak_torque, gear_allowable_stress, FOS, serviceFactor, planet_bearing_width, planet_bearing_gap | high | ring face width from the tooth-stress rule, raised to the planet-bearing minimum (the same value as the planet) |
 | 23 | `alpha_r` | formula | `sqrt(dp_r ** 2 - db_r ** 2) / db_r * 180 / pi - pressure_angle` | pressure_angle, db_r, dp_r | high | involute angle used to draw the tooth |
 | 24 | `beta_r` | formula | `(360 / (4 * Nr) + alpha_r) * 2` | alpha_r, Nr | high | tooth angle used to draw the tooth |
 | 25 | `carrier_PCD` | formula | `module * (Ns + Np)` | module, Ns, Np | high | planet-centre circle (twice the centre distance) |
@@ -168,7 +168,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 34 | `fw_s_used` | formula | `-sun_coupler_hub_thickness + standard_clearance_1_5mm + standard_clearance_1_5mm * 1.5 + rotor_support_bearing_height + standard_clearance_1_5mm + sec_carrier_thickness + clearance_planet + fw_p` | fw_p, clearance_planet, sec_carrier_thickness, standard_clearance_1_5mm, rotor_support_bearing_height, sun_coupler_hub_thickness | medium | printed sun length, type 1: the sun length from the rotor support bearing, the carrier and clearances, with a hard-coded 1.5 x standard_clearance_1_5mm; type 2 uses a different rule; kept hard-coded on purpose until the designer explains it (docs/designer_questions.md, Q1) |
 | 35 | `sun_support_OD` | formula | `sun_support_OD_max if sun_support_OD_max < carrier_PCD - (planet_shaft_dia + planet_shaft_step_offset * 2) - standard_clearance_1_5mm * sun_support_clearance_multiple else carrier_PCD - (planet_shaft_dia + planet_shaft_step_offset * 2) - standard_clearance_1_5mm * sun_support_clearance_multiple` | carrier_PCD, standard_clearance_1_5mm, planet_shaft_dia, planet_shaft_step_offset, sun_support_OD_max, sun_support_clearance_multiple | high | sun support outer diameter: the space inside the planet shafts less sun_support_clearance_multiple clearances, capped at sun_support_OD_max |
 
-## Used by the code, not written to the CAD file (65)
+## Used by the code, not written to the CAD file (68)
 
 | # | Variable | Sub-type | Source / formula | Depends on | Confidence | Why |
 |---|---|---|---|---|---|---|
@@ -237,6 +237,9 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 63 | `NUM_TEETH_SUN_MIN` | search bound | insspg_params.json → sspg_optimization_parameters → `NUM_TEETH_SUN_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 64 | `NUM_TEETH_PLANET_MIN` | search bound | insspg_params.json → sspg_optimization_parameters → `NUM_TEETH_PLANET_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 65 | `MAX_GB_DIA_MULT_FACTOR` | search bound | insspg_params.json → sspg_optimization_parameters → `MAX_GB_DIA_MULT_FACTOR` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 66 | `planet_bearings_per_planet` | constraint constant | insspg_params.json → sspg_3DP_design_parameters → `planet_bearings_per_planet` |  | high | bearings inside each planet (3dp 2, metal 1); sets the smallest planet (and ring) face width and the bearing count in the mass |
+| 67 | `planet_bearing_mass_kg` | bearing (chosen part) | insspg_params.json → sspg_3DP_design_parameters → `planet_bearing_mass_kg` |  | high | mass of one planet bearing (3dp 1 g as before; metal: NSK 688, 4.02 g) |
+| 68 | `planet_min_rim_tooth_heights` | constraint constant | insspg_params.json → sspg_3DP_design_parameters → `planet_min_rim_tooth_heights` |  | high | smallest rim round the bearing in each planet, in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio) |
 
 ## Config blocks INSSPG_TYPE_1 doesn't read
 
