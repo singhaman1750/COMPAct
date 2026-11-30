@@ -543,8 +543,9 @@ def test_idspg_metal_optimum_gets_lighter():
     once the stage-2 bearing step can no longer be negative (it was -3.7 g); 2,413 g once the sun-shaft and
     planet bearings are counted once (ISSUES bug 7, -22 g); 2,355 g with one 688 per stage-2 planet and a
     12 mm stage-1 hole (M1). M1's golden optimum is another, narrower set (29/46/121 m0.5 + 30/28/86 m1.3,
-    2,408 g, 2.3 mm narrower): the cost's width term outweighs 53 g. 2,337 g with a 2 mm rotor-to-case gap (M2)."""
-    assert build_idspg("metal").getMassKG_3DP() == pytest.approx(2.337, abs=0.001)
+    2,408 g, 2.3 mm narrower): the cost's width term outweighs 53 g. 2,337 g with a 2 mm rotor-to-case gap (M2);
+    2,269 g with 3 mm secondary carriers and sun hub (M3)."""
+    assert build_idspg("metal").getMassKG_3DP() == pytest.approx(2.269, abs=0.001)
 
 
 # ---- INDSPG --------------------------------------------------------------------------------------
