@@ -83,8 +83,8 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 |---|---|---|---|---|---|---|
 | 1 | `pressure_angle` | gear standard | motor_config.json → Gear_standard_parameters → `pressureAngleDEG` |  | high | gear standard, the same for every gearbox type |
 | 2 | `clearance_planet` | clearance | icpg_params.json → cpg_3DP_design_parameters → `clearance_planet` |  | high | constant from the ICPG 3DP design parameters |
-| 3 | `sec_carrier_thickness` | wall thickness | icpg_params.json → cpg_3DP_design_parameters → `sec_carrier_thickness` |  | high | constant from the ICPG 3DP design parameters |
-| 4 | `sun_coupler_hub_thickness` | wall thickness | icpg_params.json → cpg_3DP_design_parameters → `sun_coupler_hub_thickness` |  | high | constant from the ICPG 3DP design parameters |
+| 3 | `sec_carrier_thickness` | wall thickness | icpg_params.json → cpg_3DP_design_parameters → `sec_carrier_thickness` |  | high | secondary carrier plate (3dp 7 mm; metal 3 mm: machined aluminium, planet pin load shared by the two carrier plates); sets the sun length, the actuator width and the carrier mass |
+| 4 | `sun_coupler_hub_thickness` | wall thickness | icpg_params.json → cpg_3DP_design_parameters → `sun_coupler_hub_thickness` |  | high | sun hub plate inside the rotor's bottom bore (3dp 5 mm; metal 4 mm: aluminium, keeps the thread length of the rotor screws, as INCPG/INSSPG); sets the sun length, the actuator width and the hub mass |
 | 5 | `planet_pin_bolt_dia` | fastener size | icpg_params.json → cpg_3DP_design_parameters → `planet_pin_bolt_dia` |  | high | constant from the ICPG 3DP design parameters |
 | 6 | `planet_shaft_dia` | planet part | icpg_params.json → cpg_3DP_design_parameters → `planet_shaft_dia` |  | high | constant from the ICPG 3DP design parameters |
 | 7 | `planet_shaft_step_offset` | planet part | icpg_params.json → cpg_3DP_design_parameters → `planet_shaft_step_offset` |  | high | constant from the ICPG 3DP design parameters |

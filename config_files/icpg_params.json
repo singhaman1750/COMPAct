@@ -105,7 +105,9 @@
 
     },
     "icpg_metal_design_parameters":{
-        "clearance_rotor_and_case"                               : 2
+        "clearance_rotor_and_case"                               : 2,
+        "sec_carrier_thickness"                                  : 3,
+        "sun_coupler_hub_thickness"                              : 4
     }
 }
 

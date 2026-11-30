@@ -454,7 +454,7 @@
     "key": "sec_carrier_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the ICPG 3DP design parameters"
+   "reason": "secondary carrier plate (3dp 7 mm; metal 3 mm: machined aluminium, planet pin load shared by the two carrier plates); sets the sun length, the actuator width and the carrier mass"
   },
   {
    "name": "sun_coupler_hub_thickness",
@@ -467,7 +467,7 @@
     "key": "sun_coupler_hub_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the ICPG 3DP design parameters"
+   "reason": "sun hub plate inside the rotor's bottom bore (3dp 5 mm; metal 4 mm: aluminium, keeps the thread length of the rotor screws, as INCPG/INSSPG); sets the sun length, the actuator width and the hub mass"
   },
   {
    "name": "rotor_mount_hole_PCD",
