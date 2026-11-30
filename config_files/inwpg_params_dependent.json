@@ -113,6 +113,7 @@
         "sec_carrier_thickness"                              : 3,
         "sun_coupler_hub_thickness"                          : 3,
         "carrier_thickness"                                  : 4,
-        "case_mounting_structure_min_height"                 : 0
+        "case_mounting_structure_min_height"                 : 0,
+        "motor_case_thickness"                               : 2
     }
 }
