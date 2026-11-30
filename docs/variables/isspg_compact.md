@@ -110,7 +110,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 23 | `pattern_bulge_dia` | feature size | isspg_params.json → isspg_3DP_design_parameters → `pattern_bulge_dia` |  | high | constant from the ISSPG 3DP design parameters |
 | 24 | `pattern_num_bulge` | feature size | isspg_params.json → isspg_3DP_design_parameters → `pattern_num_bulge` |  | high | constant from the ISSPG 3DP design parameters |
 | 25 | `pattern_depth` | feature size | isspg_params.json → isspg_3DP_design_parameters → `pattern_depth` |  | high | constant from the ISSPG 3DP design parameters |
-| 26 | `clearance_motor_and_case` | clearance | isspg_params.json → isspg_3DP_design_parameters → `clearance_motor_and_case` |  | high | motor-to-case gap: a config value here (SSPG and CPG compute it from the gear size) |
+| 26 | `clearance_motor_and_case` | clearance | isspg_params.json → isspg_3DP_design_parameters → `clearance_motor_and_case` |  | high | motor-to-case gap, to the outrunner's rotor (3dp 4 mm; metal 2 mm: machined bore concentric with the motor mount); a config value here (SSPG and CPG compute it from the gear size); sets the case diameter and mass |
 | 27 | `ring_hub_to_case_hole_num` | fastener size | isspg_params.json → isspg_3DP_design_parameters → `ring_hub_to_case_hole_num` |  | high | constant from the ISSPG 3DP design parameters |
 | 28 | `ring_hub_to_case_hole_dia` | fastener size | isspg_params.json → isspg_3DP_design_parameters → `ring_hub_to_case_hole_dia` |  | high | constant from the ISSPG 3DP design parameters |
 | 29 | `planet_pin_bolt_dia` | fastener size | isspg_params.json → isspg_3DP_design_parameters → `planet_pin_bolt_dia` |  | high | constant from the ISSPG 3DP design parameters |

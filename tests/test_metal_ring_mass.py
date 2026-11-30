@@ -633,7 +633,8 @@ def test_indspg_metal_optimum_gets_lighter():
 # The ring housing reaches the stator bore; only pitch -> pitch + 2 x module + 2 x ring_stator_case_thickness
 # (the ring maxRingGearOD() allows) is steel. Golden metal design (RO100, 6.5:1) for both types:
 # Ns, Np, Nr, module, planets; the split keeps the optimum.
-ISSPG_METAL = {"isspg_compact": 1.702, "isspg_inside": 1.782}
+# ISSPG metal steps (docs/metal_isspg_mass.md), compact / inside: 1,702 / 1,782 g; M2 gap 2 mm 1,686 / 1,749 g
+ISSPG_METAL = {"isspg_compact": 1.6859, "isspg_inside": 1.7490}
 ISSPG_METAL_DESIGN = (24, 54, 132, 0.5, 3)
 
 

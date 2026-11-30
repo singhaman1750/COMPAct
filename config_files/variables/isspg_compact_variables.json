@@ -421,7 +421,7 @@
     "key": "clearance_motor_and_case"
    },
    "confidence": "high",
-   "reason": "motor-to-case gap: a config value here (SSPG and CPG compute it from the gear size)"
+   "reason": "motor-to-case gap, to the outrunner's rotor (3dp 4 mm; metal 2 mm: machined bore concentric with the motor mount); a config value here (SSPG and CPG compute it from the gear size); sets the case diameter and mass"
   },
   {
    "name": "case_mounting_hole_shift",
