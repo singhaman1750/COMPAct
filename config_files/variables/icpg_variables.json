@@ -2085,6 +2085,19 @@
    },
    "confidence": "high",
    "reason": "input (bottom-casing) bearing choice: null (3dp) the smallest bore that fits (bearings_discrete); metal 3 mm: the lightest catalogue bearing with bore within 3 mm of the request (lightest_bearing_by_id; RO80 75 x 95 x 10 -> 76.2 x 88.9 x 6.35)"
+  },
+  {
+   "name": "carrier_plate_thickness",
+   "attr": "carrier_plate_thickness",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "icpg_params.json",
+    "block": "cpg_3DP_design_parameters",
+    "key": "carrier_plate_thickness"
+   },
+   "confidence": "high",
+   "reason": "main carrier plate, mass only: null (3dp) a solid disk as thick as the output bearing; metal 4 mm (aluminium, as WPG's carrier) plus a 2 mm bearing-seat ring over the bearing's width"
   }
  ],
  "unused_config_blocks": [

@@ -593,6 +593,8 @@ class internalcompoundPlanetaryActuator:
         self.carrier_trapezoidal_support_hole_PCD_offset_bearing_ID = self.design_params["carrier_trapezoidal_support_hole_PCD_offset_bearing_ID"]
         self.carrier_trapezoidal_support_hole_dia               = self.design_params["carrier_trapezoidal_support_hole_dia"]
         self.carrier_bearing_step_width                         = self.design_params["carrier_bearing_step_width"]
+        # Main carrier plate (mass only): null (3dp) = a solid disk as thick as the output bearing
+        self.carrier_plate_thickness                            = self.design_params.get("carrier_plate_thickness")
 
         carrier_trap_hole = nuts_and_bolts_dimensions(bolt_dia=self.carrier_trapezoidal_support_hole_dia, bolt_type="socket_head")
         self.carrier_trapezoidal_support_hole_socket_head_dia = carrier_trap_hole.bolt_head_dia
@@ -1212,8 +1214,15 @@ class internalcompoundPlanetaryActuator:
         # Face width (same as combined planet lobe span)
         fw_carrier_total_m = fw_planet_big_m + fw_planet_small_m
 
-        # Volume sub-components
-        vol_carrier_disk      = math.pi * (self.bearing_height / 1000) * r_carrier_outer     ** 2
+        # Volume sub-components. 3dp (carrier_plate_thickness null): a solid disk as thick as the output bearing.
+        # Metal: a plate of carrier_plate_thickness plus a 2 mm bearing-seat ring over the bearing's width.
+        if self.carrier_plate_thickness is None:
+            vol_carrier_disk  = math.pi * (self.bearing_height / 1000) * r_carrier_outer     ** 2
+        else:
+            r_carrier_seat_inner = r_carrier_outer - 2.0 / 1000      # bearing-seat ring wall, 2 mm
+            fw_carrier_seat_m    = max(self.bearing_height - self.carrier_plate_thickness, 0) / 1000
+            vol_carrier_disk  = (math.pi * (self.carrier_plate_thickness / 1000) * r_carrier_outer ** 2
+                                 + math.pi * fw_carrier_seat_m * (r_carrier_outer ** 2 - r_carrier_seat_inner ** 2))
         vol_carrier_trapezoid = math.pi * fw_carrier_total_m           * r_carrier_trapezoid ** 2
 
         vol_carrier_net = vol_carrier_disk + 3 * vol_carrier_trapezoid   # 3 trapezoidal arms

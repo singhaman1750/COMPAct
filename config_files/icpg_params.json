@@ -36,6 +36,7 @@
         "ringRadialWidthMM"                                      : 5.0,
         "ring_min_rim_tooth_heights"                             : null,
         "input_bearing_bore_slack_MM"                            : null,
+        "carrier_plate_thickness"                                : null,
         "planetMinDistanceMM"                                    : 5.0,
         "sCarrierExtrusionDiaMM"                                 : 8.0,
         "sCarrierExtrusionClearanceMM"                           : 1.0,
@@ -113,7 +114,8 @@
         "Motor_case_thickness"                                   : 2,
         "ringRadialWidthMM"                                      : 3.0,
         "ring_min_rim_tooth_heights"                             : 1.2,
-        "input_bearing_bore_slack_MM"                            : 3
+        "input_bearing_bore_slack_MM"                            : 3,
+        "carrier_plate_thickness"                                : 4
     }
 }
 
