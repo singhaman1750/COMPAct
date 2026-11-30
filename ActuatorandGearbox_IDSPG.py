@@ -691,6 +691,7 @@ class internaldoubleStagePlanetaryActuator:
         self.planet_pin_bolt_dia2                  = self.design_params["planet_pin_bolt_dia2"] # 5
         self.carrier_trapezoidal_support_hole_dia2 = self.design_params["carrier_trapezoidal_support_hole_dia2"] # 3
         self.sun_central_bolt_dia2                 = self.design_params["sun_central_bolt_dia2"] # 5
+        self.sun2_rim_tooth_heights                = self.design_params["sun2_rim_tooth_heights"] # None (3dp): solid stage-2 sun
         #self.stg1_stg2_mounting_hole_dia           = self.design_params["stg1_stg2_mounting_hole_dia"] # 4
         #self.stg1_stg2_mounting_pattern_width      = self.design_params["stg1_stg2_mounting_pattern_width"] # 12
         self.output_mounting_nut_depth2            = self.design_params["output_mounting_nut_depth2"] # 3
@@ -817,6 +818,14 @@ class internaldoubleStagePlanetaryActuator:
         self.setVariables_stg2()
 
         self.actuator_width = self.gearbox_width_Stg1 + self.gearbox_width_Stg2             # total width #TODO: why this not used in cost fun
+
+    # Bore of the stage-2 sun gear (see getMassKG_3DP_stg1)
+    def getSun2BoreMM(self):
+        s2 = self.internaldoubleStagePlanetaryGearbox.Stage2
+        if self.sun2_rim_tooth_heights is None:
+            return self.sun_central_bolt_dia2
+        wall = max(3.0, 1.25 * s2.module + self.sun2_rim_tooth_heights * 2.25 * s2.module)
+        return max(self.sun_central_bolt_dia2, s2.Ns * s2.module - 2 * wall)
 
     # Outer diameter of the motor case (and of the top plate and the stage-2 flange that reach it)
     def getCaseODMM(self):
@@ -1891,7 +1900,11 @@ class internaldoubleStagePlanetaryActuator:
 
         fw_s2_used        = self.fw_s2_used
 
-        sun2_gear_volume  = np.pi * ((Dia2SunMM * 0.5) ** 2-(self.sun_central_bolt_dia2*0.5)**2) * fw_s2_used * 1e-9
+        # Stage-2 sun bore: the central bolt hole (3dp: a solid sun); metal (sun2_rim_tooth_heights set) a
+        # hollow sun whose wall from the pitch circle is max(3 mm, 1.25 x module + k x 2.25 x module), at least
+        # the bolt hole. A modelling assumption: there is no CAD for it. The flange to the stage-1 carrier stays.
+        self.sun2_bore = self.getSun2BoreMM()
+        sun2_gear_volume  = np.pi * ((Dia2SunMM * 0.5) ** 2-(self.sun2_bore*0.5)**2) * fw_s2_used * 1e-9
         sun2_shaft_volume = np.pi * ((sun2_shaft_dia*0.5) ** 2 - (Dia2SunMM*0.5) ** 2) * sun2_shaft_height * 1e-9
 
         sun2_volume       = sun2_gear_volume + sun2_shaft_volume

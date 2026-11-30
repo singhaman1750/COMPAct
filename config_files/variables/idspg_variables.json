@@ -2997,6 +2997,19 @@
    "reason": "ring rim behind the teeth, in tooth heights, both stages (getRingWallMM); null: the fixed ring1/ring2RadialWidthMM (3dp), metal 1.2 (AGMA backup ratio)"
   },
   {
+   "name": "sun2_rim_tooth_heights",
+   "attr": "sun2_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "idspg_params.json",
+    "block": "idspg_design_parameters_3DP",
+    "key": "sun2_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "stage-2 sun gear (steel) wall from the pitch circle, max(3 mm, 1.25 x module + k x 2.25 x module) with k this value, at least the central bolt hole (getSun2BoreMM); null (3dp): a solid sun with only the bolt hole; metal 1.2 (a hollow sun, modelling assumption with no CAD); read by the code but not written to the CAD file"
+  },
+  {
    "name": "sun_hub_clearance_multiple",
    "attr": "sun_hub_clearance_multiple",
    "category": "fixed",

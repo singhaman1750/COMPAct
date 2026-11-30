@@ -546,8 +546,9 @@ def test_idspg_metal_optimum_gets_lighter():
     2,408 g, 2.3 mm narrower): the cost's width term outweighs 53 g. 2,337 g with a 2 mm rotor-to-case gap (M2);
     2,269 g with 3 mm secondary carriers and sun hub (M3); 2,178 g with a 2 mm case wall (M4a; this set's
     stage-2 ring no longer fits the smaller case, the metal golden optimum is another set); 2,093 g with a
-    2.5 mm base plate (M4b); 2,051 g with a 3 mm plate over the motor (X1); 1,985 g with 3 mm ring walls (M7)."""
-    assert build_idspg("metal").getMassKG_3DP() == pytest.approx(1.985, abs=0.001)
+    2.5 mm base plate (M4b); 2,051 g with a 3 mm plate over the motor (X1); 1,985 g with 3 mm ring walls (M7);
+    1,921 g with a hollow stage-2 sun (X2)."""
+    assert build_idspg("metal").getMassKG_3DP() == pytest.approx(1.921, abs=0.001)
 
 
 # ---- INDSPG --------------------------------------------------------------------------------------

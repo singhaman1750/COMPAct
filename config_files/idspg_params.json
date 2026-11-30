@@ -147,7 +147,8 @@
         "planet_min_rim_tooth_heights"                           : null,
         "clearance_rotor_and_case"                               : 3,
         "case_base_plate_thickness"                              : null,
-        "ring_min_rim_tooth_heights"                             : null
+        "ring_min_rim_tooth_heights"                             : null,
+        "sun2_rim_tooth_heights"                                 : null
     },
     "idspg_metal_design_parameters":{
         "planet_bore1"                 : 12,
@@ -166,6 +167,7 @@
         "a1_ring_gear_thickness_mounting_casing" : 3,
         "ring1RadialWidthMM"           : 3,
         "ring2RadialWidthMM"           : 3,
-        "ring_min_rim_tooth_heights"   : 1.2
+        "ring_min_rim_tooth_heights"   : 1.2,
+        "sun2_rim_tooth_heights"       : 1.2
     }
 }
