@@ -72,6 +72,8 @@ class inrunnerWolfromPlanetaryGearbox:
         # Planet rim round its bearings, in tooth heights (2.25 x module); None: not checked (3dp).
         self.planet_min_rim_tooth_heights = design_parameters.get("planet_min_rim_tooth_heights")
         self.planet_bearing_OD            = design_parameters.get("planet_bearing_OD")
+        # Ring rims behind the teeth, in tooth heights; None (3dp): the fixed walls (see getRingWallMM)
+        self.ring_min_rim_tooth_heights   = design_parameters.get("ring_min_rim_tooth_heights")
         # self.carrierWidthMM     = carrierWidthMM
         
         #------------------------------
@@ -106,6 +108,16 @@ class inrunnerWolfromPlanetaryGearbox:
             if module * (Np - 2.5) < self.planet_bearing_OD + 2 * min_rim:
                 return False
         return True
+
+    # Ring wall from the pitch circle for a ring of this module (metal, ring_min_rim_tooth_heights set):
+    # the dedendum (1.25 x module) plus a rim of ring_min_rim_tooth_heights tooth heights (AGMA backup
+    # ratio), at least floor_mm (the ring's ringRadialWidthMM*), as in WPG. None (3dp): module + floor_mm,
+    # today's wall (the 3dp ringRadialWidthMM* is the wall beyond the addendum).
+    def getRingWallMM(self, module, floor_mm):
+        if self.ring_min_rim_tooth_heights is None:
+            return module + floor_mm
+        min_wall = 1.25 * module + self.ring_min_rim_tooth_heights * 2.25 * module
+        return max(floor_mm, min_wall)
 
     def getMassKG(self):
         # Volume of the Sun gear
@@ -859,6 +871,16 @@ class inrunnerWolfromPlanetaryActuator:
         cost = massActuator - 2 * effActuator + 0.2 * widthActuator
         return cost
     
+    # Metal: the big ring's outer diameter with its rim-rule wall (getRingWallMM) stays within
+    # maxGearboxDiameter + 2 x ring_fits_wall_MM: the max-diameter rule limits only the ring's pitch circle.
+    # 3dp (ring_min_rim_tooth_heights null): not checked.
+    def ringFitsConstraint(self):
+        gb = self.inrunnerWolfromPlanetaryGearbox
+        if gb.ring_min_rim_tooth_heights is None:
+            return True
+        ring_OD = gb.NrBig * gb.moduleBig + 2 * gb.getRingWallMM(gb.moduleBig, self.design_params["ringRadialWidthMMBig"])
+        return ring_OD <= self.maxGearboxDiameter + 2 * self.design_params["ring_fits_wall_MM"]
+
     def planetPCDConstraint(self):
         module    = self.inrunnerWolfromPlanetaryGearbox.moduleBig  # Module of the gear
         Ns        = self.inrunnerWolfromPlanetaryGearbox.Ns
@@ -1042,6 +1064,13 @@ class inrunnerWolfromPlanetaryActuator:
         # --- big Ring ---
         self.big_ring_radial_width = self.design_params["ringRadialWidthMMBig"] # 3
         self.small_ring_radial_width = self.design_params["ringRadialWidthMMSmall"] # 3
+        # Metal: walls from the rim rule (getRingWallMM, both rings), kept here as the wall beyond the addendum
+        # (as in 3dp), so the ring ODs and the output bearing's bore follow. 3dp: unchanged.
+        if self.inrunnerWolfromPlanetaryGearbox.ring_min_rim_tooth_heights is not None:
+            gb = self.inrunnerWolfromPlanetaryGearbox
+            self.big_ring_radial_width   = gb.getRingWallMM(self.module_b, self.design_params["ringRadialWidthMMBig"]) - self.module_b
+            self.small_ring_radial_width = gb.getRingWallMM(self.module_s, self.design_params["ringRadialWidthMMSmall"]) - self.module_s
+            self.ring1RadialWidthMM      = self.big_ring_radial_width    # the mass model's big ring wall
 
         
         #------------------------------------------------------
@@ -2965,6 +2994,7 @@ class optimizationInrunnerWolfromPlanetaryActuator:
                                                 Actuator.rotorTopBearingConstraint() and
                                                 Actuator.planetPCDConstraint() and
                                                 Actuator.inrunnerWolfromPlanetaryGearbox.planetHoldsBearingConstraint() and
+                                                Actuator.ringFitsConstraint() and
                                                 Actuator.noSecCarrierInterferenceConstraint()):
                                                 self.totalFeasibleGearboxes += 1
                                                 # Fiter for the Gear Ratio

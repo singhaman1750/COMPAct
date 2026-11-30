@@ -20,6 +20,8 @@
         "ring_gearbox_casing_thickness"                      : 5,
         "ringRadialWidthMMBig"                               : 5,
         "ringRadialWidthMMSmall"                             : 4,
+        "ring_min_rim_tooth_heights"                         : null,
+        "ring_fits_wall_MM"                                  : 5,
         "planetMinDistanceMM"                                : 5,
         "sCarrierExtrusionDiaMM"                             : 7,
         "sCarrierExtrusionClearanceMM"                       : 0.5,
@@ -114,6 +116,9 @@
         "sun_coupler_hub_thickness"                          : 3,
         "carrier_thickness"                                  : 4,
         "motor_case_thickness"                               : 2,
-        "ring_gearbox_casing_thickness"                      : 2
+        "ring_gearbox_casing_thickness"                      : 2,
+        "ringRadialWidthMMBig"                               : 3,
+        "ringRadialWidthMMSmall"                             : 3,
+        "ring_min_rim_tooth_heights"                         : 1.2
     }
 }

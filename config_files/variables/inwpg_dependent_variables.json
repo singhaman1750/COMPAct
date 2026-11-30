@@ -1138,28 +1138,30 @@
   {
    "name": "big_ring_radial_width",
    "attr": "big_ring_radial_width",
-   "category": "fixed",
-   "subtype": "feature size",
-   "source": {
-    "file": "inwpg_params_dependent.json",
-    "block": "inwpg_3DP_design_parameters",
-    "key": "ringRadialWidthMMBig"
-   },
+   "category": "dependent",
+   "subtype": "formula",
+   "rule": "getRingWallMM - module: ringRadialWidthMMBig if ring_min_rim_tooth_heights is null (3dp: the wall beyond the addendum), else max(ringRadialWidthMMBig, 1.25 x module + ring_min_rim_tooth_heights x 2.25 x module) - module (metal: the rim-rule wall from the pitch circle, at least ringRadialWidthMMBig = 3 mm, given as the wall beyond the addendum)",
+   "depends_on": [
+    "ringRadialWidthMMBig",
+    "ring_min_rim_tooth_heights",
+    "module"
+   ],
    "confidence": "high",
-   "reason": "constant from the INWPG 3DP design parameters"
+   "reason": "big ring gear wall beyond its addendum circle; ring gear 1's outer diameter and steel mass (ring1RadialWidthMM in the mass model)"
   },
   {
    "name": "small_ring_radial_width",
    "attr": "small_ring_radial_width",
-   "category": "fixed",
-   "subtype": "feature size",
-   "source": {
-    "file": "inwpg_params_dependent.json",
-    "block": "inwpg_3DP_design_parameters",
-    "key": "ringRadialWidthMMSmall"
-   },
+   "category": "dependent",
+   "subtype": "formula",
+   "rule": "getRingWallMM - module_s: ringRadialWidthMMSmall if ring_min_rim_tooth_heights is null (3dp: the wall beyond the addendum), else max(ringRadialWidthMMSmall, 1.25 x module_s + ring_min_rim_tooth_heights x 2.25 x module_s) - module_s (metal: the rim-rule wall from the pitch circle, at least ringRadialWidthMMSmall = 3 mm, given as the wall beyond the addendum)",
+   "depends_on": [
+    "ringRadialWidthMMSmall",
+    "ring_min_rim_tooth_heights",
+    "module_s"
+   ],
    "confidence": "high",
-   "reason": "constant from the INWPG 3DP design parameters"
+   "reason": "small ring gear wall beyond its addendum circle; ring gear 2's outer diameter and steel mass, and the output bearing's bore"
   },
   {
    "name": "ring_gearbox_casing_thickness",
@@ -2500,6 +2502,54 @@
    },
    "confidence": "high",
    "reason": "smallest height of the case mounting step in the mass model; null: not clamped (3dp, where it is positive), metal 0 (thin metal hub and secondary carrier would make it negative, plan bug 4)"
+  },
+  {
+   "name": "ringRadialWidthMMBig",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "inwpg_params_dependent.json",
+    "block": "inwpg_3DP_design_parameters",
+    "key": "ringRadialWidthMMBig"
+   },
+   "confidence": "high",
+   "reason": "big ring wall: 3dp 5, the wall beyond the addendum; metal 3, the smallest wall from the pitch circle (floor of the rim rule, getRingWallMM)"
+  },
+  {
+   "name": "ringRadialWidthMMSmall",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "inwpg_params_dependent.json",
+    "block": "inwpg_3DP_design_parameters",
+    "key": "ringRadialWidthMMSmall"
+   },
+   "confidence": "high",
+   "reason": "small ring wall: 3dp 4, the wall beyond the addendum; metal 3, the smallest wall from the pitch circle (floor of the rim rule, getRingWallMM)"
+  },
+  {
+   "name": "ring_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "inwpg_params_dependent.json",
+    "block": "inwpg_3DP_design_parameters",
+    "key": "ring_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest rim behind the teeth of both ring gears, in tooth heights (getRingWallMM); null: the fixed walls (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "ring_fits_wall_MM",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "inwpg_params_dependent.json",
+    "block": "inwpg_3DP_design_parameters",
+    "key": "ring_fits_wall_MM"
+   },
+   "confidence": "high",
+   "reason": "ring wall the max-diameter rule allows for (5 mm, the 3dp big ring's ringRadialWidthMMBig): in metal, ringFitsConstraint keeps the big ring OD within maxGearboxDiameter + 2 x this"
   }
  ],
  "unused_config_blocks": []

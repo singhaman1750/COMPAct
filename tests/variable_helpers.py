@@ -154,7 +154,7 @@ GEARBOXES = {
         branches=_branches_cpg),
     "inwpg_dependent": Gearbox(
         "inwpg_dependent", "INWPG", "inwpg_dependent_equations", "inrunnerWolfromPlanetaryGearbox",
-        counts={"input": 21, "optimisation": 5, "fixed": 59, "dependent": 61}, code_only=31,
+        counts={"input": 21, "optimisation": 5, "fixed": 57, "dependent": 63}, code_only=35,
         set_gears=_set_wpg,
         from_opt=lambda p: (p[2], p[3], p[5], p[4], p[6], p[7], p[8], p[1]),   # [gr, n, Ns, Np_b, Nr_b, Np_s, Nr_s, m_b, m_s]
         extra=[("RI100", (28, 44, 28, 116, 100, 1.2, 1.2, 4))],     # module 1.2: the planet stack is under the cap
@@ -200,7 +200,7 @@ GEARBOXES = {
         params_name="isspg_params.json", has_plain=False),
     "inwpg_independent": Gearbox(
         "inwpg_independent", "INWPG", "inwpg_independent_equations", "inrunnerWolfromPlanetaryGearbox",
-        counts={"input": 21, "optimisation": 5, "fixed": 62, "dependent": 62}, code_only=29,
+        counts={"input": 21, "optimisation": 5, "fixed": 60, "dependent": 64}, code_only=33,
         set_gears=_set_wpg,
         from_opt=lambda p: (p[2], p[3], p[5], p[4], p[6], p[7], p[8], p[1]),   # [gr, n, Ns, Np_b, Nr_b, Np_s, Nr_s, m_b, m_s]
         extra=[("RI100", (28, 44, 28, 116, 100, 1.2, 1.2, 4))],     # module 1.2: the planet stack is under the cap
