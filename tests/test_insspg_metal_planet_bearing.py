@@ -16,7 +16,8 @@ TYPES = ("insspg_type_1", "insspg_type_2")
 # RI100 6.5:1 metal golden optimum (the gear sets did not change): Ns, Np, Nr, module, planets
 GOLDEN_DESIGN = {"insspg_type_1": (24, 54, 132, 0.6, 3), "insspg_type_2": (25, 56, 137, 0.5, 3)}
 # M1 1403.6 / 1198.6 g; M3 (3 mm secondary carrier) 1373.9 / 1171.5 g
-GOLDEN_G = {"insspg_type_1": 1373.9, "insspg_type_2": 1171.5}
+# M4 (2 mm case wall and plates) 1262.3 / 1064.8 g
+GOLDEN_G = {"insspg_type_1": 1262.3, "insspg_type_2": 1064.8}
 
 
 def build(gb, material, design=None):
