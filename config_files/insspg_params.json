@@ -85,6 +85,11 @@
         "tight_clearance_3DP": 0.4,
         "loose_clearance_3DP": 0.8,
         "planet_bearing_gap": 1.0,
+        "planet_bearings_per_planet": 2,
+        "planet_bearing_mass_kg": 0.001,
+        "planet_min_rim_tooth_heights": null,
+        "ring_min_rim_tooth_heights": null,
+        "ring_fits_wall_MM": 4.0,
         "rotor_support_bearing_OD_clearance": 4,
         "rotor_upper_support_bearing_clearance_multiple": 5,
         "sun_support_OD_max": 21,
@@ -117,5 +122,29 @@
         "rotor_mount_hole_CSK_head_hight": 3.0,
         "stator_casing_hole_wrench_size": 7.0
 
+    },
+    "insspg_type_1_metal_design_parameters": {
+        "planet_bearings_per_planet": 1,
+        "planet_bearing_mass_kg": 0.00402,
+        "planet_bearing_width": 5.0,
+        "planet_bearing_OD": 16.0,
+        "planet_bore": 16.0,
+        "planet_min_rim_tooth_heights": 1.2,
+        "sec_carrier_thickness": 3.0,
+        "stator_casing_thickness": 2.0,
+        "ringRadialWidthMM": 3.0,
+        "ring_min_rim_tooth_heights": 1.2
+    },
+    "insspg_type_2_metal_design_parameters": {
+        "planet_bearings_per_planet": 1,
+        "planet_bearing_mass_kg": 0.00402,
+        "planet_bearing_width": 5.0,
+        "planet_bearing_OD": 16.0,
+        "planet_bore": 16.0,
+        "planet_min_rim_tooth_heights": 1.2,
+        "sec_carrier_thickness": 3.0,
+        "stator_casing_thickness": 2.0,
+        "ringRadialWidthMM": 3.0,
+        "ring_min_rim_tooth_heights": 1.2
     }
 }

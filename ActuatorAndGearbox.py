@@ -193,7 +193,9 @@ class singleStagePlanetaryGearbox:
         Rp                        = (self.module) * self.Np / 2 
         numPlanet                 = self.numPlanet
         sCarrierExtrusionRadiusMM = self.sCarrierExtrusionDiaMM * 0.5
-        return 2 * (Rs + Rp) * np.sin(np.pi/(2*numPlanet)) - Rp - sCarrierExtrusionRadiusMM >= self.sCarrierExtrusionClearanceMM * 2
+        # - 1e-9: an exact fit must pass; sin(pi/6) is 0.49999999999999994 in floating point, which rejected
+        # sun radii of exactly the limit (e.g. 24 teeth at module 0.5 with 3 planets; ISSUES bug 24)
+        return 2 * (Rs + Rp) * np.sin(np.pi/(2*numPlanet)) - Rp - sCarrierExtrusionRadiusMM >= self.sCarrierExtrusionClearanceMM * 2 - 1e-9
 
     #------------------------------------
     # Gear ratio
