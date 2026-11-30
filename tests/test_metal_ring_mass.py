@@ -541,8 +541,10 @@ def test_idspg_metal_optimum_gets_lighter():
     """The re-recorded metal golden design (same gear sets): 3,003 -> 2,429 g (rings 2,543 g, plus the
     stage-1 sun hub as aluminium), then 2,431 g once the mass code weighs the CAD's wider sun hub; 2,435 g
     once the stage-2 bearing step can no longer be negative (it was -3.7 g); 2,413 g once the sun-shaft and
-    planet bearings are counted once (ISSUES bug 7, -22 g)."""
-    assert build_idspg("metal").getMassKG_3DP() == pytest.approx(2.413, abs=0.001)
+    planet bearings are counted once (ISSUES bug 7, -22 g); 2,355 g with one 688 per stage-2 planet and a
+    12 mm stage-1 hole (M1). M1's golden optimum is another, narrower set (29/46/121 m0.5 + 30/28/86 m1.3,
+    2,408 g, 2.3 mm narrower): the cost's width term outweighs 53 g."""
+    assert build_idspg("metal").getMassKG_3DP() == pytest.approx(2.355, abs=0.001)
 
 
 # ---- INDSPG --------------------------------------------------------------------------------------

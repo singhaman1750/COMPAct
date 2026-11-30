@@ -36,14 +36,20 @@ class internaldoubleStagePlanetaryGearbox:
             "sCarrierExtrusionDiaMM"       : design_parameters["sCarrierExtrusionDiaMM_Stg1"],
             "sCarrierExtrusionClearanceMM" : design_parameters["sCarrierExtrusionClearanceMM_Stg1"],
             "ringRadialWidthMM"            : design_parameters["ring_radial_thickness"], 
-            "planetMinDistanceMM"          : design_parameters["planetMinDistanceMM"]
+            "planetMinDistanceMM"          : design_parameters["planetMinDistanceMM"],
+            # Rim round the planet's bearings (metal); None (3dp): not checked
+            "planet_min_rim_tooth_heights" : design_parameters.get("planet_min_rim_tooth_heights"),
+            "planet_bearing_OD"            : design_parameters.get("planet_bearing_OD1")
         }
 
         dspg_stg2_parameters = {
             "sCarrierExtrusionDiaMM"       : design_parameters["sCarrierExtrusionDiaMM_Stg2"],
             "sCarrierExtrusionClearanceMM" : design_parameters["sCarrierExtrusionClearanceMM_Stg2"],
             "ringRadialWidthMM"            : design_parameters["ring_radial_thickness"], 
-            "planetMinDistanceMM"          : design_parameters["planetMinDistanceMM"]
+            "planetMinDistanceMM"          : design_parameters["planetMinDistanceMM"],
+            # Rim round the planet's bearing (metal); None (3dp): not checked
+            "planet_min_rim_tooth_heights" : design_parameters.get("planet_min_rim_tooth_heights"),
+            "planet_bearing_OD"            : design_parameters.get("planet_bearing_OD2")
         }
 
         self.densityGears     = densityGears
@@ -134,6 +140,9 @@ class internaldoubleStagePlanetaryGearbox:
 
     def noPlanetInterferenceConstraint(self):
         return (self.noPlanetInterferenceConstraintStg1() and self.noPlanetInterferenceConstraintStg2())
+
+    def planetHoldsBearingConstraint(self):
+        return (self.Stage1.planetHoldsBearingConstraint() and self.Stage2.planetHoldsBearingConstraint())
 
     def noPlanetInterferenceConstraintStg1(self):
         Ns1        = self.Stage1.Ns
@@ -583,6 +592,9 @@ class internaldoubleStagePlanetaryActuator:
         self.planet_bearing_OD1                                      = self.design_params["planet_bearing_OD1"] # 12
         self.planet_bearing_width1                                   = self.design_params["planet_bearing_width1"] # 3
         self.planet_bore1                                            = self.design_params["planet_bore1"] # 10
+        self.planet_bearings_per_planet1                             = self.design_params["planet_bearings_per_planet1"] # side by side in each planet
+        self.planet_bearing_mass_kg1                                 = self.design_params["planet_bearing_mass_kg1"] # one stage-1 planet bearing
+        self.planet_min_rim_tooth_heights                            = self.design_params["planet_min_rim_tooth_heights"] # planet rim check, both stages; None: not checked
         self.sun_shaft_bearing_ID1                                   = self.design_params["sun_shaft_bearing_ID1"] # 8
         self.planet_pin_bolt_dia1                                    = self.design_params["planet_pin_bolt_dia1"] # 5
         self.carrier_trapezoidal_support_hole_dia1                   = self.design_params["carrier_trapezoidal_support_hole_dia1"] # 3
@@ -662,6 +674,8 @@ class internaldoubleStagePlanetaryActuator:
         self.planet_bearing_OD2                                      = self.design_params["planet_bearing_OD2"] # 12
         self.planet_bearing_width2                                   = self.design_params["planet_bearing_width2"] # 3
         self.planet_bore2                                            = self.design_params["planet_bore2"] # 10
+        self.planet_bearings_per_planet2                             = self.design_params["planet_bearings_per_planet2"] # 3dp 2, metal 1
+        self.planet_bearing_mass_kg2                                 = self.design_params["planet_bearing_mass_kg2"] # 3dp 1 g, metal NSK 688 4.02 g
         self.sun_shaft_bearing_ID2                                   = self.design_params["sun_shaft_bearing_ID2"] # 8
         self.bearing_retainer_thickness                             = self.design_params["bearing_retainer_thickness"] # 2
 
@@ -1617,12 +1631,14 @@ class internaldoubleStagePlanetaryActuator:
         bMin_ring_mit2   = (self.FOS * Ft2 * qe2 * qk2 / (self.internaldoubleStagePlanetaryGearbox.Stage2.maxGearAllowableStressPa * module2 * 0.001))
 
         #------------- Contraint in planet to accomodate its bearings------------------------------------------
-        if (bMin_planet_mit1 * 1000 < (self.planet_bearing_width1*2 + self.planet_bearing_gap)) : 
-            bMin_planet_mit1 = (self.planet_bearing_width1*2 + self.planet_bearing_gap) / 1000
+        # smallest planet width: the planet's bearings side by side, planet_bearing_gap between them
+        n_b1, n_b2 = self.planet_bearings_per_planet1, self.planet_bearings_per_planet2
+        if (bMin_planet_mit1 * 1000 < (self.planet_bearing_width1*n_b1 + self.planet_bearing_gap*(n_b1 - 1))) : 
+            bMin_planet_mit1 = (self.planet_bearing_width1*n_b1 + self.planet_bearing_gap*(n_b1 - 1)) / 1000
             bMin_ring_mit1 = bMin_planet_mit1 # FT on both are same
 
-        if (bMin_planet_mit2 * 1000 < (self.planet_bearing_width2*2 + self.planet_bearing_gap)) : 
-            bMin_planet_mit2 = (self.planet_bearing_width2*2 + self.planet_bearing_gap) / 1000
+        if (bMin_planet_mit2 * 1000 < (self.planet_bearing_width2*n_b2 + self.planet_bearing_gap*(n_b2 - 1))) : 
+            bMin_planet_mit2 = (self.planet_bearing_width2*n_b2 + self.planet_bearing_gap*(n_b2 - 1)) / 1000
             bMin_ring_mit2 = bMin_planet_mit2 # FT on both are same
 
 
@@ -1902,8 +1918,8 @@ class internaldoubleStagePlanetaryActuator:
         #--------------------------------------
         # Mass: idspg_planet_bearing
         #--------------------------------------
-        planet_bearing_mass          = 1 * 0.001 # kg
-        planet_bearing_num           = numPlanet * 2
+        planet_bearing_mass          = self.planet_bearing_mass_kg1 # kg (two MR128 per planet, 1 g each)
+        planet_bearing_num           = numPlanet * self.planet_bearings_per_planet1
         planet_bearing_combined_mass = planet_bearing_mass * planet_bearing_num
 
         #--------------------------------------
@@ -2133,8 +2149,8 @@ class internaldoubleStagePlanetaryActuator:
         #--------------------------------------
         # Mass: dspg_planet_bearing
         #--------------------------------------
-        planet_bearing_mass          = 1 * 0.001 # kg
-        planet_bearing_num           = numPlanet * 2
+        planet_bearing_mass          = self.planet_bearing_mass_kg2 # kg (3dp 1 g; metal NSK 688, 4.02 g)
+        planet_bearing_num           = numPlanet * self.planet_bearings_per_planet2
         planet_bearing_combined_mass = planet_bearing_mass * planet_bearing_num
 
 
@@ -2336,13 +2352,15 @@ class optimizationinternalDoubleStagePlanetaryActuator:
                                            self.NUM_PLANET_STAGE1_MIN, self.NUM_PLANET_STAGE1_MAX, Actuator.maxGearboxDiameter_Stg1,
                                            lambda: (gearbox.Stage1.geometricConstraint()
                                                     and gearbox.Stage1.meshingConstraint()
-                                                    and gearbox.noPlanetInterferenceConstraintStg1()))
+                                                    and gearbox.noPlanetInterferenceConstraintStg1()
+                                                    and gearbox.Stage1.planetHoldsBearingConstraint()))
             stage2_designs = stage_designs(gearbox.Stage2, self.MODULE_STAGE2_MIN, self.MODULE_STAGE2_MAX,
                                            self.NUM_TEETH_SUN_MIN, self.NUM_TEETH_PLANET_MIN,
                                            self.NUM_PLANET_STAGE2_MIN, self.NUM_PLANET_STAGE2_MAX, Actuator.maxGearboxDiameter,
                                            lambda: (gearbox.Stage2.geometricConstraint()
                                                     and gearbox.Stage2.meshingConstraint()
-                                                    and gearbox.noPlanetInterferenceConstraintStg2()))
+                                                    and gearbox.noPlanetInterferenceConstraintStg2()
+                                                    and gearbox.Stage2.planetHoldsBearingConstraint()))
 
             while self.gearRatioIter <= self.GEAR_RATIO_MAX:
                 opt_done  = 0
@@ -2525,7 +2543,8 @@ class optimizationinternalDoubleStagePlanetaryActuator:
                                                         #print("Before Constraints", cntrIterBeforeCons)
                                                         if (Actuator.internaldoubleStagePlanetaryGearbox.geometricConstraint() and 
                                                             Actuator.internaldoubleStagePlanetaryGearbox.meshingConstraint() and 
-                                                            Actuator.internaldoubleStagePlanetaryGearbox.noPlanetInterferenceConstraint()):
+                                                            Actuator.internaldoubleStagePlanetaryGearbox.noPlanetInterferenceConstraint() and
+                                                            Actuator.internaldoubleStagePlanetaryGearbox.planetHoldsBearingConstraint()):
                                                             self.totalFeasibleGearboxes += 1
                                                             # Fiter for the Gear Ratio
                                                             if (Actuator.internaldoubleStagePlanetaryGearbox.gearRatio() >= self.gearRatioIter and 
