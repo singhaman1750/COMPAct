@@ -150,8 +150,21 @@ Per type:
   5 mm narrower); M4 done (case wall 2 mm, base plate 2.5 mm; 1,095 → 1,049 g); M7 done (each stage's
   ring wall max(3 mm, 3.95 × its module), ring-fits check; 1,049 → 993 g); stage-2 pin load over the
   688 rating (noted); M5, M6, M8 not doing
-- [ ] ISSPG inside
-- [ ] ISSPG compact
+- [x] ISSPG inside and compact — [docs/metal_isspg_mass.md](docs/metal_isspg_mass.md), RO100 6.5:1 inside / compact:
+  M2 done (motor-to-case gap 2 mm; 1,782 / 1,702 → 1,749 / 1,686 g); M4 done (case wall and both plates 2 mm,
+  one key; → 1,697 / 1,634 g, 1 mm narrower); M3 done (secondary carrier 3 mm; → 1,704 / 1,641 g: the ring hub
+  is at its minimum, so a thicker carrier plate); X5 done (carrier fill above the minimum as a 3 mm tube, no CAD;
+  → 1,685 / 1,613 g); X1 done (middle carrier minimum 4 mm; → 1,678 / 1,606 g; test helper bug B8 fixed);
+  X2 done (inside: lightest input bearing within 3 mm of the bore, RO80 149 → 70 g; bug B5 fixed); M1 done
+  (option C1, one MR128 per planet, rim check; → 1,684 / 1,612 g, RO80 planets 8 → 3.6 mm; metal RO80 4:1
+  has no design now); M7 done (ring wall max(3 mm, 3.95 × module), ring-fits check; → 1,679 / 1,605 g);
+  X3 done (sun hub as a 3 mm web + rim, no CAD; → 1,616 / 1,562 g); X4 done (inside input-bearing seat as a
+  3 mm ring, no CAD; → 1,576 g); bug B1 fixed in both modes (output-bearing holder volume clamped at 0;
+  3dp RO80 +0.7 / +0.8 g). RO80 5:1: 1,148 / 1,007 → 866 / 852 g, 6.6 / 4 mm narrower. Pin load over the
+  MR128 rating (noted); M5, M6, M8 not doing. Logged, need the CAD (change 3dp): B2 carrier pins counted
+  2 × planets at full planet width (likely double, ~2.5 g 3dp at RO100); B3 the 8 mm pin hole is not cut from
+  the planet outside the bearing pockets (~1 g per planet); B6 ring length differs: inside `ringFwMM`,
+  compact `ringFwMM + clearance_planet`; also where the RO80 output bearing sits (B1)
 - [ ] ICPG
 - [ ] IDSPG
 - [x] INSSPG type 1 and type 2 — [docs/metal_insspg_mass.md](docs/metal_insspg_mass.md): M1 done (one 688 per
