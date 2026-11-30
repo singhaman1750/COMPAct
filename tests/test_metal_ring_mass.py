@@ -539,8 +539,9 @@ def test_idspg_3dp_stage1_sun_is_unchanged():
 
 def test_idspg_metal_optimum_gets_lighter():
     """The re-recorded metal golden design (same gear sets): 3,003 -> 2,429 g (rings 2,543 g, plus the
-    stage-1 sun hub as aluminium), then 2,431 g once the mass code weighs the CAD's wider sun hub."""
-    assert build_idspg("metal").getMassKG_3DP() == pytest.approx(2.431, abs=0.001)
+    stage-1 sun hub as aluminium), then 2,431 g once the mass code weighs the CAD's wider sun hub; 2,435 g
+    once the stage-2 bearing step can no longer be negative (it was -3.7 g)."""
+    assert build_idspg("metal").getMassKG_3DP() == pytest.approx(2.435, abs=0.001)
 
 
 # ---- INDSPG --------------------------------------------------------------------------------------

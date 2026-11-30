@@ -905,8 +905,9 @@ the volume is negative and the mass model subtracts it. Both golden designs (RO1
 between the smaller and the larger of the two diameters, or zero when the ring is outside the support
 (check the IDSPG Onshape model for which). Changes IDSPG masses slightly (both golden cases).
 
-**Status:** open (found 2026-10-31 during the IDSPG metal-mode review; not changed by the metal split,
-which weighs the step as aluminium).
+**Status:** fixed 2026-11-30 (both modes): the step is clamped at 0 when the bearing support is inside
+the ring (as INDSPG's step above the rotor). IDSPG golden re-recorded, same gears: 3dp RO100 20:1
+1,825.6 -> 1,828.8 g, metal 2,431.4 -> 2,435.1 g (RO100 30:1 metal +6.0 g, RO80 20:1 3dp +0.2 g).
 
 ### 21. INDSPG — negative volumes in the stage-1 ring housing; unused stage-2 volumes
 
