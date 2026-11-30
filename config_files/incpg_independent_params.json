@@ -52,6 +52,9 @@
         "planet_bearing_OD"                                  : 12,
         "planet_bearing_width"                               : 3.5,
         "planet_bearing_ID"                                  : 8,
+        "planet_bore"                                        : 9.5,
+        "planet_min_rim_tooth_heights"                       : null,
+        "planet_width_floor_per_gear"                        : false,
 
         "sun_coupler_hub_thickness"                          : 5,
         "sun_shaft_bearing_ID"                               : 8,
@@ -88,5 +91,11 @@
         "magnet_pattern_bulge_number"                        : 8,
         "magnet_mount_height"                                : 2
 
+    },
+
+    "incpg_independent_metal_design_parameters": {
+        "planet_bore"                                        : 12.0,
+        "planet_min_rim_tooth_heights"                       : 1.2,
+        "planet_width_floor_per_gear"                        : true
     }
 }

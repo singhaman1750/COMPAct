@@ -2005,7 +2005,7 @@
    "attr": "fwRingMM",
    "category": "dependent",
    "subtype": "stress rule",
-   "rule": "two stress widths, b = FOS x Ft x qe x qk / (gear_allowable_stress x module): b1 for the sun - big planet mesh (module, Ft from serviceFactor x motor_peak_torque at the sun, qe from the sun-planet contact ratio, qk from Ns) and b2 for the small planet - ring mesh (module_s, qk from Np_s); then, if b1 + b2 < 2 x planet_bearing_width + planet_bearing_gap, each planet gear is raised to at least planet_bearing_width + planet_bearing_gap / 2 (one bearing per gear, half the gap each; mitStressAnalysisMinFacewidth); fw_r_stress = b2 (raised)",
+   "rule": "two stress widths, b = FOS x Ft x qe x qk / (gear_allowable_stress x module): b1 for the sun - big planet mesh (module, Ft from serviceFactor x motor_peak_torque at the sun, qe from the sun-planet contact ratio, qk from Ns) and b2 for the small planet - ring mesh (module_s, qk from Np_s); then, if b1 + b2 < 2 x planet_bearing_width + planet_bearing_gap (or always, with planet_width_floor_per_gear: metal), each planet gear is raised to at least planet_bearing_width + planet_bearing_gap / 2 (one bearing per gear, half the gap each; mitStressAnalysisMinFacewidth); fw_r_stress = b2 (raised)",
    "depends_on": [
     "module",
     "module_s",
@@ -2020,7 +2020,8 @@
     "FOS",
     "serviceFactor",
     "planet_bearing_width",
-    "planet_bearing_gap"
+    "planet_bearing_gap",
+    "planet_width_floor_per_gear"
    ],
    "confidence": "high",
    "reason": "the small planet - ring face width from the tooth-stress rule, raised to hold the planet bearing; the CAD's ring width fw_r adds one standard clearance to it"
@@ -2089,6 +2090,44 @@
    },
    "confidence": "high",
    "reason": "axial gap between the two planet bearings (one in each planet gear); with the bearing width it sets the smallest planet and ring widths"
+  },
+  {
+   "name": "planet_bore",
+   "attr": "planet_bore",
+   "category": "fixed",
+   "subtype": "planet part",
+   "source": {
+    "file": "incpg_independent_params.json",
+    "block": "incpg_3DP_design_parameters",
+    "key": "planet_bore"
+   },
+   "confidence": "high",
+   "reason": "hole in each planet gear in the mass model: 3dp 9.5 (= planet_bearing_ID + 1.5, today's value, smaller than the 12 mm bearing: ISSUES INCPG B1), metal 12 (the MR128's outer diameter)"
+  },
+  {
+   "name": "planet_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "incpg_independent_params.json",
+    "block": "incpg_3DP_design_parameters",
+    "key": "planet_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest rim round the bearing in each planet gear (big and small, each with its own module), in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "planet_width_floor_per_gear",
+   "attr": "planet_width_floor_per_gear",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "incpg_independent_params.json",
+    "block": "incpg_3DP_design_parameters",
+    "key": "planet_width_floor_per_gear"
+   },
+   "confidence": "high",
+   "reason": "true: each planet gear is at least planet_bearing_width + planet_bearing_gap / 2 wide whatever the other gear's width (metal); false: only when the two widths together are under 2 x planet_bearing_width + planet_bearing_gap (3dp, today's rule)"
   },
   {
    "name": "maxGearboxDiameter",

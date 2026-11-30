@@ -56,6 +56,21 @@ class inrunnerCompoundPlanetaryGearbox:
         self.sCarrierExtrusionDiaMM       = design_parameters["sCarrierExtrusionDiaMM"]       # 8.0 # mm
         self.sCarrierExtrusionClearanceMM = design_parameters["sCarrierExtrusionClearanceMM"] # 1.0 # mm
 
+        # Planet rim round its bearings, in tooth heights (2.25 x module); None: not checked (3dp)
+        self.planet_min_rim_tooth_heights = design_parameters.get("planet_min_rim_tooth_heights")
+        self.planet_bearing_OD            = design_parameters.get("planet_bearing_OD")
+
+    # Each planet gear (big and small) holds one bearing: its root circle must hold the bearing with a
+    # rim of planet_min_rim_tooth_heights tooth heights (AGMA backup ratio, as in CPG); None (3dp): not checked
+    def planetHoldsBearingConstraint(self):
+        if self.planet_min_rim_tooth_heights is None:
+            return True
+        for Np, module in ((self.NpBig, self.moduleBig), (self.NpSmall, self.moduleSmall)):
+            min_rim = self.planet_min_rim_tooth_heights * 2.25 * module
+            if module * (Np - 2.5) < self.planet_bearing_OD + 2 * min_rim:
+                return False
+        return True
+
     def geometricConstraint(self):
         return ((self.Ns + self.NpBig) * self.moduleBig == (self.Nr - self.NpSmall) * self.moduleSmall)
         
@@ -712,6 +727,8 @@ class inrunnerCompoundPlanetaryActuator:
         self.planet_bearing_OD        = self.design_params["planet_bearing_OD"] # 12 
         self.planet_bearing_width     = self.design_params["planet_bearing_width"] # 3.5
         self.planet_bearing_ID        = self.design_params["planet_bearing_ID"] # 8
+        self.planet_bore              = self.design_params["planet_bore"] # hole in each planet gear (mass); 3dp 9.5 = planet_bearing_ID + 1.5
+        self.planet_width_floor_per_gear = self.design_params["planet_width_floor_per_gear"] # 3dp false: see mitStressAnalysisMinFacewidth
 
         # --- Sun coupler and sun central bolt ---
         self.sun_coupler_hub_thickness = self.design_params["sun_coupler_hub_thickness"] # 4
@@ -1619,7 +1636,15 @@ class inrunnerCompoundPlanetaryActuator:
         bMin_ring_mit        = (self.FOS * Ft_rp * qe2 * qk2 / (self.inrunnerCompoundPlanetaryGearbox.maxGearAllowableStressPa * moduleSmall * 0.001))
 
         #------------- Contraint in planet to accomodate its bearings------------------------------------------
-        if ((bMin_planetBig_mit + bMin_planetSmall_mit) * 1000 < (self.planet_bearing_width*2 + self.planet_bearing_gap)) : 
+        if self.planet_width_floor_per_gear:
+            # Each planet gear holds one bearing: each is at least the bearing width + half the gap,
+            # whatever the other gear's width (metal; 3dp keeps the rule below: only when the two are
+            # together under two bearings + gap)
+            bearing_floor_mit    = (self.planet_bearing_width + self.planet_bearing_gap / 2) / 1000
+            bMin_planetBig_mit   = max(bMin_planetBig_mit, bearing_floor_mit)
+            bMin_planetSmall_mit = max(bMin_planetSmall_mit, bearing_floor_mit)
+            bMin_ring_mit        = bMin_planetSmall_mit # FT on both are same
+        elif ((bMin_planetBig_mit + bMin_planetSmall_mit) * 1000 < (self.planet_bearing_width*2 + self.planet_bearing_gap)) : 
             if ((bMin_planetBig_mit) * 1000 < (self.planet_bearing_width + self.planet_bearing_gap / 2)): 
                 bMin_planetBig_mit = (self.planet_bearing_width + self.planet_bearing_gap / 2) / 1000
             if ((bMin_planetSmall_mit) * 1000 < (self.planet_bearing_width + self.planet_bearing_gap / 2)): 
@@ -2019,7 +2044,7 @@ class inrunnerCompoundPlanetaryActuator:
         #--------------------------------------
         # Mass: incpg_planet
         #--------------------------------------
-        planet_bore = planet_bearing_ID + standard_clearance_1_5mm 
+        planet_bore = self.planet_bore # 3dp 9.5 (= planet_bearing_ID + 1.5, smaller than the 12 mm bearing), metal 12
         planet1_volume = (np.pi * ((DiaPlanet1MM*0.5)**2 - (planet_bore*0.5)**2) * planet1FwMM) * 1e-9
         planet2_volume = (np.pi * ((DiaPlanet2MM*0.5)**2 - (planet_bore*0.5)**2) * planet2FwMM) * 1e-9
         planet_mass   = (planet1_volume + planet2_volume) * density_gears
@@ -2446,6 +2471,7 @@ class optimizationInrunnerCompoundPlanetaryActuator:
                                                 Actuator.noCarrierInterferenceConstraint() and
                                                 Actuator.sunPCDConstraint() and
                                                 Actuator.planetPCDConstraint() and
+                                                Actuator.inrunnerCompoundPlanetaryGearbox.planetHoldsBearingConstraint() and
                                                 Actuator.noSecCarrierInterferenceConstraint()
                                                 ):
                                                 self.totalFeasibleGearboxes += 1
@@ -2607,7 +2633,8 @@ class optimizationInrunnerCompoundPlanetaryActuator:
                                         while Actuator.inrunnerCompoundPlanetaryGearbox.numPlanet <= self.NUM_PLANET_MAX:
                                             if (Actuator.inrunnerCompoundPlanetaryGearbox.geometricConstraint() and 
                                                 Actuator.inrunnerCompoundPlanetaryGearbox.meshingConstraint() and 
-                                                Actuator.inrunnerCompoundPlanetaryGearbox.noPlanetInterferenceConstraint()):
+                                                Actuator.inrunnerCompoundPlanetaryGearbox.noPlanetInterferenceConstraint() and
+                                                Actuator.inrunnerCompoundPlanetaryGearbox.planetHoldsBearingConstraint()):
                                                 self.totalFeasibleGearboxes += 1
                                                 # Fiter for the Gear Ratio
                                                 if (Actuator.inrunnerCompoundPlanetaryGearbox.gearRatio() >= self.gearRatioIter and 
