@@ -211,9 +211,10 @@ def test_dspg_metal_optimum_gets_lighter():
 # ring_gear_mass. Type 2 still uses the older ring-housing formula (ISSUES bug 4); the split is the
 # same either way.
 # Masses after INSSPG metal M1 (one 688 per planet, 5 mm planets): 1.499 -> 1.404, 1.274 -> 1.199 kg;
-# M3 (3 mm secondary carrier): 1.374, 1.172 kg; M4 (2 mm case wall and plates): 1.262, 1.065 kg.
-INSSPG_METAL_DESIGNS = {"insspg_type_1": ((24, 54, 132, 0.6, 3), 1.2623),
-                        "insspg_type_2": ((25, 56, 137, 0.5, 3), 1.0648)}
+# M3 (3 mm secondary carrier): 1.374, 1.172 kg; M4 (2 mm case wall and plates): 1.262, 1.065 kg;
+# M7 (ring walls from the rim rule, at least 3 mm): 1.254, 1.055 kg.
+INSSPG_METAL_DESIGNS = {"insspg_type_1": ((24, 54, 132, 0.6, 3), 1.2542),
+                        "insspg_type_2": ((25, 56, 137, 0.5, 3), 1.0554)}
 
 
 def build_insspg(gb_type, material):

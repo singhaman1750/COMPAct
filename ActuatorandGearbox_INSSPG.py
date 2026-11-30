@@ -67,6 +67,8 @@ class singleStagePlanetaryGearbox:
         # Planet rim round its bearing, in tooth heights (2.25 x module); None: not checked (3dp).
         self.planet_min_rim_tooth_heights = design_params.get("planet_min_rim_tooth_heights")
         self.planet_bearing_OD            = design_params.get("planet_bearing_OD")
+        # Ring rim behind the teeth, in tooth heights; None: fixed ringRadialWidthMM (see getRingWallMM)
+        self.ring_min_rim_tooth_heights   = design_params.get("ring_min_rim_tooth_heights")
     
     def geometricConstraint(self):
         return (self.Ns + 2*self.Np == self.Nr) 
@@ -79,6 +81,15 @@ class singleStagePlanetaryGearbox:
         planet_root_dia = self.module * (self.Np - 2.5)
         min_rim         = self.planet_min_rim_tooth_heights * 2.25 * self.module
         return planet_root_dia >= self.planet_bearing_OD + 2 * min_rim
+
+    # Ring wall from the pitch circle: the dedendum (1.25 x module) plus a rim of
+    # ring_min_rim_tooth_heights tooth heights (AGMA backup ratio), at least ringRadialWidthMM, as in
+    # SSPG. None (3dp): the fixed ringRadialWidthMM.
+    def getRingWallMM(self):
+        if self.ring_min_rim_tooth_heights is None:
+            return self.ringRadialWidthMM
+        min_wall = 1.25 * self.module + self.ring_min_rim_tooth_heights * 2.25 * self.module
+        return max(self.ringRadialWidthMM, min_wall)
 
     def meshingConstraint(self):
         return ((self.Ns + self.Nr) % self.numPlanet == 0)
@@ -404,6 +415,8 @@ class singleStagePlanetaryActuator:
         return cost
 
     def setVariables(self):
+        # Ring wall (mass and CAD value): the fixed ringRadialWidthMM in 3dp; in metal it grows with the module
+        self.ringRadialWidthMM = self.planetaryGearbox.getRingWallMM()
         #------------------------------------------------------
         # Optimization Variables
         #------------------------------------------------------
@@ -1518,6 +1531,15 @@ class singleStagePlanetaryActuator:
 
         return Actuator_mass
     
+    # The ring's outer diameter, with its real wall (getRingWallMM), stays within today's largest ring:
+    # the max-diameter rule limits the ring's pitch circle only (maxGearboxDiameter), and the 3dp ring
+    # adds ring_fits_wall_MM (4 mm) on each side. Only checked when the wall grows with the module (metal).
+    def ringFitsConstraint(self):
+        gb = self.planetaryGearbox
+        if gb.ring_min_rim_tooth_heights is None:
+            return True
+        return gb.Nr * gb.module + 2 * gb.getRingWallMM() <= self.maxGearboxDiameter + 2 * self.design_params["ring_fits_wall_MM"]
+
     def check_type2_geometry(self):
             """Returns True if the geometry is valid, False if it fails the condition."""
             # Refresh variables to get the current gear dimensions for this loop
@@ -1746,7 +1768,8 @@ class optimizationSingleStageActuator:
                                     passes_base = (Actuator.planetaryGearbox.geometricConstraint() and 
                                                    Actuator.planetaryGearbox.meshingConstraint() and 
                                                    Actuator.planetaryGearbox.noPlanetInterferenceConstraint() and
-                                                   Actuator.planetaryGearbox.planetHoldsBearingConstraint())
+                                                   Actuator.planetaryGearbox.planetHoldsBearingConstraint() and
+                                                   Actuator.ringFitsConstraint())
                                         
                                     # 2. Type 2 specific geometry constraint
                                     passes_type2 = True
@@ -1905,7 +1928,8 @@ class optimizationSingleStageActuator:
                                         passes_base = (Actuator.planetaryGearbox.geometricConstraint() and 
                                                        Actuator.planetaryGearbox.meshingConstraint() and 
                                                        Actuator.planetaryGearbox.noPlanetInterferenceConstraint() and
-                                                       Actuator.planetaryGearbox.planetHoldsBearingConstraint())
+                                                       Actuator.planetaryGearbox.planetHoldsBearingConstraint() and
+                                                       Actuator.ringFitsConstraint())
                                             
                                         # 2. Type 2 specific geometry constraint
                                         passes_type2 = True

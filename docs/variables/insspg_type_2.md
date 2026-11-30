@@ -23,9 +23,9 @@ Confidence:
 |---|---|---|
 | Input | 12 | 4 |
 | Optimisation | 4 | 0 |
-| Fixed | 56 | 62 |
+| Fixed | 56 | 64 |
 | Dependent | 35 | 2 |
-| **Total** | **107** | **68** |
+| **Total** | **107** | **70** |
 
 CAD variables by confidence: high 106, medium 1, low 0
 
@@ -168,7 +168,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 34 | `fw_s_used` | formula | `Rotor_height - 2 - sun_coupler_hub_thickness + loose_clearance_3DP + sec_carrier_thickness + fw_p + standard_clearance_1_5mm` | standard_clearance_1_5mm, fw_p, sec_carrier_thickness, loose_clearance_3DP, sun_coupler_hub_thickness, Rotor_height | medium | printed sun length, type 2: the rotor height less a hard-coded 2 mm and the sun hub, plus clearances and the planet width; the type-1 rule is different (it uses the rotor support bearing); kept hard-coded on purpose until the designer explains it (docs/designer_questions.md, Q2) |
 | 35 | `sun_support_OD` | formula | `sun_support_OD_max if sun_support_OD_max < carrier_PCD - (planet_shaft_dia + planet_shaft_step_offset * 2) - standard_clearance_1_5mm * sun_support_clearance_multiple else carrier_PCD - (planet_shaft_dia + planet_shaft_step_offset * 2) - standard_clearance_1_5mm * sun_support_clearance_multiple` | carrier_PCD, standard_clearance_1_5mm, planet_shaft_dia, planet_shaft_step_offset, sun_support_OD_max, sun_support_clearance_multiple | high | sun support outer diameter: the space inside the planet shafts less sun_support_clearance_multiple clearances, capped at sun_support_OD_max |
 
-## Used by the code, not written to the CAD file (68)
+## Used by the code, not written to the CAD file (70)
 
 | # | Variable | Sub-type | Source / formula | Depends on | Confidence | Why |
 |---|---|---|---|---|---|---|
@@ -240,6 +240,8 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 66 | `planet_bearings_per_planet` | constraint constant | insspg_params.json → sspg_3DP_design_parameters → `planet_bearings_per_planet` |  | high | bearings inside each planet (3dp 2, metal 1); sets the smallest planet (and ring) face width and the bearing count in the mass |
 | 67 | `planet_bearing_mass_kg` | bearing (chosen part) | insspg_params.json → sspg_3DP_design_parameters → `planet_bearing_mass_kg` |  | high | mass of one planet bearing (3dp 1 g as before; metal: NSK 688, 4.02 g) |
 | 68 | `planet_min_rim_tooth_heights` | constraint constant | insspg_params.json → sspg_3DP_design_parameters → `planet_min_rim_tooth_heights` |  | high | smallest rim round the bearing in each planet, in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio) |
+| 69 | `ring_min_rim_tooth_heights` | constraint constant | insspg_params.json → sspg_3DP_design_parameters → `ring_min_rim_tooth_heights` |  | high | ring rim behind the teeth, in tooth heights (getRingWallMM); null: the fixed ringRadialWidthMM (3dp), metal 1.2 (AGMA backup ratio) |
+| 70 | `ring_fits_wall_MM` | wall thickness | insspg_params.json → sspg_3DP_design_parameters → `ring_fits_wall_MM` |  | high | ring wall the max-diameter rule allows for (today's 4 mm): in metal, ringFitsConstraint keeps the ring OD within maxGearboxDiameter + 2 x this, today's largest ring |
 
 ## Config blocks INSSPG_TYPE_2 doesn't read
 
