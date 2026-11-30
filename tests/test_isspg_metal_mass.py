@@ -44,3 +44,22 @@ def test_metal_carrier_fill_is_a_tube(gb):
 @pytest.mark.parametrize("gb", TYPES)
 def test_3dp_carrier_fill_stays_solid(gb):
     assert build(gb, "3dp").carrier_fill_wall_mm is None
+
+
+# ---- X2 (inside): lightest input bearing within 3 mm of the bore; B5: masses of the chosen bearings ----
+@pytest.mark.parametrize("material, bearing, grams", [("3dp", (75, 95, 10), 149), ("metal", (76.2, 88.9, 6.35), 70)])
+def test_inside_input_bearing_ro80(material, bearing, grams):
+    a = build("isspg_inside", material, motor="RO80", design=(23, 34, 91, 0.5, 3))   # needs a 75 mm bore
+    assert (a.input_bearing_ID, a.input_bearing_OD, a.input_bearing_width) == bearing
+    assert a.input_bearing_mass * 1000 == pytest.approx(grams)
+    assert a.sun_hub_dia == bearing[0]
+
+
+@pytest.mark.parametrize("gb", TYPES)
+@pytest.mark.parametrize("material", ["3dp", "metal"])
+def test_bearing_masses_are_the_chosen_bearings(gb, material):
+    a = build(gb, material)
+    assert a.output_bearing_mass == a.output_bearing_mass_selected
+    assert a.sun2_bearing_mass == a.sun2_bearing_mass_selected
+    if gb == "isspg_inside":
+        assert a.input_bearing_mass == a.input_bearing_mass_selected

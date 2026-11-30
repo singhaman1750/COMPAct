@@ -2249,6 +2249,18 @@
    "reason": "metal only: when the ring hub is at its minimum, the middle carrier plate above carrier_thickness_mid_min is a tube of this wall at the plate's outer diameter, not solid (mass only, no CAD; a modelling assumption); null: solid (3dp), metal 3 mm"
   },
   {
+   "name": "input_bearing_bore_slack_mm",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "isspg_params.json",
+    "block": "isspg_3DP_design_parameters",
+    "key": "input_bearing_bore_slack_mm"
+   },
+   "confidence": "high",
+   "reason": "in the config (shared with ISSPG inside) but not read by ISSPG compact, whose input bearing is fixed by config keys"
+  },
+  {
    "name": "ring_hub_thickness_min",
    "attr": "ring_hub_thickness_min",
    "category": "fixed",

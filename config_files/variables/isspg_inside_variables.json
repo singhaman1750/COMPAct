@@ -1742,7 +1742,7 @@
     "sun_hub_clearance_multiple"
    ],
    "confidence": "high",
-   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its bore"
+   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits; metal: lightest_bearing_by_id, the lightest one with a bore at most input_bearing_bore_slack_mm larger) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its bore"
   },
   {
    "name": "input_bearing_OD",
@@ -1763,7 +1763,7 @@
     "sun_hub_clearance_multiple"
    ],
    "confidence": "high",
-   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its outer diameter"
+   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits; metal: lightest_bearing_by_id, the lightest one with a bore at most input_bearing_bore_slack_mm larger) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its outer diameter"
   },
   {
    "name": "input_bearing_width",
@@ -1784,7 +1784,7 @@
     "sun_hub_clearance_multiple"
    ],
    "confidence": "high",
-   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its width"
+   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits; metal: lightest_bearing_by_id, the lightest one with a bore at most input_bearing_bore_slack_mm larger) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its width"
   },
   {
    "name": "sec_carrier_thickness",
@@ -2300,6 +2300,19 @@
    },
    "confidence": "high",
    "reason": "metal only: when the ring hub is at its minimum, the middle carrier plate above carrier_thickness_mid_min is a tube of this wall at the plate's outer diameter, not solid (mass only, no CAD; a modelling assumption); null: solid (3dp), metal 3 mm"
+  },
+  {
+   "name": "input_bearing_bore_slack_mm",
+   "attr": "input_bearing_bore_slack_mm",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "isspg_params.json",
+    "block": "isspg_3DP_design_parameters",
+    "key": "input_bearing_bore_slack_mm"
+   },
+   "confidence": "high",
+   "reason": "metal only: the input bearing is the lightest one whose bore is at most this much above the required bore (lightest_bearing_by_id); null: the smallest bore that fits (3dp), metal 3 mm"
   },
   {
    "name": "ring_hub_thickness_min",

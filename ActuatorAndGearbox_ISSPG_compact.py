@@ -745,6 +745,7 @@ class internalsingleStagePlanetaryActuator:
         self.output_bearing_ID     = outputbearing.getBearingIDMM()
         self.output_bearing_OD     = outputbearing.getBearingODMM()
         self.output_bearing_width  = outputbearing.getBearingWidthMM()
+        self.output_bearing_mass_selected = outputbearing.getBearingMassKG()   # mass of this same bearing
 
         # --- sun2 Bearing Dimensions ---
         #TODO: this is the most OD the bearing may have, but bearings_discrete(odRequiredMM=...) returns the first bearing with OD >= it, i.e. a bearing larger than the space. See ISSUES.md bug 5.
@@ -1647,9 +1648,7 @@ class internalsingleStagePlanetaryActuator:
         #--------------------------------------
         # Mass: sspg_output_bearing
         #--------------------------------------
-        OutputBearingIdrequiredMM  = self.output_bearing_ID 
-        outputbearing              = bearings_discrete(OutputBearingIdrequiredMM)
-        self.output_bearing_mass   = outputbearing.getBearingMassKG()
+        self.output_bearing_mass   = self.output_bearing_mass_selected   # the bearing chosen in setVariables() (bug B5)
         output_bearing_mass = self.output_bearing_mass # kg
 
         #--------------------------------------

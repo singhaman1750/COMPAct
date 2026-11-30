@@ -5,7 +5,7 @@ import numpy as np
 import sys
 import time
 
-from CommonComponents import bearings_discrete, nuts_and_bolts_dimensions, motor_driver, motor_frameless_outrunner as motor
+from CommonComponents import bearings_discrete, lightest_bearing_by_id, nuts_and_bolts_dimensions, motor_driver, motor_frameless_outrunner as motor
 from CommonComponents import restores_stdout, cad_path
 
 class internalsingleStagePlanetaryGearbox:
@@ -743,6 +743,7 @@ class internalsingleStagePlanetaryActuator:
         self.output_bearing_ID     = outputbearing.getBearingIDMM()
         self.output_bearing_OD     = outputbearing.getBearingODMM()
         self.output_bearing_width  = outputbearing.getBearingWidthMM()
+        self.output_bearing_mass_selected = outputbearing.getBearingMassKG()   # mass of this same bearing
 
         # --- sun2 Bearing Dimensions ---
         Sun2BearingIDrequiredMM  = self.Ns*self.module + self.standard_clearance_1_5mm  #self.motor_rotor_base_ID
@@ -750,6 +751,7 @@ class internalsingleStagePlanetaryActuator:
         self.sun2_bearing_ID     = sun2bearing.getBearingIDMM()
         self.sun2_bearing_OD     = sun2bearing.getBearingODMM()
         self.sun2_bearing_width  = sun2bearing.getBearingWidthMM()
+        self.sun2_bearing_mass_selected = sun2bearing.getBearingMassKG()   # mass of this same bearing
         
         # --- Sun coupler & sun gear dimensions ---
         sun_hub_bolt = nuts_and_bolts_dimensions(bolt_dia=self.motor_rotor_hole_dia , bolt_type="socket_head")
@@ -765,11 +767,19 @@ class internalsingleStagePlanetaryActuator:
         self.sun_central_nut_depth              = sun_central_bolt.nut_thickness
 
         #--- Input Bearing Dimension ---
+        # 3dp (input_bearing_bore_slack_mm None): the smallest bore that fits. Metal (X2): the lightest bearing
+        # whose bore is within input_bearing_bore_slack_mm above it (a thin bearing with a slightly larger bore,
+        # e.g. 76.2 x 88.9 x 6.35 mm at 70 g instead of 75 x 95 x 10 mm at 149 g).
         InputBearingIDrequiredMM  = sun_hub_dia_min #self.motor_rotor_base_ID
-        inputbearing              = bearings_discrete(InputBearingIDrequiredMM)
+        self.input_bearing_bore_slack_mm = self.design_params.get("input_bearing_bore_slack_mm")
+        if self.input_bearing_bore_slack_mm is None:
+            inputbearing          = bearings_discrete(InputBearingIDrequiredMM)
+        else:
+            inputbearing          = lightest_bearing_by_id(InputBearingIDrequiredMM, self.input_bearing_bore_slack_mm)
         self.input_bearing_ID     = inputbearing.getBearingIDMM()
         self.input_bearing_OD     = inputbearing.getBearingODMM()
         self.input_bearing_width  = inputbearing.getBearingWidthMM()
+        self.input_bearing_mass_selected = inputbearing.getBearingMassKG()   # mass of this same bearing
 
         self.sun_hub_dia = self.input_bearing_ID 
 
@@ -1658,25 +1668,21 @@ class internalsingleStagePlanetaryActuator:
         #--------------------------------------
         # Mass: sspg_output_bearing
         #--------------------------------------
-        OutputBearingIdrequiredMM  = self.output_bearing_ID 
-        outputbearing              = bearings_discrete(OutputBearingIdrequiredMM)
-        self.output_bearing_mass   = outputbearing.getBearingMassKG()
+        # The bearings chosen in setVariables(), not looked up again by bore: with any other selection rule
+        # (metal's lightest input bearing) a second lookup can return a different bearing (bug B5).
+        self.output_bearing_mass   = self.output_bearing_mass_selected
         output_bearing_mass = self.output_bearing_mass # kg
 
         #--------------------------------------
         # Mass: sspg_input_bearing
         #--------------------------------------
-        InputBearingIdrequiredMM  = self.input_bearing_ID
-        inputbearing               = bearings_discrete(InputBearingIdrequiredMM)
-        self.input_bearing_mass    = inputbearing.getBearingMassKG()
+        self.input_bearing_mass    = self.input_bearing_mass_selected
         input_bearing_mass        = self.input_bearing_mass # kg
 
         #--------------------------------------
         # Mass: sspg_sun2_bearing
         #--------------------------------------
-        Sun2BearingIdrequiredMM  = self.sun2_bearing_ID
-        sun2bearing              = bearings_discrete(Sun2BearingIdrequiredMM)
-        self.sun2_bearing_mass     = sun2bearing.getBearingMassKG()
+        self.sun2_bearing_mass     = self.sun2_bearing_mass_selected
         sun2_bearing_mass = self.sun2_bearing_mass # kg
 
         self.Motor_case_mass              = Motor_case_mass
