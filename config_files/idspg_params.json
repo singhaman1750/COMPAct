@@ -158,6 +158,7 @@
         "clearance_rotor_and_case"     : 2,
         "sec_carrier_thickness1"       : 3,
         "sec_carrier_thickness2"       : 3,
-        "sun_coupler_hub_thickness1"   : 3
+        "sun_coupler_hub_thickness1"   : 3,
+        "motor_casing_thickness"       : 2
     }
 }

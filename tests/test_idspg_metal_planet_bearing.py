@@ -15,9 +15,11 @@ import pytest
 import gearbox_runner
 from test_fresh_design_state import set_design
 
-# RO100 20:1 metal golden optimum after M1, per stage: Ns, Np, Nr, module, planets
-GOLDEN_DESIGN = ((29, 46, 121, 0.5, 3), (30, 28, 86, 1.3, 4))
-GOLDEN_G = 2304.3   # 2,408.2 g after M1; 2,390.2 g with the 2 mm rotor-to-case gap (M2); 3 mm plates (M3)
+# RO100 20:1 metal golden optimum, per stage: Ns, Np, Nr, module, planets. After M1-M3 it was
+# 29/46/121 m0.5 x 3 + 30/28/86 m1.3 x 4 (2,408.2 g after M1, 2,390.2 g after M2, 2,304.3 g after M3);
+# from M4 (2 mm case wall: that stage-2 ring no longer fits the case) the set below.
+GOLDEN_DESIGN = ((18, 36, 90, 0.7, 3), (57, 38, 133, 0.8, 5))
+GOLDEN_G = 2224.9
 
 
 def build(material, design=GOLDEN_DESIGN):
@@ -36,8 +38,9 @@ def test_planet_holes_bearings_and_smallest_width(material, hole1, hole2, per_pl
     a = build(material)
     gb = a.internaldoubleStagePlanetaryGearbox
     assert (a.planet_bore1, a.planet_bore2) == (hole1, hole2)
-    assert a.planet_bearing_combined_mass_stg1 == pytest.approx(3 * 2 * 0.001)        # two MR128 at 1 g, both modes
-    assert a.planet_bearing_combined_mass_stg2 == pytest.approx(4 * per_planet2 * bearing2_g / 1000)
+    n1, n2 = gb.Stage1.numPlanet, gb.Stage2.numPlanet
+    assert a.planet_bearing_combined_mass_stg1 == pytest.approx(n1 * 2 * 0.001)       # two MR128 at 1 g, both modes
+    assert a.planet_bearing_combined_mass_stg2 == pytest.approx(n2 * per_planet2 * bearing2_g / 1000)
     assert gb.Stage1.fwPlanetMM >= 8.0                                                  # 2 x 3.5 + 1 gap
     assert gb.Stage2.fwPlanetMM >= min_width2
 
