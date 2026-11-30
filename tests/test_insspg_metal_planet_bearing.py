@@ -13,12 +13,13 @@ import pytest
 import gearbox_runner
 
 TYPES = ("insspg_type_1", "insspg_type_2")
-# RI100 6.5:1 metal golden optimum (the gear sets did not change): Ns, Np, Nr, module, planets
-GOLDEN_DESIGN = {"insspg_type_1": (24, 54, 132, 0.6, 3), "insspg_type_2": (25, 56, 137, 0.5, 3)}
+# RI100 6.5:1 metal golden optimum: Ns, Np, Nr, module, planets. M1-M7 kept the gear sets (type 1 24/54/132
+# m0.6, type 2 25/56/137 m0.5); the clearance-rounding fix (ISSUES bug 24) lets 24/54/132 m0.5 in for both.
+GOLDEN_DESIGN = {"insspg_type_1": (24, 54, 132, 0.5, 3), "insspg_type_2": (24, 54, 132, 0.5, 3)}
 # M1 1403.6 / 1198.6 g; M3 (3 mm secondary carrier) 1373.9 / 1171.5 g
 # M4 (2 mm case wall and plates) 1262.3 / 1064.8 g
-# M7 (ring walls from the rim rule, at least 3 mm) 1254.2 / 1055.4 g
-GOLDEN_G = {"insspg_type_1": 1254.2, "insspg_type_2": 1055.4}
+# M7 (ring walls from the rim rule, at least 3 mm) 1254.2 / 1055.4 g; bug 24 fix (m0.5 set) 1094.7 / 979.8 g
+GOLDEN_G = {"insspg_type_1": 1094.7, "insspg_type_2": 979.8}
 
 
 def build(gb, material, design=None):

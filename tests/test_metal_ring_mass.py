@@ -212,9 +212,10 @@ def test_dspg_metal_optimum_gets_lighter():
 # same either way.
 # Masses after INSSPG metal M1 (one 688 per planet, 5 mm planets): 1.499 -> 1.404, 1.274 -> 1.199 kg;
 # M3 (3 mm secondary carrier): 1.374, 1.172 kg; M4 (2 mm case wall and plates): 1.262, 1.065 kg;
-# M7 (ring walls from the rim rule, at least 3 mm): 1.254, 1.055 kg.
-INSSPG_METAL_DESIGNS = {"insspg_type_1": ((24, 54, 132, 0.6, 3), 1.2542),
-                        "insspg_type_2": ((25, 56, 137, 0.5, 3), 1.0554)}
+# M7 (ring walls from the rim rule, at least 3 mm): 1.254, 1.055 kg; the clearance-rounding fix (ISSUES
+# bug 24) makes 24/54/132 m0.5 the optimum for both: 1.095, 0.980 kg.
+INSSPG_METAL_DESIGNS = {"insspg_type_1": ((24, 54, 132, 0.5, 3), 1.0947),
+                        "insspg_type_2": ((24, 54, 132, 0.5, 3), 0.9798)}
 
 
 def build_insspg(gb_type, material):

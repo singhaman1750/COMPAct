@@ -64,16 +64,22 @@ bearing 81 g.
 | M1 | 1,404 | 1,199 | 1,145 | 957 | 1,318 | 1,183 |
 | M3 | 1,374 | 1,172 | 1,119 | 933 | 1,288 | 1,153 |
 | M4 | 1,262 | 1,065 | 1,034 | 853 | 1,168 | 1,044 |
-| M7 | **1,254** | **1,055** | **1,027** | **845** | **1,162** | **1,035** |
+| M7 | 1,254 | 1,055 | 1,027 | 845 | 1,162 | 1,035 |
+| bug 24 fix | **1,095** | **980** | **945** | **845** | **1,162** | **1,035** |
 
 INSSPG writes no actuator width (`Actuator_width` = 0 in the results). An estimate from the stack
 (2 x case plate + stator + secondary-carrier zone + ring + bearing step + output bearing zone +
 retainer) goes from 63.4 to 55.4 mm (type 1) and 62.4 to 54.4 mm (type 2) at RI100 6.5:1.
 
-In all, 55-245 g lighter (16-17 % at 5-6.5:1) and about 8 mm narrower. At 4:1 the rim check moves the
+**Bug 24 fix (2026-11-30, all single-stage types):** the planet clearance check rejected sets that meet
+the 2 mm post clearance exactly, because `sin(pi/6)` is 0.49999999999999994 in floating point; it now has a
+1e-9 mm tolerance. That lets in 24/54/132 at module 0.5 (exactly 6.5:1, sun exactly 12 mm), which wins at
+6.5:1 for both types and both motors: type 1 RI100 1,254 -> 1,095 g, type 2 1,055 -> 980 g (it was 6.48:1),
+type 1 RI80 1,027 -> 945 g, with a 50 x 65 x 7 mm output bearing. No 3dp design or mass changes.
+
+In all, 55-404 g lighter (27 % and 23 % at RI100 6.5:1) and 8-11 mm narrower. At 4:1 the rim check moves the
 design from 30/30/90 (45 x 58 x 7 mm output bearing) to 42/42/126 (55 x 72 x 9 mm): M1 alone is 101 g
 heavier there, and all steps 55 g lighter.
 
 Not changed (logged): ISSUES bug 4 (type 2's old ring-housing block; fixing it would take about 15 g more
-off type 2, but changes 3dp and needs the CAD), the unweighed planet pins (plan B3), and ISSUES bug 24
-(a rounding error in the planet clearance check; 7.25:1 on RI80).
+off type 2, but changes 3dp and needs the CAD) and the unweighed planet pins (plan B3).

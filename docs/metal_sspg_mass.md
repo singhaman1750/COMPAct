@@ -77,6 +77,9 @@ with changed values (see [Reproduce](#reproduce)).
     ring pitch circle 79.2 mm), and the cost's ratio term (10 × ratio error; 6.48 instead of 6.5
     costs as much as 200 g) picks it over the 6.48 set: 766 → **815 g**, 58.55 mm (U8_Lite);
     MN8014 930 → 979 g. The 6.48 set is still there at 749 g.
+  - **Later (2026-11-30, ISSUES bug 24):** a rounding error in the planet clearance check had been
+    rejecting the exact 6.5 set at module 0.5 (24/54/132, sun exactly at the 12 mm limit). With it fixed
+    the U8_Lite 6.5:1 metal golden case is module 0.5: 815 → **676 g**, 55.55 mm.
 - Not doing: #6 (print clearances, M5), #7 (walls round bolts, M6: 7 mm instead of 8 mm saves
   only 7–9 g; 6 mm leaves 1 mm between the tapped M4 holes and the output bearing seat) and the
   smallest module (M8). SSPG metal is done; #1 is still open for the other gearbox types.
