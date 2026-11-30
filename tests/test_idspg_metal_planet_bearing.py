@@ -19,7 +19,7 @@ from test_fresh_design_state import set_design
 # 29/46/121 m0.5 x 3 + 30/28/86 m1.3 x 4 (2,408.2 g after M1, 2,390.2 g after M2, 2,304.3 g after M3);
 # from M4 (2 mm case wall: that stage-2 ring no longer fits the case) the set below.
 GOLDEN_DESIGN = ((18, 36, 90, 0.7, 3), (57, 38, 133, 0.8, 5))
-GOLDEN_G = 2224.9
+GOLDEN_G = 2139.2   # 2,224.9 g after M4a; 2.5 mm base plate (M4b)
 
 
 def build(material, design=GOLDEN_DESIGN):

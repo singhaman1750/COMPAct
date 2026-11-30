@@ -273,6 +273,7 @@ class internaldoubleStagePlanetaryActuator:
         self.planet_shaft_step_offset                   = self.design_params["planet_shaft_step_offset"] # 1
         self.motor_casing_thickness                     = self.design_params["motor_casing_thickness"] # 3.5
         self.clearance_rotor_and_case                   = self.design_params["clearance_rotor_and_case"] # radial gap rotor to case wall (3dp 3 = 2 x 1.5)
+        self.case_base_plate_thickness                  = self.design_params["case_base_plate_thickness"] # None (3dp): full-height base plate
         self.bearingIDClearanceMM                       = self.design_params["bearingIDClearanceMM"]
         self.planet_bearing_gap                         = self.design_params["planet_bearing_gap"] # 1.0
         self.sun_hub_clearance_multiple                 = self.design_params["sun_hub_clearance_multiple"] # 5
@@ -1822,7 +1823,12 @@ class internaldoubleStagePlanetaryActuator:
 
 
         motor_casing_volume = np.pi * ((casing_OD*0.5)**2 - (casing_ID*0.5)**2) * casing_height * 1e-9
-        motor_casing_bottom_volume = np.pi * ((casing_OD*0.5)**2 - (casing_bottom_ID*0.5)**2) * casing_bottom_height * 1e-9
+        if self.case_base_plate_thickness is None:   # 3dp: a full disc as high as the bottom sun bearing + 1.5
+            motor_casing_bottom_volume = np.pi * ((casing_OD*0.5)**2 - (casing_bottom_ID*0.5)**2) * casing_bottom_height * 1e-9
+        else:   # a thinner plate; a boss round the bottom sun bearing (bearing OD + 6 x 1.5 = 36 mm) keeps the full height
+            boss_OD = self.a1_sun_bottom_casing_bearing_OD + standard_clearance_1_5mm * 6
+            motor_casing_bottom_volume = (np.pi * ((casing_OD*0.5)**2 - (boss_OD*0.5)**2) * self.case_base_plate_thickness
+                                          + np.pi * ((boss_OD*0.5)**2 - (casing_bottom_ID*0.5)**2) * casing_bottom_height) * 1e-9
         motor_casing_mounting_hole_strucutre_volume = np.pi * ((8*0.5)**2 - (3*0.5)**2) * (casing_height+casing_bottom_height) * 1e-9
 
         motor_casing_volume = motor_casing_volume + motor_casing_bottom_volume+motor_casing_mounting_hole_strucutre_volume

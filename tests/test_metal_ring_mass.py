@@ -545,8 +545,9 @@ def test_idspg_metal_optimum_gets_lighter():
     12 mm stage-1 hole (M1). M1's golden optimum is another, narrower set (29/46/121 m0.5 + 30/28/86 m1.3,
     2,408 g, 2.3 mm narrower): the cost's width term outweighs 53 g. 2,337 g with a 2 mm rotor-to-case gap (M2);
     2,269 g with 3 mm secondary carriers and sun hub (M3); 2,178 g with a 2 mm case wall (M4a; this set's
-    stage-2 ring no longer fits the smaller case, the metal golden optimum is another set)."""
-    assert build_idspg("metal").getMassKG_3DP() == pytest.approx(2.178, abs=0.001)
+    stage-2 ring no longer fits the smaller case, the metal golden optimum is another set); 2,093 g with a
+    2.5 mm base plate (M4b)."""
+    assert build_idspg("metal").getMassKG_3DP() == pytest.approx(2.093, abs=0.001)
 
 
 # ---- INDSPG --------------------------------------------------------------------------------------

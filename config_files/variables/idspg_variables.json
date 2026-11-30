@@ -2957,6 +2957,19 @@
    "reason": "radial gap between the spinning rotor and the motor case wall (case bore = rotor OD + 2 x gap; also the case, top plate and stage-2 flange OD); 3dp 3 (was 4 x standard_clearance_1_5mm on the diameter), metal 2; read by the code but not written to the CAD file"
   },
   {
+   "name": "case_base_plate_thickness",
+   "attr": "case_base_plate_thickness",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "idspg_params.json",
+    "block": "idspg_design_parameters_3DP",
+    "key": "case_base_plate_thickness"
+   },
+   "confidence": "high",
+   "reason": "motor case base plate thickness; null (3dp): a full disc as high as the bottom sun bearing + 1.5 (5.5 mm); metal 2.5 with a boss round the bottom sun bearing (bearing OD + 6 x 1.5 = 36 mm) that keeps the 5.5 mm; read by the code but not written to the CAD file"
+  },
+  {
    "name": "sun_hub_clearance_multiple",
    "attr": "sun_hub_clearance_multiple",
    "category": "fixed",

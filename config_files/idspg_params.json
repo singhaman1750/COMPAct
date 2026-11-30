@@ -145,7 +145,8 @@
         "planet_bearing_mass_kg1"                                : 0.001,
         "planet_bearing_mass_kg2"                                : 0.001,
         "planet_min_rim_tooth_heights"                           : null,
-        "clearance_rotor_and_case"                               : 3
+        "clearance_rotor_and_case"                               : 3,
+        "case_base_plate_thickness"                              : null
     },
     "idspg_metal_design_parameters":{
         "planet_bore1"                 : 12,
@@ -159,6 +160,7 @@
         "sec_carrier_thickness1"       : 3,
         "sec_carrier_thickness2"       : 3,
         "sun_coupler_hub_thickness1"   : 3,
-        "motor_casing_thickness"       : 2
+        "motor_casing_thickness"       : 2,
+        "case_base_plate_thickness"    : 2.5
     }
 }
