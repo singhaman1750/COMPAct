@@ -113,6 +113,7 @@
         "sec_carrier_thickness"                              : 3,
         "sun_coupler_hub_thickness"                          : 3,
         "carrier_thickness"                                  : 4,
-        "motor_case_thickness"                               : 2
+        "motor_case_thickness"                               : 2,
+        "ring_gearbox_casing_thickness"                      : 2
     }
 }

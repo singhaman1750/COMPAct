@@ -369,8 +369,9 @@ def test_wpg_metal_optimum_gets_lighter():
 # independent 54/30/24 m0.6 set fails the rim check, its new optimum 63/35/28 m0.5 n7 is 1.7835 kg.
 # M3 + M3b (3 mm hub and secondary carrier, 4 mm carrier): 1.5932 / 1.6886 kg.
 # M4 (2 mm case wall and plates): 1.4562 / 1.5882 kg.
-INWPG_METAL = {"inwpg_dependent": ((18, 36, 90, 21, 75, 0.8, 0.8, 3), 1.4562),
-               "inwpg_independent": ((63, 35, 133, 28, 126, 0.5, 0.5, 7), 1.5882)}
+# M4b (2 mm gearbox housing wall): 1.4022 / 1.5392 kg.
+INWPG_METAL = {"inwpg_dependent": ((18, 36, 90, 21, 75, 0.8, 0.8, 3), 1.4022),
+               "inwpg_independent": ((63, 35, 133, 28, 126, 0.5, 0.5, 7), 1.5392)}
 
 
 def build_inwpg(gb_type, material):
