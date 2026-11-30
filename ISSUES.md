@@ -160,7 +160,14 @@ Per type:
 - [ ] INCPG independent
 - [ ] INWPG dependent
 - [ ] INWPG independent
-- [ ] INDSPG (already counts 1 planet bearing in one of its two mass functions; check why)
+- [x] INDSPG — step above the rotor never negative (both modes; 3dp golden unchanged; 1,445 → 1,447 g at
+  RI100 20:1, [docs/metal_indspg_mass.md](docs/metal_indspg_mass.md)); M1 done (one 688 per stage-2 planet,
+  16 mm hole, rim check; stage-2 planets 11 → 5 mm; stage 1 keeps its needle bearing, which is why it counts
+  one bearing per planet; 1,447 → 1,437 g, RI80 20:1 +83 g from the cost's width term); M4 done (case wall
+  and plates 2 mm, nut recess kept; 1,437 → 1,312 g); M3 done (secondary carriers and sun hub 3 mm;
+  1,312 → 1,281 g, 4 mm narrower); M7 done (each stage's ring wall max(3 mm, 3.95 × its module), stage-2
+  ring-fits check; 1,281 → 1,276 g); stage-2 pin load over the 688 rating (noted); M2 not applicable,
+  M5, M6, M8 not doing
 - [ ] G1 friction, G2 steel stress
 - [ ] Metal sweep and map v4
 - [ ] Optimiser cost weights (after the weight reduction of all types; see below)

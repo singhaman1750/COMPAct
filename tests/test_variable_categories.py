@@ -152,6 +152,8 @@ def values(gb, actuator, onshape):
         if "attr" not in e:
             s = e["source"]
             vals[e["name"]] = params[s["block"]][s["key"]]
+            if actuator.results_suffix:                  # metal sections override (a value not kept on the actuator)
+                vals[e["name"]] = metal_section(gb, params, s["block"]).get(s["key"], vals[e["name"]])
             if s.get("per_motor"):                       # one value per motor in the params file
                 vals[e["name"]] = vals[e["name"]][actuator.motor.motorName]
         elif hasattr(actuator, e["attr"]):

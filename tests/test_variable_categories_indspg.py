@@ -48,7 +48,7 @@ def test_alias_names_equal_the_name_they_repeat(monkeypatch, tmp_path, name):
     _, _, _, onshape = design(monkeypatch, tmp_path, name)
     v = {n: x for n, x in onshape}
     aliases = [e for e in CAD if "alias_of" in e]
-    assert len(aliases) == 43
+    assert len(aliases) == 42
     for e in aliases:
         first = BY_NAME[e["alias_of"]]
         assert "alias_of" not in first, e["name"]
@@ -103,10 +103,11 @@ def test_stress_rule_widths_follow_what_they_depend_on(monkeypatch, tmp_path, wh
 
 
 def test_planet_bearing_gap_comes_from_the_config(monkeypatch, tmp_path):
-    """planet_bearing_gap (config) sets the smallest planet and ring width of both stages: two bearings and the gap. On the
-    metal golden design both stages' rings sit at that minimum (2 x 3.5 + 1.0 = 8.0 mm in stage 1, 2 x 5 + 1.0 = 11.0 mm in
-    stage 2); a 3.0 mm gap makes them 10.0 and 13.0, leaves the sun widths and stage 1's fixed planet width alone and changes
-    nothing outside the downstream chain."""
+    """planet_bearing_gap (config) sets the smallest planet and ring width where a planet holds two bearings: stage 1
+    always (2 x 3.5 + 1.0 = 8.0 mm), stage 2 in 3dp. On the metal golden design both stages' rings sit at their minimum:
+    8.0 mm in stage 1 and 5.0 mm in stage 2, whose planets hold one 5 mm bearing (no gap, M1). A 3.0 mm gap makes stage 1
+    10.0, leaves stage 2, the sun widths and stage 1's fixed planet width alone and changes nothing outside the downstream
+    chain."""
     def run(gap, folder):
         folder.mkdir()
         actuator, _, _, onshape = design(monkeypatch, folder, f"{GB}__RI100__20__metal")
@@ -115,12 +116,12 @@ def test_planet_bearing_gap_comes_from_the_config(monkeypatch, tmp_path):
         return {n: float(x) for n, x in onshape}
 
     base, more = run(None, tmp_path / "a"), run(3.0, tmp_path / "b")
-    assert base["a1_fw_r"] == 8.0 and base["a2_fw_r"] == base["a2_fw_p"] == 11.0                  # both rings at the bearing minimum
-    assert base["a1_fw_s_calc"] < 8.0 and base["a2_fw_s_calc"] < 11.0                            # the sun widths are below it
-    assert more["a1_fw_r"] == 10.0 and more["a2_fw_r"] == more["a2_fw_p"] == 13.0
+    assert base["a1_fw_r"] == 8.0 and base["a2_fw_r"] == base["a2_fw_p"] == 5.0                   # both rings at the bearing minimum
+    assert base["a1_fw_s_calc"] < 8.0 and base["a2_fw_s_calc"] < 5.0                             # the sun widths are below it
+    assert more["a1_fw_r"] == 10.0 and more["a2_fw_r"] == more["a2_fw_p"] == 5.0
     assert (more["a1_fw_s_calc"], more["a2_fw_s_calc"], more["a1_fw_p"]) == (base["a1_fw_s_calc"], base["a2_fw_s_calc"], base["a1_fw_p"])
     changed = {k for k in base if base[k] != more[k]}
-    assert {"a1_fw_r", "a2_fw_r", "a2_fw_p"} <= changed <= downstream_of(GB, "planet_bearing_gap")
+    assert {"a1_fw_r"} <= changed <= downstream_of(GB, "planet_bearing_gap")
 
 
 @pytest.mark.parametrize("key, value", [("a1_bearing_ID", 40.0), ("a1_bearing_OD", 50.0), ("a1_bearing_height", 6.0)])

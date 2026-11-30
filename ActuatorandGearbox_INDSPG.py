@@ -37,15 +37,23 @@ class inrunnerdoubleStagePlanetaryGearbox:
         indspg_stg1_parameters = {
             "sCarrierExtrusionDiaMM"       : design_parameters["sCarrierExtrusionDiaMM_Stg1"],
             "sCarrierExtrusionClearanceMM" : design_parameters["sCarrierExtrusionClearanceMM_Stg1"],
-            "ringRadialWidthMM"            : design_parameters["ring_radial_thickness"], 
+            "ringRadialWidthMM"            : design_parameters["ring_radial_thickness"],
+            # Ring wall from the rim rule (metal); None (3dp): the fixed ring_radial_thickness
+            "ring_min_rim_tooth_heights"   : design_parameters.get("ring_min_rim_tooth_heights"), 
             "planetMinDistanceMM"          : design_parameters["planetMinDistanceMM"]
         }
 
         indspg_stg2_parameters = {
             "sCarrierExtrusionDiaMM"       : design_parameters["sCarrierExtrusionDiaMM_Stg2"],
             "sCarrierExtrusionClearanceMM" : design_parameters["sCarrierExtrusionClearanceMM_Stg2"],
-            "ringRadialWidthMM"            : design_parameters["ring_radial_thickness"], 
-            "planetMinDistanceMM"          : design_parameters["planetMinDistanceMM"]
+            "ringRadialWidthMM"            : design_parameters["ring_radial_thickness"],
+            # Ring wall from the rim rule (metal); None (3dp): the fixed ring_radial_thickness
+            "ring_min_rim_tooth_heights"   : design_parameters.get("ring_min_rim_tooth_heights"),
+            "planetMinDistanceMM"          : design_parameters["planetMinDistanceMM"],
+            # Rim round the stage-2 planet's bearing (metal); None (3dp): not checked.
+            # Stage 1 keeps its needle bearing and has no rim check.
+            "planet_min_rim_tooth_heights" : design_parameters.get("planet_min_rim_tooth_heights"),
+            "planet_bearing_OD"            : design_parameters.get("planet_bearing_OD2")
         }
 
         self.densityGears      = densityGears
@@ -265,6 +273,8 @@ class inrunnerdoubleStageActuator:
         self.standard_fillet_1_5mm                      = self.design_params["standard_fillet_1_5mm"] # 1.5
         self.standard_bearing_insertion_chamfer         = self.design_params["standard_bearing_insertion_chamfer"] # 0.5
         self.ring_radial_thickness                      = self.design_params["ring_radial_thickness"] # 5
+        self.ring_min_rim_tooth_heights                 = self.design_params["ring_min_rim_tooth_heights"] # None: fixed wall
+        self.ring_radial_thickness1                     = self.getRingWallMM(1) # 3dp: ring_radial_thickness
         self.sec_carrier_thickness1                     = self.design_params["sec_carrier_thickness1"] # 5
         self.sun_coupler_hub_thickness1                 = self.design_params["sun_coupler_hub_thickness1"] # 4
         self.clearance_sun_coupler_sec_carrier          = self.design_params["clearance_sun_coupler_sec_carrier"] # 1.5
@@ -547,6 +557,7 @@ class inrunnerdoubleStageActuator:
         self.standard_clearance_1_5mm                                = self.design_params["standard_clearance_1_5mm"] # 1.5
         self.standard_fillet_1_5mm                                   = self.design_params["standard_fillet_1_5mm"] # 1.5
         self.ring_radial_thickness                                   = self.design_params["ring_radial_thickness"] # 5
+        self.ring_radial_thickness2                                  = self.getRingWallMM(2) # 3dp: ring_radial_thickness
         self.sec_carrier_thickness2                                  = self.design_params["sec_carrier_thickness2"] # 5
         self.ring_to_chamfer_clearance2                              = self.design_params["ring_to_chamfer_clearance2"] # 2
         self.planet_shaft_dia2                                       = self.design_params["planet_shaft_dia2"] # 8
@@ -559,6 +570,9 @@ class inrunnerdoubleStageActuator:
         self.planet_bearing_OD2                                      = self.design_params["planet_bearing_OD2"] # 12
         self.planet_bearing_width2                                   = self.design_params["planet_bearing_width2"] # 3
         self.planet_bore2                                            = self.design_params["planet_bore2"] # 10
+        self.planet_bearings_per_planet                              = self.design_params["planet_bearings_per_planet"] # 3dp 2, metal 1
+        self.planet_bearing_mass_kg                                  = self.design_params["planet_bearing_mass_kg"]     # one stage-2 planet bearing
+        self.planet_min_rim_tooth_heights                            = self.design_params["planet_min_rim_tooth_heights"] # stage-2 rim check; None: not checked
         self.sun_shaft_bearing_ID2                                   = self.design_params["sun_shaft_bearing_ID2"] # 8
         self.bearing_retainer_thickness2                             = self.design_params["bearing_retainer_thickness2"] # 2
         self.output_mounting_nut_wrench_size2                        = self.design_params["a2_output_mounting_nut_wrench_size"] # 6
@@ -659,7 +673,7 @@ class inrunnerdoubleStageActuator:
         ## Stage 2 - Final Assembly & Interface Calculations
         ## --------------------------------------------------------------------
         
-        self.ring_OD2 = self.Nr2 * self.module2 + self.ring_radial_thickness * 2
+        self.ring_OD2 = self.Nr2 * self.module2 + self.ring_radial_thickness2 * 2
         if (self.carrier_PCD2- self.planet_shaft_dia2- self.planet_shaft_step_offset2- self.standard_clearance_1_5mm*2 ) > (self.bearing1_OD - self.standard_clearance_1_5mm*2):
             self.fw_s2_used = self.fw_p2 + self.clearance_planet + self.sec_carrier_thickness2 + self.standard_clearance_1_5mm + self.loose_clearance_3DP - self.standard_clearance_1_5mm
         else:
@@ -684,6 +698,22 @@ class inrunnerdoubleStageActuator:
         self.setVariables_stg2()
 
         self.actuator_width = self.gearbox_width_Stg1 + self.gearbox_width_Stg2
+
+    # Each stage's ring wall from its pitch circle: ring_radial_thickness (3dp), or in metal
+    # max(ring_radial_thickness, the dedendum plus a rim of ring_min_rim_tooth_heights tooth heights)
+    # with the stage's own module (singleStagePlanetaryGearbox.getRingWallMM). Stage 1's ring housing
+    # reaches the rotor bore anyway; its wall is the steel part of it.
+    def getRingWallMM(self, stage):
+        return getattr(self.inrunnerdoubleStagePlanetaryGearbox, f"Stage{stage}").getRingWallMM()
+
+    # The stage-2 ring, with its real wall, stays within the stator winding: the max-diameter rule
+    # (maxGearboxDiameter = stator_wire_OD - 2 x ring2RadialWidthMM, MAX_GB_DIA_MULT_FACTOR 1) assumes
+    # the fixed wall. Only checked when the wall grows with the module (metal).
+    def ringFitsConstraint(self):
+        s = self.inrunnerdoubleStagePlanetaryGearbox.Stage2
+        if s.ring_min_rim_tooth_heights is None:
+            return True
+        return s.Nr * s.module + 2 * s.getRingWallMM() <= self.maxGearboxDiameter + 2 * self.design_params["ring2RadialWidthMM"]
 
     # ══════════════════════════════════════════════════════════════════════
     # CAD equation file generation
@@ -753,7 +783,7 @@ class inrunnerdoubleStageActuator:
         # f'"a1_case_mounting_hole_allen_socket_dia" = {self.case_mounting_hole_allen_socket_dia}\n',
         f'"a1_output_mounting_nut_depth" = {self.output_mounting_nut_depth1}\n',
         f'"a1_case_mounting_bolt_depth" = {self.case_mounting_bolt_depth}\n',
-        f'"a1_ring_radial_thickness" = {self.ring_radial_thickness}\n',
+        f'"a1_ring_radial_thickness" = {self.ring_radial_thickness1}\n',
         # f'"a1_ring_OD" = {self.ring_OD1}\n',
         f'"a1_ring_to_chamfer_clearance" = {self.ring_to_chamfer_clearance1}\n',
         f'"a1_Motor_case_OD_base_to_chamfer" = {self.Motor_case_OD_base_to_chamfer}\n',
@@ -862,7 +892,7 @@ class inrunnerdoubleStageActuator:
         # f'"a2_case_mounting_hole_allen_socket_dia" = {self.case_mounting_hole_allen_socket_dia}\n',
         f'"a2_output_mounting_nut_depth" = {self.output_mounting_nut_depth2}\n',
         f'"a2_case_mounting_bolt_depth" = {self.case_mounting_bolt_depth}\n',
-        f'"a2_ring_radial_thickness" = {self.ring_radial_thickness}\n',
+        f'"a2_ring_radial_thickness" = {self.ring_radial_thickness2}\n',
         f'"a2_ring_OD" = {self.ring_OD2}\n',
         f'"a2_ring_to_chamfer_clearance" = {self.ring_to_chamfer_clearance2}\n',
         f'"a2_Motor_case_OD_base_to_chamfer" = {self.Motor_case_OD_base_to_chamfer}\n',
@@ -1506,8 +1536,9 @@ class inrunnerdoubleStageActuator:
             bMin_planet_mit1 = (self.planet_bearing_width1*2 + self.planet_bearing_gap) / 1000
             bMin_ring_mit1 = bMin_planet_mit1 # FT on both are same
 
-        if (bMin_planet_mit2 * 1000 < (self.planet_bearing_width2*2 + self.planet_bearing_gap)) : 
-            bMin_planet_mit2 = (self.planet_bearing_width2*2 + self.planet_bearing_gap) / 1000
+        n_b2 = self.planet_bearings_per_planet   # stage-2 bearings per planet, side by side
+        if (bMin_planet_mit2 * 1000 < (self.planet_bearing_width2*n_b2 + self.planet_bearing_gap*(n_b2 - 1))) :
+            bMin_planet_mit2 = (self.planet_bearing_width2*n_b2 + self.planet_bearing_gap*(n_b2 - 1)) / 1000
             bMin_ring_mit2 = bMin_planet_mit2 # FT on both are same
 
 
@@ -1660,7 +1691,8 @@ class inrunnerdoubleStageActuator:
         bearing_height = WidthBearingMM    
         bearing_mass   = BearingMassKG      
 
-        step_above_rotor = (ringFwUsedMM - self.rotor_height - self.loose_clearance_3DP 
+        # Height of the ring housing above the rotor; a ring that fits inside has none (was negative)
+        step_above_rotor = max(0.0, ringFwUsedMM - self.rotor_height - self.loose_clearance_3DP 
                     - self.stator_wire_bottom_height - self.stator_casing_thickness 
                     + self.a1_sun_bottom_casing_bearing_height/2 + 2 
                     + self.sun_coupler_hub_thickness1 + self.standard_clearance_1_5mm 
@@ -1681,7 +1713,7 @@ class inrunnerdoubleStageActuator:
         # the rest out to the rotor bore, the supports and the step above the rotor are structure: steel ring,
         # aluminium housing in metal mode. The stage-1 search only keeps ring PCD <= rotor_ID - 6, so the steel
         # ring is clipped at the bore of ring_gear_volume (rotor_ID - 2 x loose_clearance_3DP).
-        ring_gear_steel_OD     = min(ring_ID + 2*self.ring_radial_thickness, self.rotor_ID - self.loose_clearance_3DP*2)
+        ring_gear_steel_OD     = min(ring_ID + 2*self.getRingWallMM(1), self.rotor_ID - self.loose_clearance_3DP*2)
         ring_gear_steel_volume = np.pi * ((ring_gear_steel_OD*0.5)**2 - (ring_ID*0.5)**2) * ringFwUsedMM * 1e-9
         ring_gear_steel_mass   = ring_gear_steel_volume * density_gears
         if density_gears == density_structure:  # one material (3D printed): the original sum, bit-identical
@@ -1953,7 +1985,7 @@ class inrunnerdoubleStageActuator:
         # Mass: ring_gear
         #--------------------------------------
 
-        ring_radial_thickness = self.ring_radial_thickness
+        ring_radial_thickness = self.getRingWallMM(2)
         ring_ID               = Nr * module
         ring_OD               = Nr * module + ring_radial_thickness*2
         ringFwUsedMM          = ringFwMM + clearance_planet
@@ -2052,8 +2084,8 @@ class inrunnerdoubleStageActuator:
         #--------------------------------------
         # Mass: dspg_planet_bearing
         #--------------------------------------
-        planet_bearing_mass          = 1 * 0.001 # kg
-        planet_bearing_num           = numPlanet * 2
+        planet_bearing_mass          = self.planet_bearing_mass_kg # kg (3dp 1 g; metal NSK 688, 4.02 g)
+        planet_bearing_num           = numPlanet * self.planet_bearings_per_planet
         planet_bearing_combined_mass = planet_bearing_mass * planet_bearing_num
 
 
@@ -2269,7 +2301,9 @@ class optimizationDoubleStageActuator:
                                            lambda: (gearbox.Stage2.geometricConstraint()
                                                     and gearbox.Stage2.meshingConstraint()
                                                     and gearbox.additionalConstraints()
-                                                    and gearbox.noPlanetInterferenceConstraintStg2()))
+                                                    and gearbox.noPlanetInterferenceConstraintStg2()
+                                                    and gearbox.Stage2.planetHoldsBearingConstraint()
+                                                    and Actuator.ringFitsConstraint()))
 
             while self.gearRatioIter <= self.GEAR_RATIO_MAX:
                 opt_done  = 0
@@ -2456,7 +2490,9 @@ class optimizationDoubleStageActuator:
                                                         #print("Before Constraints", cntrIterBeforeCons)
                                                         if (Actuator.inrunnerdoubleStagePlanetaryGearbox.geometricConstraint() and 
                                                             Actuator.inrunnerdoubleStagePlanetaryGearbox.meshingConstraint() and 
-                                                            Actuator.inrunnerdoubleStagePlanetaryGearbox.noPlanetInterferenceConstraint()):
+                                                            Actuator.inrunnerdoubleStagePlanetaryGearbox.noPlanetInterferenceConstraint() and
+                                                            Actuator.inrunnerdoubleStagePlanetaryGearbox.Stage2.planetHoldsBearingConstraint() and
+                                                            Actuator.ringFitsConstraint()):
                                                             self.totalFeasibleGearboxes += 1
                                                             # Fiter for the Gear Ratio
                                                             if (Actuator.inrunnerdoubleStagePlanetaryGearbox.gearRatio() >= self.gearRatioIter and 
