@@ -72,6 +72,8 @@
         "case_mounting_hole_dia"                             : 4,
 
         "motor_case_thickness"                               : 3.5,
+        "base_plate_thickness"                               : 3.5,
+        "case_mounting_plate_thickness"                      : 3.5,
 
         "output_mount_hole_dia"                              : 5,
 
@@ -98,6 +100,8 @@
         "planet_min_rim_tooth_heights"                       : 1.2,
         "planet_width_floor_per_gear"                        : true,
         "sec_carrier_thickness"                              : 3.0,
-        "sun_coupler_hub_thickness"                          : 4.0
+        "sun_coupler_hub_thickness"                          : 4.0,
+        "motor_case_thickness"                               : 2.0,
+        "base_plate_thickness"                               : 2.5
     }
 }

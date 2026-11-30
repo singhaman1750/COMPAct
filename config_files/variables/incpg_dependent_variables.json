@@ -938,7 +938,7 @@
     "key": "motor_case_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the INCPG 3DP design parameters"
+   "reason": "motor case wall round the stator, and the wall round the stator top (3dp 4 mm, which the base plate and the case-mounting plate also used; metal 2 mm: machined aluminium tube, as SSPG/CPG/INDSPG); sets the case diameter and mass"
   },
   {
    "name": "output_mount_hole_dia",
@@ -2071,6 +2071,32 @@
    "reason": "true: each planet gear is at least planet_bearing_width + planet_bearing_gap / 2 wide whatever the other gear's width (metal); false: only when the two widths together are under 2 x planet_bearing_width + planet_bearing_gap (3dp, today's rule)"
   },
   {
+   "name": "base_plate_thickness",
+   "attr": "base_plate_thickness",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "incpg_dependent_params.json",
+    "block": "incpg_3DP_design_parameters",
+    "key": "base_plate_thickness"
+   },
+   "confidence": "high",
+   "reason": "motor case end plate the motor bolts to (3dp 4 mm = motor_case_thickness; metal 2.5 mm: aluminium, M3 driver holes tapped, as SSPG/CPG); sets the actuator width and case mass and the sun's rotor-bottom journal"
+  },
+  {
+   "name": "case_mounting_plate_thickness",
+   "attr": "case_mounting_plate_thickness",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "incpg_dependent_params.json",
+    "block": "incpg_3DP_design_parameters",
+    "key": "case_mounting_plate_thickness"
+   },
+   "confidence": "high",
+   "reason": "plate joining the motor case top to the gearbox casing, INCPG's mounting surface (3dp 4 mm = motor_case_thickness; metal keeps 4 mm, as SSPG's mounting surface: the case-mounting bolts sit in it); the CAD's case_mounting_surface_height (4) is not used by the mass model (ISSUES INCPG B9)"
+  },
+  {
    "name": "maxGearboxDiameter",
    "attr": "maxGearboxDiameter",
    "category": "dependent",
@@ -2088,7 +2114,7 @@
    "attr": "actuator_width",
    "category": "dependent",
    "subtype": "formula",
-   "formula": "motor_case_thickness + motor_height + standard_clearance_1_5mm + sec_carrier_thickness + clearance_planet + fw_p_b + fw_p_s + clearance_planet + bearing_step_width + output_bearing_width",
+   "formula": "base_plate_thickness + motor_height + standard_clearance_1_5mm + sec_carrier_thickness + clearance_planet + fw_p_b + fw_p_s + clearance_planet + bearing_step_width + output_bearing_width",
    "depends_on": [
     "output_bearing_width",
     "bearing_step_width",
@@ -2097,7 +2123,7 @@
     "fw_p_b",
     "sec_carrier_thickness",
     "standard_clearance_1_5mm",
-    "motor_case_thickness",
+    "base_plate_thickness",
     "motor_height"
    ],
    "confidence": "high",

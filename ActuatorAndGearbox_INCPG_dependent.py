@@ -749,6 +749,8 @@ class inrunnerCompoundPlanetaryActuator:
         self.case_mounting_hole_dia       = self.design_params["case_mounting_hole_dia"] # 3
 
         self.motor_case_thickness = self.design_params["motor_case_thickness"] # 2.5
+        self.base_plate_thickness          = self.design_params["base_plate_thickness"]          # motor case end plate (3dp = motor_case_thickness)
+        self.case_mounting_plate_thickness = self.design_params["case_mounting_plate_thickness"] # plate from the motor case top to the gearbox casing (3dp = motor_case_thickness)
 
         self.output_mount_hole_dia  = self.design_params["output_mount_hole_dia"]  # 4
 
@@ -888,7 +890,7 @@ class inrunnerCompoundPlanetaryActuator:
         self.fw_s_used = self.bearing_step_width + self.sec_carrier_thickness +self.clearance_planet +self.fw_p_b+self.fw_p_s
 
         #-----
-        self.actuator_width =  (self.motor_case_thickness
+        self.actuator_width =  (self.base_plate_thickness
                                 + self.motor_height
                                 + self.standard_clearance_1_5mm
                                 + self.sec_carrier_thickness
@@ -1862,6 +1864,8 @@ class inrunnerCompoundPlanetaryActuator:
         case_mounting_surface_height   = self.case_mounting_surface_height
         standard_clearance_1_5mm       = self.standard_clearance_1_5mm    
         motor_case_thickness           = self.motor_case_thickness        
+        base_plate_thickness           = self.base_plate_thickness
+        case_mounting_plate_thickness  = self.case_mounting_plate_thickness
         clearance_planet               = self.clearance_planet            
         output_mount_hole_dia          = self.output_mount_hole_dia    
         sec_carrier_thickness          = self.sec_carrier_thickness       
@@ -1900,7 +1904,7 @@ class inrunnerCompoundPlanetaryActuator:
         motor_case_bearing_structure_height = self.rotor_bottom_bearing_width + bearing_step_width - motor_case_thickness
         motor_case_bearing_structure_OD     = motor_case_base_ID + 2*(standard_clearance_1_5mm/3 + standard_clearance_1_5mm + self.motor_mount_driver_nut_wrench_size)
 
-        motor_case_volume = (  np.pi * (((motor_case_OD * 0.5)**2)-(motor_case_base_ID * 0.5)**2) * motor_case_thickness 
+        motor_case_volume = (  np.pi * (((motor_case_OD * 0.5)**2)-(motor_case_base_ID * 0.5)**2) * base_plate_thickness 
                             + np.pi * ((motor_case_OD * 0.5)**2 - (motor_case_ID * 0.5)**2) * motor_case_height
         ) * 1e-9
 
@@ -1951,7 +1955,7 @@ class inrunnerCompoundPlanetaryActuator:
         case_mounting_structure_volume   = np.pi * (((case_mounting_structure_OD*0.5)**2) - 
                                                     ((case_mounting_structure_ID*0.5)**2)) * case_mounting_structure_height * 1e-9
         case_mounting_plate_volume       = np.pi * (((motor_case_OD*0.5)**2) - 
-                                                    ((case_mounting_structure_ID*0.5)**2)) * motor_case_thickness * 1e-9
+                                                    ((case_mounting_structure_ID*0.5)**2)) * case_mounting_plate_thickness * 1e-9
         ring_casing_chamfer_volume       = 0.5* np.pi * (((ring_casing_chamfer_OD*0.5)**2) -
                                                     ((ring_casing_chamfer_ID*0.5)**2)) * ring_casing_chamfer_height * 1e-9
         gearbox_casing_bottom_volume = np.pi * (((motor_case_OD*0.5)**2) - ((motor_case_ID*0.5)**2)) * gearbox_casing_bottom_height * 1e-9
@@ -2014,7 +2018,7 @@ class inrunnerCompoundPlanetaryActuator:
         sun_shaft_height = sun_shaft_bearing_width + bearing_step_width
 
         sun_rotor_bottom_bearing_structure_dia    = self.rotor_bottom_bearing_ID
-        sun_rotor_bottom_bearing_structure_height = self.rotor_hub_height + self.stator_bottom_height + motor_case_thickness - bearing_step_width 
+        sun_rotor_bottom_bearing_structure_height = self.rotor_hub_height + self.stator_bottom_height + base_plate_thickness - bearing_step_width 
 
         sun_hub_volume   = np.pi * ((sun_hub_dia*0.5) ** 2) * sun_coupler_hub_thickness * 1e-9
         sun_rotor_top_bearing_structure_volume = np.pi * ((sun_rotor_top_bearing_structure_dia*0.5) ** 2) * sun_rotor_top_bearing_structure_height * 1e-9

@@ -741,6 +741,8 @@ class inrunnerCompoundPlanetaryActuator:
         self.case_mounting_hole_dia       = self.design_params["case_mounting_hole_dia"] # 3
 
         self.motor_case_thickness = self.design_params["motor_case_thickness"] # 2.5
+        self.base_plate_thickness          = self.design_params["base_plate_thickness"]          # motor case end plate (3dp = motor_case_thickness)
+        self.case_mounting_plate_thickness = self.design_params["case_mounting_plate_thickness"] # plate from the motor case top to the gearbox casing (3dp = motor_case_thickness)
 
         self.output_mount_hole_dia  = self.design_params["output_mount_hole_dia"]  # 4
 
@@ -877,7 +879,7 @@ class inrunnerCompoundPlanetaryActuator:
                           + self.standard_clearance_1_5mm + self.sec_carrier_thickness + self.clearance_planet + self.fw_p_b + self.fw_p_s)
 
         #-----
-        self.actuator_width =  (self.motor_case_thickness
+        self.actuator_width =  (self.base_plate_thickness
                                 + self.standard_clearance_1_5mm/2
                                 + self.motor_height
                                 + self.standard_clearance_1_5mm/2
@@ -1866,6 +1868,8 @@ class inrunnerCompoundPlanetaryActuator:
         case_mounting_surface_height   = self.case_mounting_surface_height
         standard_clearance_1_5mm       = self.standard_clearance_1_5mm    
         motor_case_thickness           = self.motor_case_thickness        
+        base_plate_thickness           = self.base_plate_thickness
+        case_mounting_plate_thickness  = self.case_mounting_plate_thickness
         clearance_planet               = self.clearance_planet            
         output_mount_hole_dia          = self.output_mount_hole_dia    
         sec_carrier_thickness          = self.sec_carrier_thickness       
@@ -1902,7 +1906,7 @@ class inrunnerCompoundPlanetaryActuator:
         motor_case_bearing_structure_height = self.rotor_bottom_bearing_width + self.stator_bottom_height
         motor_case_bearing_structure_OD     = self.rotor_bottom_bearing_ID 
 
-        motor_case_volume = (  np.pi * (((motor_case_OD * 0.5)**2)-(motor_case_base_ID * 0.5)**2) * motor_case_thickness 
+        motor_case_volume = (  np.pi * (((motor_case_OD * 0.5)**2)-(motor_case_base_ID * 0.5)**2) * base_plate_thickness 
                             + np.pi * ((motor_case_OD * 0.5)**2 - (motor_case_ID * 0.5)**2) * motor_case_height
                             + np.pi * ((motor_case_bearing_structure_OD * 0.5)**2 - (motor_case_base_ID * 0.5)**2) * motor_case_bearing_structure_height
         ) * 1e-9
@@ -1950,7 +1954,7 @@ class inrunnerCompoundPlanetaryActuator:
         case_mounting_structure_OD     = (Ns+2*Np1)*module1 + 2*standard_clearance_1_5mm + 2*ring_gearbox_casing_thickness
         case_mounting_structure_ID     = case_mounting_structure_OD - 2*ring_gearbox_casing_thickness
         case_mounting_structure_height = (standard_clearance_1_5mm + planet1FwMM + clearance_planet 
-                                        + sec_carrier_thickness + standard_clearance_1_5mm - motor_case_thickness)           
+                                        + sec_carrier_thickness + standard_clearance_1_5mm - case_mounting_plate_thickness)           
         
         if bearing_holding_structure_OD > case_mounting_structure_OD:
             ring_OD_used = bearing_holding_structure_OD
@@ -1969,7 +1973,7 @@ class inrunnerCompoundPlanetaryActuator:
         case_mounting_structure_volume   = np.pi * (((case_mounting_structure_OD*0.5)**2) - 
                                                     ((case_mounting_structure_ID*0.5)**2)) * case_mounting_structure_height * 1e-9
         case_mounting_plate_volume       = np.pi * (((motor_case_OD*0.5)**2) - 
-                                                    ((case_mounting_structure_ID*0.5)**2)) * motor_case_thickness * 1e-9
+                                                    ((case_mounting_structure_ID*0.5)**2)) * case_mounting_plate_thickness * 1e-9
         ring_casing_chamfer_volume       = 0.5* np.pi * (((ring_casing_chamfer_OD*0.5)**2) -
                                                     ((ring_casing_chamfer_ID*0.5)**2)) * ring_casing_chamfer_height * 1e-9
         
