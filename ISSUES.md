@@ -154,8 +154,12 @@ Per type:
 - [ ] ISSPG compact
 - [ ] ICPG
 - [ ] IDSPG
-- [ ] INSSPG type 1
-- [ ] INSSPG type 2
+- [x] INSSPG type 1 and type 2 — [docs/metal_insspg_mass.md](docs/metal_insspg_mass.md): M1 done (one 688 per
+  planet, 16 mm hole, rim check; planets 8 → 5 mm; 1,499 → 1,404 g type 1, 1,274 → 1,199 g type 2 at RI100
+  6.5:1); M3 done (secondary carrier 3 mm, sun hub kept 4 mm; → 1,374 / 1,172 g); M4 done (case wall and
+  plates 2 mm; → 1,262 / 1,065 g); M7 done (ring wall max(3 mm, 3.95 × module), ring-fits check within
+  today's largest ring; → 1,254 / 1,055 g); about 8 mm narrower; pin load under the 688 rating (noted); M2
+  not applicable, M5, M6, M8 not doing; bug 4 left for the CAD check
 - [ ] INCPG dependent
 - [ ] INCPG independent
 - [ ] INWPG dependent
@@ -980,6 +984,19 @@ config key `sun_hub_clearance_multiple`, 5 in IDSPG). Same gear sets; the golden
 from 1.825 to 1.826 kg (3dp) and 2.429 to 2.431 kg (metal); both IDSPG golden cases re-recorded.
 
 **Status:** fixed.
+
+### 24. INSSPG — the planet clearance check rejects exact fits by rounding
+
+**Description:** `noPlanetInterferenceConstraint` in `ActuatorandGearbox_INSSPG.py` needs the planet to clear
+the secondary carrier's 8 mm post by 2 × 1 mm: `2 (Rs + Rp) sin(π / 2n) − Rp − 4 ≥ 2`. With 3 planets this
+is a sun pitch radius of at least 6 mm. `sin(π/6)` is 0.49999999999999994 in floating point, so a sun of
+exactly 12 mm (24 teeth at module 0.5) gives 1.9999999999999964 and is rejected. Example: RI80 type 1
+24/63/150 at module 0.5 is 7.25:1 and should pass; the highest ratio found is 7.0:1 (18/45/108, module 0.7).
+
+**Probable fix:** a small tolerance (`>= 2 * clearance - 1e-9`). It could change 3dp results wherever such
+an exact set would win; re-check the golden cases.
+
+**Status:** open (found 2026-11-30).
 
 ## CAD issues
 
