@@ -134,7 +134,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 47 | `input_bearing_ID` | bearing (chosen part) | isspg_params.json → isspg_3DP_design_parameters → `input_bearing_ID` |  | high | constant from the ISSPG 3DP design parameters |
 | 48 | `input_bearing_OD` | bearing (chosen part) | isspg_params.json → isspg_3DP_design_parameters → `input_bearing_OD` |  | high | constant from the ISSPG 3DP design parameters |
 | 49 | `input_bearing_width` | bearing (chosen part) | isspg_params.json → isspg_3DP_design_parameters → `input_bearing_width` |  | high | constant from the ISSPG 3DP design parameters |
-| 50 | `sec_carrier_thickness` | wall thickness | isspg_params.json → isspg_3DP_design_parameters → `sec_carrier_thickness` |  | high | constant from the ISSPG 3DP design parameters |
+| 50 | `sec_carrier_thickness` | wall thickness | isspg_params.json → isspg_3DP_design_parameters → `sec_carrier_thickness` |  | high | secondary carrier plate (3dp 6.4 mm; metal 3 mm: aluminium, as SSPG/INSSPG); sets the sun length, the ring hub or middle carrier plate and the actuator width |
 | 51 | `carrier_top_to_mid_hole_dia` | fastener size | isspg_params.json → isspg_3DP_design_parameters → `carrier_top_to_mid_hole_dia` |  | high | constant from the ISSPG 3DP design parameters |
 | 52 | `ring_stator_case_thickness` | wall thickness | isspg_params.json → isspg_3DP_design_parameters → `ring_stator_case_thickness` |  | high | constant from the ISSPG 3DP design parameters |
 | 53 | `ring_hub_offset_stator_hole_PCD` | feature size | isspg_params.json → isspg_3DP_design_parameters → `ring_hub_offset_stator_hole_PCD` |  | high | constant from the ISSPG 3DP design parameters |

@@ -1797,7 +1797,7 @@
     "key": "sec_carrier_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the ISSPG 3DP design parameters"
+   "reason": "secondary carrier plate (3dp 6.4 mm; metal 3 mm: aluminium, as SSPG/INSSPG); sets the sun length, the ring hub or middle carrier plate and the actuator width"
   },
   {
    "name": "sun_hub_nut_wrench_size",

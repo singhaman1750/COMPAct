@@ -634,8 +634,9 @@ def test_indspg_metal_optimum_gets_lighter():
 # (the ring maxRingGearOD() allows) is steel. Golden metal design (RO100, 6.5:1) for both types:
 # Ns, Np, Nr, module, planets; the split keeps the optimum.
 # ISSPG metal steps (docs/metal_isspg_mass.md), compact / inside: 1,702 / 1,782 g; M2 gap 2 mm 1,686 / 1,749 g;
-# M4 case 2 mm 1,634 / 1,697 g
-ISSPG_METAL = {"isspg_compact": 1.6339, "isspg_inside": 1.6965}
+# M4 case 2 mm 1,634 / 1,697 g; M3 secondary carrier 3 mm 1,641 / 1,704 g (the ring hub is at its minimum, so
+# the 3.4 mm go into a thicker solid middle carrier plate)
+ISSPG_METAL = {"isspg_compact": 1.6414, "isspg_inside": 1.7040}
 ISSPG_METAL_DESIGN = (24, 54, 132, 0.5, 3)
 
 

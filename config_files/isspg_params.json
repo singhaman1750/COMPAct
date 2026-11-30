@@ -89,10 +89,12 @@
 
     "isspg_inside_metal_design_parameters": {
         "clearance_motor_and_case": 2,
-        "motor_case_thickness": 2
+        "motor_case_thickness": 2,
+        "sec_carrier_thickness": 3.0
     },
     "isspg_compact_metal_design_parameters": {
         "clearance_motor_and_case": 2,
-        "motor_case_thickness": 2
+        "motor_case_thickness": 2,
+        "sec_carrier_thickness": 3.0
     }
 }
