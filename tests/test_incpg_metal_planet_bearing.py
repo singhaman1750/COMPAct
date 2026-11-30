@@ -20,7 +20,7 @@ TYPES = ("incpg_dependent", "incpg_independent")
 OLD_GOLDEN = (21, 54, 30, 105, 0.6, 3)
 # The metal golden designs now (RI100, 10:1) and their masses in grams
 GOLDEN = {"incpg_dependent": ((18, 54, 36, 108, 0.6, 3), 1182.5),
-          "incpg_independent": ((21, 63, 42, 126, 0.6, 3), 1441.9)}
+          "incpg_independent": ((21, 63, 42, 126, 0.6, 3), 1410.6)}
 
 
 def build(gb_type, material, design=OLD_GOLDEN):

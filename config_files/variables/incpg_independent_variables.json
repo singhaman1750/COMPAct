@@ -2156,6 +2156,19 @@
    "reason": "plate joining the motor case top to the gearbox casing, INCPG's mounting surface (3dp 3.5 mm = motor_case_thickness; metal keeps 3.5 mm, as SSPG's mounting surface: the case-mounting bolts sit in it); the CAD's case_mounting_surface_height (4) is not used by the mass model (ISSUES INCPG B9); also sets the casing height above it"
   },
   {
+   "name": "rotor_top_bearing_holder_plate_thickness",
+   "attr": "rotor_top_bearing_holder_plate_thickness",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "incpg_independent_params.json",
+    "block": "incpg_3DP_design_parameters",
+    "key": "rotor_top_bearing_holder_plate_thickness"
+   },
+   "confidence": "high",
+   "reason": "plate of the rotor-top-bearing holder across the stator top, in the mass only (3dp null: rotor_top_bearing_holder_thickness, 4.25 mm at RI100, 6.75 mm at RI80; metal 2.5 mm: machined aluminium, the bearing boss still seats the bearing; a shape change with no CAD); the actuator width and the CAD keep the formula thickness"
+  },
+  {
    "name": "ring_min_rim_tooth_heights",
    "category": "fixed",
    "subtype": "constraint constant",

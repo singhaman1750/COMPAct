@@ -754,6 +754,7 @@ class inrunnerCompoundPlanetaryActuator:
         self.motor_case_thickness = self.design_params["motor_case_thickness"] # 2.5
         self.base_plate_thickness          = self.design_params["base_plate_thickness"]          # motor case end plate (3dp = motor_case_thickness)
         self.case_mounting_plate_thickness = self.design_params["case_mounting_plate_thickness"] # plate from the motor case top to the gearbox casing (3dp = motor_case_thickness)
+        self.rotor_top_bearing_holder_plate_thickness = self.design_params["rotor_top_bearing_holder_plate_thickness"] # None (3dp): rotor_top_bearing_holder_thickness
 
         self.output_mount_hole_dia  = self.design_params["output_mount_hole_dia"]  # 4
 
@@ -1932,11 +1933,17 @@ class inrunnerCompoundPlanetaryActuator:
         rotor_top_bearing_holder_thickness = (bearing_step_width + self.rotor_top_bearing_width - 
                                                     (standard_clearance_1_5mm/2 + self.stator_top_height + self.stator_mid_height - self.rotor_height - bearing_step_width))
         rotor_top_bearing_holder_ID        = self.stator_ID
+        # The plate across the stator top: as thick as the bearing seat (3dp), or thinner (metal), with the
+        # bearing boss below (rotor_top_bearing_holder_extrude) still seating the bearing. The bearing's
+        # position, so the actuator width and the CAD values, keep the formula thickness.
+        rotor_top_bearing_holder_plate_thickness = self.rotor_top_bearing_holder_plate_thickness
+        if rotor_top_bearing_holder_plate_thickness is None:
+            rotor_top_bearing_holder_plate_thickness = rotor_top_bearing_holder_thickness
 
         rotor_top_bearing_holder_extrude_ID = self.rotor_top_bearing_OD
         rotor_top_bearing_holder_extrude_thickness = self.rotor_top_bearing_width + bearing_step_width
 
-        rotor_top_bearing_holder_volume= (np.pi * (((motor_case_OD) * 0.5)**2 - (rotor_top_bearing_holder_ID * 0.5)**2) * rotor_top_bearing_holder_thickness 
+        rotor_top_bearing_holder_volume= (np.pi * (((motor_case_OD) * 0.5)**2 - (rotor_top_bearing_holder_ID * 0.5)**2) * rotor_top_bearing_holder_plate_thickness 
                                         + np.pi * (((motor_case_OD) * 0.5)**2 - (motor_case_ID * 0.5)**2) * rotor_top_bearing_holder_height 
                                         + np.pi * (((rotor_top_bearing_holder_ID) * 0.5)**2 - (rotor_top_bearing_holder_extrude_ID * 0.5)**2) * rotor_top_bearing_holder_extrude_thickness
                                         )* 1e-9

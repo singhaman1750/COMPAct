@@ -75,6 +75,7 @@
         "motor_case_thickness"                               : 3.5,
         "base_plate_thickness"                               : 3.5,
         "case_mounting_plate_thickness"                      : 3.5,
+        "rotor_top_bearing_holder_plate_thickness"           : null,
 
         "output_mount_hole_dia"                              : 5,
 
@@ -106,6 +107,7 @@
         "base_plate_thickness"                               : 2.5,
         "ringRadialWidthMM"                                  : 3.0,
         "ring_min_rim_tooth_heights"                         : 1.2,
-        "ring_gearbox_casing_thickness"                      : 2.0
+        "ring_gearbox_casing_thickness"                      : 2.0,
+        "rotor_top_bearing_holder_plate_thickness"           : 2.5
     }
 }
