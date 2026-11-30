@@ -23,9 +23,9 @@ Confidence:
 |---|---|---|
 | Input | 25 | 2 |
 | Optimisation | 5 | 1 |
-| Fixed | 48 | 26 |
+| Fixed | 48 | 27 |
 | Dependent | 39 | 4 |
-| **Total** | **117** | **33** |
+| **Total** | **117** | **34** |
 
 CAD variables by confidence: high 117, medium 0, low 0
 
@@ -170,11 +170,11 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 34 | `db_p_s` | formula | `dp_p_s * cos(pressure_angle_rad)` | dp_p_s, pressure_angle_rad | high | base-circle diameter |
 | 35 | `alpha_p_s` | formula | `sqrt(dp_p_s ** 2 - db_p_s ** 2) / db_p_s * 180 / pi - pressure_angle` | pressure_angle, db_p_s, dp_p_s | high | involute angle used to draw the tooth |
 | 36 | `beta_p_s` | formula | `(360 / (4 * Np_s) - alpha_p_s) * 2` | alpha_p_s, Np_s | high | tooth angle used to draw the tooth |
-| 37 | `sun_bottom_casing_bearing_ID` | lookup | `bearings_discrete(idRequiredMM=rotor_mount_hole_PCD + sun_gear_rotor_nut_wrench_size + standard_clearance_1_5mm * sun_hub_clearance_multiple)` → getBearingIDMM | rotor_mount_hole_PCD, sun_gear_rotor_nut_wrench_size, standard_clearance_1_5mm, sun_hub_clearance_multiple | high | catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its bore |
-| 38 | `sun_bottom_casing_bearing_OD` | lookup | `bearings_discrete(idRequiredMM=rotor_mount_hole_PCD + sun_gear_rotor_nut_wrench_size + standard_clearance_1_5mm * sun_hub_clearance_multiple)` → getBearingODMM | rotor_mount_hole_PCD, sun_gear_rotor_nut_wrench_size, standard_clearance_1_5mm, sun_hub_clearance_multiple | high | catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its outer diameter |
-| 39 | `sun_bottom_casing_bearing_height` | lookup | `bearings_discrete(idRequiredMM=rotor_mount_hole_PCD + sun_gear_rotor_nut_wrench_size + standard_clearance_1_5mm * sun_hub_clearance_multiple)` → getBearingWidthMM | rotor_mount_hole_PCD, sun_gear_rotor_nut_wrench_size, standard_clearance_1_5mm, sun_hub_clearance_multiple | high | catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its width |
+| 37 | `sun_bottom_casing_bearing_ID` | lookup | `bearings_discrete(idRequiredMM=rotor_mount_hole_PCD + sun_gear_rotor_nut_wrench_size + standard_clearance_1_5mm * sun_hub_clearance_multiple)` → getBearingIDMM | rotor_mount_hole_PCD, sun_gear_rotor_nut_wrench_size, standard_clearance_1_5mm, sun_hub_clearance_multiple | high | catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); in metal the lightest one within input_bearing_bore_slack_MM of the request (lightest_bearing_by_id, the same bearing on RO100); this is its bore |
+| 38 | `sun_bottom_casing_bearing_OD` | lookup | `bearings_discrete(idRequiredMM=rotor_mount_hole_PCD + sun_gear_rotor_nut_wrench_size + standard_clearance_1_5mm * sun_hub_clearance_multiple)` → getBearingODMM | rotor_mount_hole_PCD, sun_gear_rotor_nut_wrench_size, standard_clearance_1_5mm, sun_hub_clearance_multiple | high | catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); in metal the lightest one within input_bearing_bore_slack_MM of the request (lightest_bearing_by_id, the same bearing on RO100); this is its outer diameter |
+| 39 | `sun_bottom_casing_bearing_height` | lookup | `bearings_discrete(idRequiredMM=rotor_mount_hole_PCD + sun_gear_rotor_nut_wrench_size + standard_clearance_1_5mm * sun_hub_clearance_multiple)` → getBearingWidthMM | rotor_mount_hole_PCD, sun_gear_rotor_nut_wrench_size, standard_clearance_1_5mm, sun_hub_clearance_multiple | high | catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); in metal the lightest one within input_bearing_bore_slack_MM of the request (lightest_bearing_by_id, the same bearing on RO100); this is its width |
 
-## Used by the code, not written to the CAD file (33)
+## Used by the code, not written to the CAD file (34)
 
 | # | Variable | Sub-type | Source / formula | Depends on | Confidence | Why |
 |---|---|---|---|---|---|---|
@@ -211,6 +211,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 31 | `MAX_GB_DIA_MULT_FACTOR` | search bound | icpg_params.json → cpg_optimization_parameters → `MAX_GB_DIA_MULT_FACTOR` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 32 | `clearance_rotor_and_case` | clearance | icpg_params.json → cpg_3DP_design_parameters → `clearance_rotor_and_case` |  | high | radial gap from the spinning outer rotor to the motor case wall (3dp 3 mm; metal 2 mm: machined case bore concentric with the stator mount); sets the case diameter and mass |
 | 33 | `ring_min_rim_tooth_heights` | constraint constant | icpg_params.json → cpg_3DP_design_parameters → `ring_min_rim_tooth_heights` |  | high | smallest ring rim behind the teeth, in tooth heights (getRingWallMM, ringFitsConstraint); null: fixed ring wall (3dp), metal 1.2 (AGMA backup ratio) |
+| 34 | `input_bearing_bore_slack_MM` | bearing (chosen part) | icpg_params.json → cpg_3DP_design_parameters → `input_bearing_bore_slack_MM` |  | high | input (bottom-casing) bearing choice: null (3dp) the smallest bore that fits (bearings_discrete); metal 3 mm: the lightest catalogue bearing with bore within 3 mm of the request (lightest_bearing_by_id; RO80 75 x 95 x 10 -> 76.2 x 88.9 x 6.35) |
 
 ## Config blocks ICPG doesn't read
 

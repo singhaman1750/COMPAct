@@ -7,6 +7,7 @@ import math
 
 
 from CommonComponents import material, bearings_discrete, nuts_and_bolts_dimensions, motor_frameless_outrunner as motor
+from CommonComponents import lightest_bearing_by_id
 from CommonComponents import restores_stdout, cad_path
 
 
@@ -557,7 +558,14 @@ class internalcompoundPlanetaryActuator:
         sun_hub_dia_min = self.rotor_mount_hole_PCD + self.sun_gear_rotor_nut_wrench_size + self.standard_clearance_1_5mm * self.sun_hub_clearance_multiple
         
         sun_bottom_casing_bearing_ID_required  = sun_hub_dia_min #self.motor_rotor_base_ID
-        sun_bottom_casing_bearing              = bearings_discrete(sun_bottom_casing_bearing_ID_required)
+        # 3dp (slack null): the smallest bore that fits; metal: the lightest bearing whose bore is within
+        # input_bearing_bore_slack_MM of the request (a thin-section bearing instead of a heavy standard one)
+        self.input_bearing_bore_slack_MM = self.design_params.get("input_bearing_bore_slack_MM")
+        if self.input_bearing_bore_slack_MM is None:
+            sun_bottom_casing_bearing          = bearings_discrete(sun_bottom_casing_bearing_ID_required)
+        else:
+            sun_bottom_casing_bearing          = lightest_bearing_by_id(sun_bottom_casing_bearing_ID_required,
+                                                                        self.input_bearing_bore_slack_MM)
         
         # self.sun_bottom_casing_bearing_height   = self.motor.sun_bottom_casing_bearing_height
         # self.sun_bottom_casing_bearing_ID       = self.motor.sun_bottom_casing_bearing_ID

@@ -1016,7 +1016,7 @@
     "sun_hub_clearance_multiple"
    ],
    "confidence": "high",
-   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its bore"
+   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); in metal the lightest one within input_bearing_bore_slack_MM of the request (lightest_bearing_by_id, the same bearing on RO100); this is its bore"
   },
   {
    "name": "sun_bottom_casing_bearing_OD",
@@ -1037,7 +1037,7 @@
     "sun_hub_clearance_multiple"
    ],
    "confidence": "high",
-   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its outer diameter"
+   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); in metal the lightest one within input_bearing_bore_slack_MM of the request (lightest_bearing_by_id, the same bearing on RO100); this is its outer diameter"
   },
   {
    "name": "sun_bottom_casing_bearing_height",
@@ -1058,7 +1058,7 @@
     "sun_hub_clearance_multiple"
    ],
    "confidence": "high",
-   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its width"
+   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); in metal the lightest one within input_bearing_bore_slack_MM of the request (lightest_bearing_by_id, the same bearing on RO100); this is its width"
   },
   {
    "name": "sun_gear_rotor_nut_wrench_size",
@@ -2072,6 +2072,19 @@
    },
    "confidence": "high",
    "reason": "smallest ring rim behind the teeth, in tooth heights (getRingWallMM, ringFitsConstraint); null: fixed ring wall (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "input_bearing_bore_slack_MM",
+   "attr": "input_bearing_bore_slack_MM",
+   "category": "fixed",
+   "subtype": "bearing (chosen part)",
+   "source": {
+    "file": "icpg_params.json",
+    "block": "cpg_3DP_design_parameters",
+    "key": "input_bearing_bore_slack_MM"
+   },
+   "confidence": "high",
+   "reason": "input (bottom-casing) bearing choice: null (3dp) the smallest bore that fits (bearings_discrete); metal 3 mm: the lightest catalogue bearing with bore within 3 mm of the request (lightest_bearing_by_id; RO80 75 x 95 x 10 -> 76.2 x 88.9 x 6.35)"
   }
  ],
  "unused_config_blocks": [
