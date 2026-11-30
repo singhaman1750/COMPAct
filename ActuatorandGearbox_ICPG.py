@@ -575,6 +575,8 @@ class internalcompoundPlanetaryActuator:
 
         # ── Casing thickness ───────────────────────────────────────────────
         self.Motor_case_thickness                = self.design_params["Motor_case_thickness"]
+        # Radial gap from the spinning outer rotor to the case wall (3dp 3 mm = 4 x 1.5 mm across the diameter; metal 2 mm)
+        self.clearance_rotor_and_case            = self.design_params.get("clearance_rotor_and_case", self.standard_clearance_1_5mm * 2)
         self.ring_gear_thickness_mounting_casing = self.design_params["ring_gear_thickness_mounting_casing"]
 
         # ── Driver mount (legacy – to be removed later) ────────────────────
@@ -1224,7 +1226,7 @@ class internalcompoundPlanetaryActuator:
         # 6. MOTOR CASING
         # ══════════════════════════════════════════════════════════════════
         # Radii
-        r_casing_inner          = ((self.Rotor_OD + self.standard_clearance_1_5mm * 4) / 2) / 1000
+        r_casing_inner          = ((self.Rotor_OD + self.clearance_rotor_and_case * 2) / 2) / 1000
         r_casing_outer          = r_casing_inner + (self.Motor_case_thickness / 1000)
         r_casing_bearing_recess = 10 / 1000   # fixed inner radius of central bearing recess
 

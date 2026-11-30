@@ -23,9 +23,9 @@ Confidence:
 |---|---|---|
 | Input | 25 | 2 |
 | Optimisation | 5 | 1 |
-| Fixed | 48 | 24 |
+| Fixed | 48 | 25 |
 | Dependent | 39 | 4 |
-| **Total** | **117** | **31** |
+| **Total** | **117** | **32** |
 
 CAD variables by confidence: high 117, medium 0, low 0
 
@@ -174,7 +174,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 38 | `sun_bottom_casing_bearing_OD` | lookup | `bearings_discrete(idRequiredMM=rotor_mount_hole_PCD + sun_gear_rotor_nut_wrench_size + standard_clearance_1_5mm * sun_hub_clearance_multiple)` → getBearingODMM | rotor_mount_hole_PCD, sun_gear_rotor_nut_wrench_size, standard_clearance_1_5mm, sun_hub_clearance_multiple | high | catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its outer diameter |
 | 39 | `sun_bottom_casing_bearing_height` | lookup | `bearings_discrete(idRequiredMM=rotor_mount_hole_PCD + sun_gear_rotor_nut_wrench_size + standard_clearance_1_5mm * sun_hub_clearance_multiple)` → getBearingWidthMM | rotor_mount_hole_PCD, sun_gear_rotor_nut_wrench_size, standard_clearance_1_5mm, sun_hub_clearance_multiple | high | catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its width |
 
-## Used by the code, not written to the CAD file (31)
+## Used by the code, not written to the CAD file (32)
 
 | # | Variable | Sub-type | Source / formula | Depends on | Confidence | Why |
 |---|---|---|---|---|---|---|
@@ -209,6 +209,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 29 | `NUM_TEETH_SUN_MIN` | search bound | icpg_params.json → cpg_optimization_parameters → `NUM_TEETH_SUN_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 30 | `NUM_TEETH_PLANET_MIN` | search bound | icpg_params.json → cpg_optimization_parameters → `NUM_TEETH_PLANET_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 31 | `MAX_GB_DIA_MULT_FACTOR` | search bound | icpg_params.json → cpg_optimization_parameters → `MAX_GB_DIA_MULT_FACTOR` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 32 | `clearance_rotor_and_case` | clearance | icpg_params.json → cpg_3DP_design_parameters → `clearance_rotor_and_case` |  | high | radial gap from the spinning outer rotor to the motor case wall (3dp 3 mm; metal 2 mm: machined case bore concentric with the stator mount); sets the case diameter and mass |
 
 ## Config blocks ICPG doesn't read
 

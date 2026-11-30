@@ -2046,6 +2046,19 @@
    },
    "confidence": "high",
    "reason": "optimiser setting: limits of the search, not a part dimension"
+  },
+  {
+   "name": "clearance_rotor_and_case",
+   "attr": "clearance_rotor_and_case",
+   "category": "fixed",
+   "subtype": "clearance",
+   "source": {
+    "file": "icpg_params.json",
+    "block": "cpg_3DP_design_parameters",
+    "key": "clearance_rotor_and_case"
+   },
+   "confidence": "high",
+   "reason": "radial gap from the spinning outer rotor to the motor case wall (3dp 3 mm; metal 2 mm: machined case bore concentric with the stator mount); sets the case diameter and mass"
   }
  ],
  "unused_config_blocks": [
