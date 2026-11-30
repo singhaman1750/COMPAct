@@ -1529,8 +1529,11 @@ class internalsingleStagePlanetaryActuator:
         bearing_holding_structure_height = self.bearing_step_width + self.output_bearing_width - (self.motor_case_thickness - self.bearing_step_width)
 
         ring_gear_volume                 = np.pi * (((ring_OD*0.5)**2) - ((ring_ID)*0.5)**2) * ringFwUsedMM * 1e-9
-        bearing_holding_structure_volume = np.pi * (((bearing_holding_structure_OD*0.5)**2) - 
-                                                    ((bearing_holding_structure_ID*0.5)**2)) * bearing_holding_structure_height * 1e-9
+        # Clamped at 0 (bug B1): on the smaller motors the output bearing's OD is larger than the holder's bore
+        # (RO80: a 50 mm bearing in a 49 mm bore), which gave a negative volume. Where that bearing really sits
+        # (in the case top plate?) needs a CAD check.
+        bearing_holding_structure_volume = max(0.0, np.pi * (((bearing_holding_structure_OD*0.5)**2) - 
+                                                    ((bearing_holding_structure_ID*0.5)**2)) * bearing_holding_structure_height * 1e-9)
         ring_stator_structure_volume     = np.pi * (((ring_stator_OD*0.5)**2) - 
                                                     ((ring_stator_ID*0.5)**2)) * ring_stator_height * 1e-9
         ring_hub_volume                  = np.pi * (((ring_hub_OD*0.5)**2) - ((ring_hub_ID)*0.5)**2) * ring_hub_thickness * 1e-9

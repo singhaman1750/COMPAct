@@ -154,3 +154,25 @@ def test_inside_metal_input_bearing_seat_ring():
 
 def test_inside_3dp_input_bearing_seat_is_solid():
     assert build("isspg_inside", "3dp").input_bearing_seat_wall_mm is None
+
+
+# ---- B1 (both modes): the output-bearing holder's volume is never negative ------------------------
+@pytest.mark.parametrize("gb", TYPES)
+@pytest.mark.parametrize("material", ["3dp", "metal"])
+def test_output_bearing_holder_is_not_negative_ro80(gb, material):
+    # RO80: a 40 x 50 mm output bearing in a 49 mm holder bore; the holder counts nothing (it was negative), so the
+    # ring piece is the ring out to the stator bore + the stator tube + the ring hub
+    a = build(gb, material, motor="RO80", design=(23, 34, 91, 0.5, 3))
+    assert a.stator_ID - 2 * a.ring_stator_case_thickness < a.output_bearing_OD
+    g = a.planetaryGearbox
+    pcd = g.Nr * g.module
+    ring_fw = g.fwRingMM + (a.clearance_planet if gb == "isspg_compact" else 0)
+    ring_and_tube = (math.pi / 4 * (a.stator_ID ** 2 - pcd ** 2) * ring_fw
+                     + math.pi / 4 * (a.stator_ID ** 2 - (a.stator_ID - 2 * a.ring_stator_case_thickness) ** 2)
+                     * (a.motor_height - a.fw_s_used if gb == "isspg_inside" else
+                        a.motor_height - (g.fwPlanetMM + a.sec_carrier_thickness + a.clearance_planet))
+                     + math.pi / 4 * ((a.stator_hole_PCD + 2 * a.ring_hub_offset_stator_hole_PCD) ** 2
+                                      - (a.stator_ID - 2 * a.ring_stator_case_thickness) ** 2) * a.ring_hub_thickness)
+    housing = a.ring_mass - a.ring_gear_steel_mass
+    steel_vol = a.ring_gear_steel_mass / g.densityGears
+    assert housing == pytest.approx((ring_and_tube * 1e-9 - steel_vol) * g.densityStructure, rel=1e-9)
