@@ -63,3 +63,31 @@ def test_bearing_masses_are_the_chosen_bearings(gb, material):
     assert a.sun2_bearing_mass == a.sun2_bearing_mass_selected
     if gb == "isspg_inside":
         assert a.input_bearing_mass == a.input_bearing_mass_selected
+
+
+# ---- M1 option C1: one MR128 (8 x 12 x 3.5 mm) per planet, rim check -------------------------------
+@pytest.mark.parametrize("gb", TYPES)
+@pytest.mark.parametrize("material, per_planet, min_width", [("3dp", 2, 8.0), ("metal", 1, 3.5)])
+def test_planet_bearings_and_smallest_width(gb, material, per_planet, min_width):
+    a = build(gb, material, motor="RO80", design=(23, 34, 91, 0.5, 3))
+    assert a.planet_bearings_per_planet == per_planet
+    assert a.planet_bearing_combined_mass == pytest.approx(3 * per_planet * 0.001)
+    assert a.planetaryGearbox.fwPlanetMM >= min_width
+    if material == "metal":
+        assert a.planetaryGearbox.fwPlanetMM < 8.0          # RO80: the 3.6 mm stress width, below the two-bearing floor
+
+
+@pytest.mark.parametrize("gb", TYPES)
+@pytest.mark.parametrize("Np, holds", [(32, True), (31, False)])
+def test_metal_planets_must_hold_their_bearing(gb, Np, holds):
+    # root circle 0.5 x (Np - 2.5) >= 12 mm bearing + 2 x 1.2 x 2.25 x 0.5 mm rim (14.7 mm)
+    g = build(gb, "metal").planetaryGearbox
+    g.setNp(Np)
+    assert g.planetHoldsBearingConstraint() is holds
+
+
+@pytest.mark.parametrize("gb", TYPES)
+def test_3dp_planet_rims_are_not_checked(gb):
+    g = build(gb, "3dp").planetaryGearbox
+    g.setNp(28)
+    assert g.planetHoldsBearingConstraint()

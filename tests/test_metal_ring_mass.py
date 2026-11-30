@@ -636,8 +636,9 @@ def test_indspg_metal_optimum_gets_lighter():
 # ISSPG metal steps (docs/metal_isspg_mass.md), compact / inside: 1,702 / 1,782 g; M2 gap 2 mm 1,686 / 1,749 g;
 # M4 case 2 mm 1,634 / 1,697 g; M3 secondary carrier 3 mm 1,641 / 1,704 g (the ring hub is at its minimum, so
 # the 3.4 mm go into a thicker solid middle carrier plate); X5 carrier fill as a 3 mm tube 1,613 / 1,685 g;
-# X1 middle carrier minimum 4 mm 1,606 / 1,678 g
-ISSPG_METAL = {"isspg_compact": 1.6058, "isspg_inside": 1.6781}
+# X1 middle carrier minimum 4 mm 1,606 / 1,678 g; M1 one MR128 per planet 1,612 / 1,684 g (10 mm stress-set
+# planets lose one pocket)
+ISSPG_METAL = {"isspg_compact": 1.6122, "isspg_inside": 1.6845}
 ISSPG_METAL_DESIGN = (24, 54, 132, 0.5, 3)
 
 

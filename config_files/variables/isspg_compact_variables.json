@@ -1372,7 +1372,7 @@
    "attr": "fw_s_calc",
    "category": "dependent",
    "subtype": "stress rule",
-   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < 2 x planet_bearing_width + planet_bearing_gap, the planet and ring width is raised to that value; then the gears must fit the stator height less gear_axial_margin_mm: when the ring is wider than that, all three widths are scaled by (stator_height - gear_axial_margin_mm) / ring width, so the capped gears carry the same fraction of the torque; fw_s_calc = b (scaled)",
+   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < planet_bearings_per_planet x planet_bearing_width + (planet_bearings_per_planet - 1) x planet_bearing_gap (3dp 8 mm, metal 3.5 mm), the planet and ring width is raised to that value; then the gears must fit the stator height less gear_axial_margin_mm: when the ring is wider than that, all three widths are scaled by (stator_height - gear_axial_margin_mm) / ring width, so the capped gears carry the same fraction of the torque; fw_s_calc = b (scaled)",
    "depends_on": [
     "module",
     "Ns",
@@ -1450,7 +1450,7 @@
    "attr": "fw_p",
    "category": "dependent",
    "subtype": "stress rule",
-   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < 2 x planet_bearing_width + planet_bearing_gap, the planet and ring width is raised to that value; then the gears must fit the stator height less gear_axial_margin_mm: when the ring is wider than that, all three widths are scaled by (stator_height - gear_axial_margin_mm) / ring width, so the capped gears carry the same fraction of the torque; fw_p = b (scaled)",
+   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < planet_bearings_per_planet x planet_bearing_width + (planet_bearings_per_planet - 1) x planet_bearing_gap (3dp 8 mm, metal 3.5 mm), the planet and ring width is raised to that value; then the gears must fit the stator height less gear_axial_margin_mm: when the ring is wider than that, all three widths are scaled by (stator_height - gear_axial_margin_mm) / ring width, so the capped gears carry the same fraction of the torque; fw_p = b (scaled)",
    "depends_on": [
     "module",
     "Ns",
@@ -1528,7 +1528,7 @@
    "attr": "fw_r",
    "category": "dependent",
    "subtype": "stress rule",
-   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < 2 x planet_bearing_width + planet_bearing_gap, the planet and ring width is raised to that value; then the gears must fit the stator height less gear_axial_margin_mm: when the ring is wider than that, all three widths are scaled by (stator_height - gear_axial_margin_mm) / ring width, so the capped gears carry the same fraction of the torque; fw_r = b (scaled)",
+   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < planet_bearings_per_planet x planet_bearing_width + (planet_bearings_per_planet - 1) x planet_bearing_gap (3dp 8 mm, metal 3.5 mm), the planet and ring width is raised to that value; then the gears must fit the stator height less gear_axial_margin_mm: when the ring is wider than that, all three widths are scaled by (stator_height - gear_axial_margin_mm) / ring width, so the capped gears carry the same fraction of the torque; fw_r = b (scaled)",
    "depends_on": [
     "module",
     "Ns",
@@ -2220,7 +2220,45 @@
     "key": "planet_bearing_gap"
    },
    "confidence": "high",
-   "reason": "axial gap between the two planet bearings (one in each planet gear); with the bearing width it sets the smallest planet and ring width"
+   "reason": "axial gap between the two planet bearings (3dp; metal has one per planet, so no gap); with the bearing width it sets the smallest planet and ring width"
+  },
+  {
+   "name": "planet_bearings_per_planet",
+   "attr": "planet_bearings_per_planet",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "isspg_params.json",
+    "block": "isspg_3DP_design_parameters",
+    "key": "planet_bearings_per_planet"
+   },
+   "confidence": "high",
+   "reason": "bearings inside each planet (3dp 2; metal 1 MR128, 8 x 12 x 3.5 mm: the 688 leaves no RO80 design); sets the smallest planet (and ring) face width, the bearing pockets and the bearing count in the mass"
+  },
+  {
+   "name": "planet_bearing_mass_kg",
+   "attr": "planet_bearing_mass_kg",
+   "category": "fixed",
+   "subtype": "bearing (chosen part)",
+   "source": {
+    "file": "isspg_params.json",
+    "block": "isspg_3DP_design_parameters",
+    "key": "planet_bearing_mass_kg"
+   },
+   "confidence": "high",
+   "reason": "mass of one planet bearing (3dp 1 g; metal 1 g, an MR128)"
+  },
+  {
+   "name": "planet_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "isspg_params.json",
+    "block": "isspg_3DP_design_parameters",
+    "key": "planet_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest planet rim round its bearing, in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio)"
   },
   {
    "name": "carrier_thickness_mid_min",

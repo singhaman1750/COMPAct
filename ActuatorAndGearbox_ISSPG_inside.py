@@ -65,12 +65,25 @@ class internalsingleStagePlanetaryGearbox:
         
         self.sCarrierExtrusionDiaMM       =  design_params["sCarrierExtrusionDiaMM"]       # 8.0 # mm
         self.sCarrierExtrusionClearanceMM =  design_params["sCarrierExtrusionClearanceMM"] # 1.0 # mm
+
+        # Planet rim round its bearing, in tooth heights (2.25 x module); None: not checked (3dp).
+        self.planet_min_rim_tooth_heights = design_params.get("planet_min_rim_tooth_heights")
+        self.planet_bearing_OD            = design_params.get("planet_bearing_OD")
     
     #------------------------------------
     # Constraints
     #------------------------------------
     def geometricConstraint(self):
         return (self.Ns + 2*self.Np == self.Nr) 
+
+    # The planet's root circle must hold its bearing with a rim of planet_min_rim_tooth_heights
+    # tooth heights (AGMA backup ratio), as in SSPG; None (3dp): not checked.
+    def planetHoldsBearingConstraint(self):
+        if self.planet_min_rim_tooth_heights is None:
+            return True
+        planet_root_dia = self.module * (self.Np - 2.5)
+        min_rim         = self.planet_min_rim_tooth_heights * 2.25 * self.module
+        return planet_root_dia >= self.planet_bearing_OD + 2 * min_rim
     
     def meshingConstraint(self):
         return ((self.Ns + self.Nr) % self.numPlanet == 0)
@@ -571,6 +584,8 @@ class internalsingleStagePlanetaryActuator:
         self.loose_clearance_3DP                        = self.design_params["loose_clearance_3DP"]
         self.bearing_step_width                         = self.design_params["bearing_step_width"] # 2
         self.planet_bearing_gap                         = self.design_params["planet_bearing_gap"] # 1.0
+        self.planet_bearings_per_planet                 = self.design_params.get("planet_bearings_per_planet", 2) # 3dp 2
+        self.planet_bearing_mass_kg                     = self.design_params.get("planet_bearing_mass_kg", 0.001) # 3dp 0.001
         self.carrier_thickness_mid_min                  = self.design_params["carrier_thickness_mid_min"] # 6
         self.carrier_fill_wall_mm                       = self.design_params.get("carrier_fill_wall_mm") # None (3dp): solid fill
         self.ring_hub_thickness_min                     = self.design_params["ring_hub_thickness_min"] # 3
@@ -630,7 +645,7 @@ class internalsingleStagePlanetaryActuator:
         self.planet_shaft_step_offset = self.design_params["planet_shaft_step_offset"] # 1  
         self.planet_bearing_OD        = self.design_params["planet_bearing_OD"] # 12 
         self.planet_bearing_width     = self.design_params["planet_bearing_width"] # 3.5
-        self.planet_bearing_ID        = self.design_params["planet_bearing_ID"] # 4
+        self.planet_bearing_ID        = self.design_params["planet_bearing_ID"] # 8
 
         # --- carrier dimensions ---
         self.carrier_trapezoidal_support_sun_offset                        = self.design_params["carrier_trapezoidal_support_sun_offset"] # 5
@@ -1200,8 +1215,11 @@ class internalsingleStagePlanetaryActuator:
 
 
         #------------- Contraint in planet to accomodate its bearings------------------------------------------
-        if (bMin_planet_mit * 1000 < (self.planet_bearing_width*2 + self.planet_bearing_gap)) : 
-            bMin_planet_mit = (self.planet_bearing_width*2 + self.planet_bearing_gap) / 1000
+        # The planet holds its bearings side by side: n x width + (n - 1) x gap (3dp: 2 x 3.5 + 1 = 8 mm)
+        n_b = self.planet_bearings_per_planet
+        bearings_width = self.planet_bearing_width * n_b + self.planet_bearing_gap * (n_b - 1)
+        if (bMin_planet_mit * 1000 < bearings_width) : 
+            bMin_planet_mit = bearings_width / 1000
             bMin_ring_mit = bMin_planet_mit # FT on both are same
 
         bMin_sun_mitMM    = bMin_sun_mit    * 1000
@@ -1540,7 +1558,7 @@ class internalsingleStagePlanetaryActuator:
         planet_gear_volume = (np.pi * ((DiaPlanetMM*0.5)**2) * planetFwMM) * 1e-9
         planet_bearing_strcuture_volume = np.pi * ((planet_bearing_structure_OD*0.5) ** 2) * planet_bearing_structure_thickness * 1e-9
 
-        planet_volume = planet_gear_volume - 2*planet_bearing_strcuture_volume
+        planet_volume = planet_gear_volume - self.planet_bearings_per_planet*planet_bearing_strcuture_volume
         planet_mass   = planet_volume * density_gears * numPlanet
 
         #----------------------------------
@@ -1661,8 +1679,8 @@ class internalsingleStagePlanetaryActuator:
         #--------------------------------------
         # Mass: sspg_planet_bearing
         #--------------------------------------
-        planet_bearing_mass          = 1 * 0.001 # kg
-        planet_bearing_num           = numPlanet * 2
+        planet_bearing_mass          = self.planet_bearing_mass_kg # kg; 3dp 1 g, metal one MR128 (8 x 12 x 3.5 mm)
+        planet_bearing_num           = numPlanet * self.planet_bearings_per_planet
         planet_bearing_combined_mass = planet_bearing_mass * planet_bearing_num
 
         #--------------------------------------
@@ -2006,6 +2024,7 @@ class optimizationInternalSingleStageActuator:
                                     if (Actuator.planetaryGearbox.geometricConstraint() and 
                                         Actuator.planetaryGearbox.meshingConstraint() and 
                                         Actuator.planetaryGearbox.noPlanetInterferenceConstraint() and
+                                        Actuator.planetaryGearbox.planetHoldsBearingConstraint() and
                                         Actuator.maxRingGearOD() and
                                         Actuator.SecCarrierODConstraint()
                                         ):
@@ -2153,7 +2172,8 @@ class optimizationInternalSingleStageActuator:
                                         self.cntrBeforeCons += 1
                                         if (Actuator.planetaryGearbox.geometricConstraint() and 
                                             Actuator.planetaryGearbox.meshingConstraint() and 
-                                            Actuator.planetaryGearbox.noPlanetInterferenceConstraint()):
+                                            Actuator.planetaryGearbox.noPlanetInterferenceConstraint() and
+                                            Actuator.planetaryGearbox.planetHoldsBearingConstraint()):
 
                                             self.totalFeasibleGearboxes += 1
                                             if (Actuator.planetaryGearbox.gearRatio() >= self.gearRatioIter):

@@ -110,14 +110,15 @@ def test_stator_height_cap_comes_from_the_config(monkeypatch, tmp_path, gb):
 
 @pytest.mark.parametrize("gb", TYPES)
 def test_planet_bearing_gap_comes_from_the_config(monkeypatch, tmp_path, gb):
-    """planet_bearing_gap (config) sets the smallest planet and ring width: two bearings and the gap. On the metal
-    golden design the gears are 10.0 mm wide; a 12 mm gap (minimum 2 x 3.5 + 12 = 19 mm) raises the planet and the
-    ring to 19.0, leaves fw_s_calc alone and changes nothing outside the downstream chain."""
+    """planet_bearing_gap (config) sets the smallest planet and ring width with the bearings: n x width + (n - 1) x
+    gap. On the metal golden design the gears are 10.0 mm wide; metal has one bearing per planet (no gap), so the
+    second run puts two 3.5 mm bearings and a 12 mm gap in (minimum 2 x 3.5 + 12 = 19 mm), which raises the planet
+    and the ring to 19.0, leaves fw_s_calc alone and changes nothing outside the downstream chain."""
     def run(gap, folder):
         folder.mkdir()
         actuator, _, _, onshape = design(monkeypatch, folder, gb, f"{gb}__RO100__6.5__metal")
         if gap is not None:
-            onshape = rerun(actuator, folder, gb, planet_bearing_gap=gap).items()
+            onshape = rerun(actuator, folder, gb, planet_bearings_per_planet=2, planet_bearing_gap=gap).items()
         return {n: float(x) for n, x in onshape}
 
     base, more = run(None, tmp_path / "a"), run(12.0, tmp_path / "b")
