@@ -48,7 +48,7 @@ def test_alias_names_equal_the_name_they_repeat(monkeypatch, tmp_path, name):
     _, _, _, onshape = design(monkeypatch, tmp_path, name)
     v = {n: x for n, x in onshape}
     aliases = [e for e in CAD if "alias_of" in e]
-    assert len(aliases) == 43
+    assert len(aliases) == 42
     for e in aliases:
         first = BY_NAME[e["alias_of"]]
         assert "alias_of" not in first, e["name"]

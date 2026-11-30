@@ -17,7 +17,8 @@ from test_fresh_design_state import set_design
 GOLDEN_DESIGN = ((20, 28, 76, 0.5, 3), (24, 26, 76, 0.9, 4))
 # M1 1437.1 g; M4 (2 mm case wall and plates) 1312.1 g
 # M3 (3 mm secondary carriers and sun hub) 1280.6 g
-GOLDEN_G = 1280.6
+# M7 (ring walls from the rim rule, at least 3 mm) 1276.5 g
+GOLDEN_G = 1276.5
 
 
 def build(material, design=GOLDEN_DESIGN):
