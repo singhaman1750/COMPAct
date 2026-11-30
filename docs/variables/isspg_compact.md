@@ -103,7 +103,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 16 | `sun_central_bolt_dia` | fastener size | isspg_params.json → isspg_3DP_design_parameters → `sun_central_bolt_dia` |  | high | constant from the ISSPG 3DP design parameters |
 | 17 | `case_mounting_surface_height` | wall thickness | isspg_params.json → isspg_3DP_design_parameters → `case_mounting_surface_height` |  | high | constant from the ISSPG 3DP design parameters |
 | 18 | `case_mounting_hole_dia` | fastener size | isspg_params.json → isspg_3DP_design_parameters → `case_mounting_hole_dia` |  | high | constant from the ISSPG 3DP design parameters |
-| 19 | `motor_case_thickness` | wall thickness | isspg_params.json → isspg_3DP_design_parameters → `motor_case_thickness` |  | high | constant from the ISSPG 3DP design parameters |
+| 19 | `motor_case_thickness` | wall thickness | isspg_params.json → isspg_3DP_design_parameters → `motor_case_thickness` |  | high | motor case side wall, top plate and bottom plate (3dp 2.5 mm; metal 2 mm: machined aluminium, as SSPG's wall and INDSPG's plates); also enters the ring hub, the output-bearing holder and the actuator width |
 | 20 | `output_mount_hole_dia` | fastener size | isspg_params.json → isspg_3DP_design_parameters → `output_mount_hole_dia` |  | high | constant from the ISSPG 3DP design parameters |
 | 21 | `motor_case_OD_base_to_chamfer` | feature size | isspg_params.json → isspg_3DP_design_parameters → `motor_case_OD_base_to_chamfer` |  | high | constant from the ISSPG 3DP design parameters |
 | 22 | `pattern_offset_from_motor_case_OD_base` | feature size | isspg_params.json → isspg_3DP_design_parameters → `pattern_offset_from_motor_case_OD_base` |  | high | constant from the ISSPG 3DP design parameters |

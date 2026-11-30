@@ -329,7 +329,7 @@
     "key": "motor_case_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the ISSPG 3DP design parameters"
+   "reason": "motor case side wall, top plate and bottom plate (3dp 2.5 mm; metal 2 mm: machined aluminium, as SSPG's wall and INDSPG's plates); also enters the ring hub, the output-bearing holder and the actuator width"
   },
   {
    "name": "output_mount_hole_dia",
