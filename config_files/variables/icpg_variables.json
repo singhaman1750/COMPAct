@@ -1841,7 +1841,7 @@
     "key": "ringRadialWidthMM"
    },
    "confidence": "high",
-   "reason": "read by the code but not written to the CAD file"
+   "reason": "ring wall from the pitch circle, read by the code but not written to the CAD file (3dp 5 mm fixed; metal at least 3 mm, more for large modules: getRingWallMM); sets the steel ring's mass and, in metal, the ring-fits check"
   },
   {
    "name": "planetMinDistanceMM",
@@ -2059,6 +2059,19 @@
    },
    "confidence": "high",
    "reason": "radial gap from the spinning outer rotor to the motor case wall (3dp 3 mm; metal 2 mm: machined case bore concentric with the stator mount); sets the case diameter and mass"
+  },
+  {
+   "name": "ring_min_rim_tooth_heights",
+   "attr": "ring_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "icpg_params.json",
+    "block": "cpg_3DP_design_parameters",
+    "key": "ring_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest ring rim behind the teeth, in tooth heights (getRingWallMM, ringFitsConstraint); null: fixed ring wall (3dp), metal 1.2 (AGMA backup ratio)"
   }
  ],
  "unused_config_blocks": [

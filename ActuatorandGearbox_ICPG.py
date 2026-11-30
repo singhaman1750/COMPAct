@@ -67,6 +67,8 @@ class internalcompoundPlanetaryGearbox:
         self.planetMinDistanceMM          = design_parameters["planetMinDistanceMM"]
         self.sCarrierExtrusionDiaMM       = design_parameters["sCarrierExtrusionDiaMM"]
         self.sCarrierExtrusionClearanceMM = design_parameters["sCarrierExtrusionClearanceMM"]
+        # Ring rim behind the teeth, in tooth heights; None: fixed ringRadialWidthMM (see getRingWallMM)
+        self.ring_min_rim_tooth_heights   = design_parameters.get("ring_min_rim_tooth_heights")
 
     # ── Constraint checks ──────────────────────────────────────────────────
     def geometricConstraint(self):
@@ -74,6 +76,15 @@ class internalcompoundPlanetaryGearbox:
 
     def meshingConstraint(self):
         return ((self.Ns % self.numPlanet == 0) and (self.Nr % self.numPlanet == 0))
+
+    # Ring wall from the pitch circle: the dedendum (1.25 x small module) plus a rim of
+    # ring_min_rim_tooth_heights tooth heights (AGMA backup ratio), at least ringRadialWidthMM, as in
+    # CPG. None (3dp): the fixed ringRadialWidthMM.
+    def getRingWallMM(self):
+        if self.ring_min_rim_tooth_heights is None:
+            return self.ringRadialWidthMM
+        min_wall = 1.25 * self.moduleSmall + self.ring_min_rim_tooth_heights * 2.25 * self.moduleSmall
+        return max(self.ringRadialWidthMM, min_wall)
 
     def noPlanetInterferenceConstraint_old(self):
         return 2*(self.Ns + self.NpBig)*self.moduleBig*np.sin(np.pi/self.numPlanet) >= 2*self.moduleBig*self.NpBig + self.planetMinDistanceMM
@@ -314,7 +325,7 @@ class internalcompoundPlanetaryGearbox:
 
     def getOuterRadiusRingM(self):
         ringPCRadiusMM = (self.Nr * self.moduleSmall) / 2
-        return (ringPCRadiusMM + self.ringRadialWidthMM) / 1000.0
+        return (ringPCRadiusMM + self.getRingWallMM()) / 1000.0
 
     def getCarrierRadiusM(self):
         return (((self.Ns + self.NpBig + self.NpBig/2) / 2) * self.moduleBig) / 1000.0
@@ -415,10 +426,21 @@ class internalcompoundPlanetaryActuator:
                          + self.internalcompoundPlanetaryGearbox.fwPlanetSmallMM)
         return massActuator - 2 * effActuator + 0.2 * widthActuator
 
+    # The ring, with its real wall (getRingWallMM), stays inside the stator bore: the max-diameter rule
+    # limits only the big-planet envelope, so the ring can reach past it (ISSUES.md, ICPG bug 1). Only
+    # checked when the wall grows with the module (metal); 3dp keeps today's designs.
+    def ringFitsConstraint(self):
+        gb = self.internalcompoundPlanetaryGearbox
+        if gb.ring_min_rim_tooth_heights is None:
+            return True
+        return gb.Nr * gb.moduleSmall + 2 * gb.getRingWallMM() <= self.motor.getStatorIDMM()
+
     # ══════════════════════════════════════════════════════════════════════
     # setVariables – pulls all parameters into self for downstream use
     # ══════════════════════════════════════════════════════════════════════
     def setVariables(self):
+        # Ring wall (mass): the fixed ringRadialWidthMM in 3dp; in metal it grows with the small module
+        self.ringRadialWidthMM = self.internalcompoundPlanetaryGearbox.getRingWallMM()
 
         # ── Optimisation: gear tooth counts ───────────────────────────────
         self.Ns         = self.internalcompoundPlanetaryGearbox.Ns
@@ -1646,7 +1668,8 @@ class optimizationInternalCompoundPlanetaryActuator:
 
                                             if (gb.geometricConstraint()
                                                     and gb.meshingConstraint()
-                                                    and gb.noPlanetInterferenceConstraint()):
+                                                    and gb.noPlanetInterferenceConstraint()
+                                                    and Actuator.ringFitsConstraint()):
                                                 self.totalFeasibleGearboxes += 1
 
                                                 if (gb.gearRatio() >= self.gearRatioIter - 1e-6
@@ -1797,7 +1820,8 @@ class optimizationInternalCompoundPlanetaryActuator:
 
                                             if (gb.geometricConstraint()
                                                     and gb.meshingConstraint()
-                                                    and gb.noPlanetInterferenceConstraint()):
+                                                    and gb.noPlanetInterferenceConstraint()
+                                                    and Actuator.ringFitsConstraint()):
                                                 self.totalFeasibleGearboxes += 1
 
                                                 if (gb.gearRatio() >= self.gearRatioIter

@@ -34,6 +34,7 @@
     },
     "cpg_3DP_design_parameters":{
         "ringRadialWidthMM"                                      : 5.0,
+        "ring_min_rim_tooth_heights"                             : null,
         "planetMinDistanceMM"                                    : 5.0,
         "sCarrierExtrusionDiaMM"                                 : 8.0,
         "sCarrierExtrusionClearanceMM"                           : 1.0,
@@ -108,7 +109,9 @@
         "clearance_rotor_and_case"                               : 2,
         "sec_carrier_thickness"                                  : 3,
         "sun_coupler_hub_thickness"                              : 4,
-        "Motor_case_thickness"                                   : 2
+        "Motor_case_thickness"                                   : 2,
+        "ringRadialWidthMM"                                      : 3.0,
+        "ring_min_rim_tooth_heights"                             : 1.2
     }
 }
 
