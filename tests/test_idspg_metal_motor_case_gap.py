@@ -30,10 +30,10 @@ def test_a_smaller_gap_makes_the_case_lighter():
 def test_stage2_ring_must_fit_inside_the_case(material):
     a = build(material)
     s2 = a.internaldoubleStagePlanetaryGearbox.Stage2
-    assert a.ringFitsConstraint()
-    wall = a.design_params["ring_radial_thickness"]
+    assert a.ringFitsConstraint(2)
+    wall = 5 if material == "3dp" else 3.95                        # the stage-2 wall at module 1.0 (M7)
     s2.setModule(1.0)
     s2.setNs(20), s2.setNp(int((a.getCaseODMM() - 2 * wall - 20) // 2) + 1)    # ring PCD just past the limit
     s2.Nr = s2.Ns + 2 * s2.Np
     assert s2.Nr * s2.module + 2 * wall > a.getCaseODMM()
-    assert not a.ringFitsConstraint()
+    assert not a.ringFitsConstraint(2)

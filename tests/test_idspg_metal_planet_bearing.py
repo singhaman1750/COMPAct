@@ -17,9 +17,10 @@ from test_fresh_design_state import set_design
 
 # RO100 20:1 metal golden optimum, per stage: Ns, Np, Nr, module, planets. After M1-M3 it was
 # 29/46/121 m0.5 x 3 + 30/28/86 m1.3 x 4 (2,408.2 g after M1, 2,390.2 g after M2, 2,304.3 g after M3);
-# from M4 (2 mm case wall: that stage-2 ring no longer fits the case) the set below.
-GOLDEN_DESIGN = ((18, 36, 90, 0.7, 3), (57, 38, 133, 0.8, 5))
-GOLDEN_G = 2098.2   # 2,224.9 g after M4a; 2,139.2 g after M4b; 3 mm top plate (X1)
+# from M4 (2 mm case wall: that stage-2 ring no longer fits the case) 18/36/90 m0.7 x 3 + 57/38/133 m0.8 x 5
+# (2,224.9 g after M4a, 2,139.2 g after M4b, 2,098.2 g after X1); from M7 (ring walls) the set below.
+GOLDEN_DESIGN = ((22, 44, 110, 0.6, 3), (57, 38, 133, 0.8, 5))
+GOLDEN_G = 2045.5
 
 
 def build(material, design=GOLDEN_DESIGN):

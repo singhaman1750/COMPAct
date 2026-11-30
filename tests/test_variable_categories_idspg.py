@@ -38,12 +38,13 @@ def test_shared_rules_reach_idspg():
 
 @pytest.mark.parametrize("name", GEARBOXES[GB].golden())
 def test_alias_names_equal_the_name_they_repeat(monkeypatch, tmp_path, name):
-    """36 names are written twice (a1_X and a2_X1, a1_X2 and a2_X, or a1_X and a2_X): the second is 'alias_of' the first, has
-    the same value in the file and the same classification."""
+    """35 names are written twice (a1_X and a2_X1, a1_X2 and a2_X, or a1_X and a2_X): the second is 'alias_of' the first, has
+    the same value in the file and the same classification. a2_ring_radial_thickness is no longer one of them: each stage
+    has its own ring wall (M7)."""
     _, _, _, onshape = design(monkeypatch, tmp_path, name)
     v = {n: x for n, x in onshape}
     aliases = [e for e in CAD if "alias_of" in e]
-    assert len(aliases) == 36
+    assert len(aliases) == 35
     for e in aliases:
         first = BY_NAME[e["alias_of"]]
         assert "alias_of" not in first, e["name"]
