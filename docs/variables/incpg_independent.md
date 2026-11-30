@@ -23,9 +23,9 @@ Confidence:
 |---|---|---|
 | Input | 21 | 2 |
 | Optimisation | 5 | 1 |
-| Fixed | 57 | 21 |
+| Fixed | 57 | 22 |
 | Dependent | 55 | 3 |
-| **Total** | **138** | **27** |
+| **Total** | **138** | **28** |
 
 CAD variables by confidence: high 138, medium 0, low 0
 
@@ -132,7 +132,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 53 | `magnet_pattern_bulge_dia` | feature size | incpg_independent_params.json → incpg_3DP_design_parameters → `magnet_pattern_bulge_dia` |  | high | constant from the INCPG 3DP design parameters |
 | 54 | `magnet_pattern_bulge_number` | feature size | incpg_independent_params.json → incpg_3DP_design_parameters → `magnet_pattern_bulge_number` |  | high | constant from the INCPG 3DP design parameters |
 | 55 | `magnet_mount_height` | feature size | incpg_independent_params.json → incpg_3DP_design_parameters → `magnet_mount_height` |  | high | constant from the INCPG 3DP design parameters |
-| 56 | `ring_radial_width` | constraint constant | incpg_independent_params.json → incpg_3DP_design_parameters → `ringRadialWidthMM` |  | high | ring wall: the config's ringRadialWidthMM (also used by the gearbox class and the mass code) |
+| 56 | `ring_radial_width` | constraint constant | incpg_independent_params.json → incpg_3DP_design_parameters → `ringRadialWidthMM` |  | high | ring wall: the config's ringRadialWidthMM (3dp 3 mm, measured in the mass model from pitch + module, so 3.3 mm from the pitch circle at module 0.6; metal at least 3 mm from the pitch circle, see ring_min_rim_tooth_heights); also used by the gearbox class (getRingWallMM) and the mass code |
 | 57 | `ring_gearbox_casing_thickness` | wall thickness | incpg_independent_params.json → incpg_3DP_design_parameters → `ring_gearbox_casing_thickness` |  | high | constant from the INCPG 3DP design parameters |
 
 ## Dependent (55)
@@ -195,7 +195,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 54 | `case_mounting_hole_shift` | formula | `case_mounting_hole_dia / 2` | case_mounting_hole_dia | high | how far the case bolt circle sits outside the case wall: half the bolt hole, less the configured overlap |
 | 55 | `fw_s_used` | formula | `bearing_step_width + rotor_top_bearing_width - sun_coupler_hub_thickness + bearing_step_width + standard_clearance_1_5mm + sec_carrier_thickness + clearance_planet + fw_p_b + fw_p_s` | fw_p_s, fw_p_b, clearance_planet, sec_carrier_thickness, standard_clearance_1_5mm, bearing_step_width, sun_coupler_hub_thickness, rotor_top_bearing_width | high | printed sun length: planet width plus the carrier and clearances |
 
-## Used by the code, not written to the CAD file (27)
+## Used by the code, not written to the CAD file (28)
 
 | # | Variable | Sub-type | Source / formula | Depends on | Confidence | Why |
 |---|---|---|---|---|---|---|
@@ -211,21 +211,22 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 10 | `planet_width_floor_per_gear` | constraint constant | incpg_independent_params.json → incpg_3DP_design_parameters → `planet_width_floor_per_gear` |  | high | true: each planet gear is at least planet_bearing_width + planet_bearing_gap / 2 wide whatever the other gear's width (metal); false: only when the two widths together are under 2 x planet_bearing_width + planet_bearing_gap (3dp, today's rule) |
 | 11 | `base_plate_thickness` | wall thickness | incpg_independent_params.json → incpg_3DP_design_parameters → `base_plate_thickness` |  | high | motor case end plate the motor bolts to (3dp 3.5 mm = motor_case_thickness; metal 2.5 mm: aluminium, M3 driver holes tapped, as SSPG/CPG); sets the actuator width and case mass |
 | 12 | `case_mounting_plate_thickness` | wall thickness | incpg_independent_params.json → incpg_3DP_design_parameters → `case_mounting_plate_thickness` |  | high | plate joining the motor case top to the gearbox casing, INCPG's mounting surface (3dp 3.5 mm = motor_case_thickness; metal keeps 3.5 mm, as SSPG's mounting surface: the case-mounting bolts sit in it); the CAD's case_mounting_surface_height (4) is not used by the mass model (ISSUES INCPG B9); also sets the casing height above it |
-| 13 | `maxGearboxDiameter` | formula | `MAX_GB_DIA_MULT_FACTOR * motor_OD` | MAX_GB_DIA_MULT_FACTOR, motor_OD | high | largest gearbox diameter the optimiser may use (gearbox_runner max_diameter): the stator's outer diameter times a factor |
-| 14 | `actuator_width` | formula | `base_plate_thickness + standard_clearance_1_5mm / 2 + motor_height + standard_clearance_1_5mm / 2 + rotor_top_bearing_holder_thickness + standard_clearance_1_5mm + sec_carrier_thickness + clearance_planet + fw_p_b + fw_p_s + clearance_planet + bearing_step_width + output_bearing_width + bearing_step_width` | bearing_step_width, output_bearing_width, clearance_planet, fw_p_s, fw_p_b, sec_carrier_thickness, standard_clearance_1_5mm, rotor_top_bearing_holder_thickness, motor_height, base_plate_thickness | high | axial width without the driver mount, written to the results CSV |
-| 15 | `planetMinDistanceMM` | constraint constant | incpg_independent_params.json → incpg_3DP_design_parameters → `planetMinDistanceMM` |  | high | read by the code but not written to the CAD file |
-| 16 | `sCarrierExtrusionDiaMM` | constraint constant | incpg_independent_params.json → incpg_3DP_design_parameters → `sCarrierExtrusionDiaMM` |  | high | read by the code but not written to the CAD file |
-| 17 | `sCarrierExtrusionClearanceMM` | constraint constant | incpg_independent_params.json → incpg_3DP_design_parameters → `sCarrierExtrusionClearanceMM` |  | high | read by the code but not written to the CAD file |
-| 18 | `GEAR_RATIO_MIN` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `GEAR_RATIO_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 19 | `GEAR_RATIO_MAX` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `GEAR_RATIO_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 20 | `GEAR_RATIO_STEP` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `GEAR_RATIO_STEP` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 21 | `MODULE_MIN` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `MODULE_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 22 | `MODULE_MAX` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `MODULE_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 23 | `NUM_PLANET_MIN` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `NUM_PLANET_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 24 | `NUM_PLANET_MAX` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `NUM_PLANET_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 25 | `NUM_TEETH_SUN_MIN` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `NUM_TEETH_SUN_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 26 | `NUM_TEETH_PLANET_MIN` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `NUM_TEETH_PLANET_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
-| 27 | `MAX_GB_DIA_MULT_FACTOR` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `MAX_GB_DIA_MULT_FACTOR` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 13 | `ring_min_rim_tooth_heights` | constraint constant | incpg_independent_params.json → incpg_3DP_design_parameters → `ring_min_rim_tooth_heights` |  | high | ring rim behind the teeth, in tooth heights (getRingWallMM, with the ring's module); null: today's ring, pitch + module + 2 x ringRadialWidthMM across (3dp), metal 1.2 (AGMA backup ratio): wall from the pitch circle max(ringRadialWidthMM, 1.25 x module + 1.2 x 2.25 x module) |
+| 14 | `maxGearboxDiameter` | formula | `MAX_GB_DIA_MULT_FACTOR * motor_OD` | MAX_GB_DIA_MULT_FACTOR, motor_OD | high | largest gearbox diameter the optimiser may use (gearbox_runner max_diameter): the stator's outer diameter times a factor |
+| 15 | `actuator_width` | formula | `base_plate_thickness + standard_clearance_1_5mm / 2 + motor_height + standard_clearance_1_5mm / 2 + rotor_top_bearing_holder_thickness + standard_clearance_1_5mm + sec_carrier_thickness + clearance_planet + fw_p_b + fw_p_s + clearance_planet + bearing_step_width + output_bearing_width + bearing_step_width` | bearing_step_width, output_bearing_width, clearance_planet, fw_p_s, fw_p_b, sec_carrier_thickness, standard_clearance_1_5mm, rotor_top_bearing_holder_thickness, motor_height, base_plate_thickness | high | axial width without the driver mount, written to the results CSV |
+| 16 | `planetMinDistanceMM` | constraint constant | incpg_independent_params.json → incpg_3DP_design_parameters → `planetMinDistanceMM` |  | high | read by the code but not written to the CAD file |
+| 17 | `sCarrierExtrusionDiaMM` | constraint constant | incpg_independent_params.json → incpg_3DP_design_parameters → `sCarrierExtrusionDiaMM` |  | high | read by the code but not written to the CAD file |
+| 18 | `sCarrierExtrusionClearanceMM` | constraint constant | incpg_independent_params.json → incpg_3DP_design_parameters → `sCarrierExtrusionClearanceMM` |  | high | read by the code but not written to the CAD file |
+| 19 | `GEAR_RATIO_MIN` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `GEAR_RATIO_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 20 | `GEAR_RATIO_MAX` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `GEAR_RATIO_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 21 | `GEAR_RATIO_STEP` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `GEAR_RATIO_STEP` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 22 | `MODULE_MIN` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `MODULE_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 23 | `MODULE_MAX` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `MODULE_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 24 | `NUM_PLANET_MIN` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `NUM_PLANET_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 25 | `NUM_PLANET_MAX` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `NUM_PLANET_MAX` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 26 | `NUM_TEETH_SUN_MIN` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `NUM_TEETH_SUN_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 27 | `NUM_TEETH_PLANET_MIN` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `NUM_TEETH_PLANET_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 28 | `MAX_GB_DIA_MULT_FACTOR` | search bound | incpg_independent_params.json → incpg_optimization_parameters → `MAX_GB_DIA_MULT_FACTOR` |  | high | optimiser setting: limits of the search, not a part dimension |
 
 ## Config blocks INCPG_INDEPENDENT doesn't read
 

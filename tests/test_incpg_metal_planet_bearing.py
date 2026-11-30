@@ -19,8 +19,8 @@ TYPES = ("incpg_dependent", "incpg_independent")
 # The 3dp-era metal golden design (RI100, 10:1): Ns, Np_b, Np_s, Nr, module, planets
 OLD_GOLDEN = (21, 54, 30, 105, 0.6, 3)
 # The metal golden designs now (RI100, 10:1) and their masses in grams
-GOLDEN = {"incpg_dependent": ((18, 54, 36, 108, 0.6, 3), 1199.9),
-          "incpg_independent": ((21, 63, 42, 126, 0.6, 3), 1466.8)}
+GOLDEN = {"incpg_dependent": ((18, 54, 36, 108, 0.6, 3), 1197.9),
+          "incpg_independent": ((21, 63, 42, 126, 0.6, 3), 1464.7)}
 
 
 def build(gb_type, material, design=OLD_GOLDEN):

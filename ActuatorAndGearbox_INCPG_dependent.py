@@ -59,6 +59,8 @@ class inrunnerCompoundPlanetaryGearbox:
         # Planet rim round its bearings, in tooth heights (2.25 x module); None: not checked (3dp)
         self.planet_min_rim_tooth_heights = design_parameters.get("planet_min_rim_tooth_heights")
         self.planet_bearing_OD            = design_parameters.get("planet_bearing_OD")
+        # Ring rim behind the teeth, in tooth heights; None: today's fixed ring (see getRingWallMM)
+        self.ring_min_rim_tooth_heights   = design_parameters.get("ring_min_rim_tooth_heights")
 
     # Each planet gear (big and small) holds one bearing: its root circle must hold the bearing with a
     # rim of planet_min_rim_tooth_heights tooth heights (AGMA backup ratio, as in CPG); None (3dp): not checked
@@ -70,6 +72,15 @@ class inrunnerCompoundPlanetaryGearbox:
             if module * (Np - 2.5) < self.planet_bearing_OD + 2 * min_rim:
                 return False
         return True
+
+    # Ring wall from the pitch circle: ringRadialWidthMM, or (metal) at least the dedendum plus a rim of
+    # ring_min_rim_tooth_heights tooth heights, with the ring's (small) module, as in CPG. 3dp (None): the mass
+    # model keeps today's ring, pitch + module + 2 x ringRadialWidthMM across.
+    def getRingWallMM(self):
+        if self.ring_min_rim_tooth_heights is None:
+            return self.ringRadialWidthMM
+        min_wall = 1.25 * self.moduleSmall + self.ring_min_rim_tooth_heights * 2.25 * self.moduleSmall
+        return max(self.ringRadialWidthMM, min_wall)
 
     def geometricConstraint(self):
         return ((self.Ns + self.NpBig) * self.moduleBig == (self.Nr - self.NpSmall) * self.moduleSmall)
@@ -455,7 +466,7 @@ class inrunnerCompoundPlanetaryGearbox:
     def getOuterRadiusRingM(self):
         ringPCDiameterMM = self.Nr * self.moduleSmall 
         ringPCRadiusMM = ringPCDiameterMM / 2
-        return (ringPCRadiusMM + self.ringRadialWidthMM) / 1000.0
+        return (ringPCRadiusMM + self.getRingWallMM()) / 1000.0
 
     def getCarrierRadiusM(self):
         return (((self.Ns + self.NpBig + self.NpBig/2)/2)*self.moduleBig) / 1000.0
@@ -1837,8 +1848,6 @@ class inrunnerCompoundPlanetaryActuator:
         RadiusPlanet2MM = DiaPlanet2MM * 0.5
         RadiusRingMM    = DiaRingMM    * 0.5
 
-        RingOuterRadiusMM = RadiusRingMM + 1.25*module2 + self.inrunnerCompoundPlanetaryGearbox.ringRadialWidthMM
-
         #-----------------------------------------
         # Bearing Selection
         #-----------------------------------------
@@ -1890,7 +1899,10 @@ class inrunnerCompoundPlanetaryActuator:
         # Mass: incpg_motor_casing
         #--------------------------------------
         ring_radial_thickness = self.ringRadialWidthMM
-        ring_OD  = Nr * module2 + module2 + ring_radial_thickness*2
+        if self.inrunnerCompoundPlanetaryGearbox.ring_min_rim_tooth_heights is None:
+            ring_OD  = Nr * module2 + module2 + ring_radial_thickness*2   # 3dp: today's ring, kept bit for bit
+        else:
+            ring_OD  = Nr * module2 + 2 * self.inrunnerCompoundPlanetaryGearbox.getRingWallMM()   # metal: wall from the pitch circle
 
         motor_OD          = self.motorDiaMM
         motor_case_ID     = motor_OD
@@ -1947,6 +1959,10 @@ class inrunnerCompoundPlanetaryActuator:
             ring_casing_chamfer_OD = case_mounting_structure_OD
             ring_casing_chamfer_ID = bearing_holding_structure_OD
 
+        # Ring fits: the housing round the ring reaches at least the steel ring's outside (never binds in 3dp,
+        # where the 5 mm casing round the big planets is always larger)
+        ring_OD_used = max(ring_OD_used, ring_OD)
+
         ring_casing_chamfer_height = ringFwUsedMM - ring_gearbox_casing_thickness/2
 
         ring_volume                      = np.pi * (((ring_OD_used*0.5)**2) - ((ring_ID)*0.5)**2) * ringFwUsedMM * 1e-9
@@ -1973,10 +1989,10 @@ class inrunnerCompoundPlanetaryActuator:
     
         gearbox_casing_volume = ring_volume + bearing_holding_structure_volume + case_mounting_structure_volume + case_mounting_plate_volume  - ring_casing_chamfer_volume + gearbox_casing_bottom_volume# + large_fillet_volume(accomated in the air vents in motor casing) 
 
-        # Only the ring gear itself (ring PCD to ring_OD = PCD + module + 2 x ringRadialWidthMM, ringFwUsedMM long; inside
+        # Only the ring gear itself (ring PCD to ring_OD, ringFwUsedMM long; inside
         # ring_volume, which runs out to the bearing holder / case mounting) is gear material; the rest of the casing is
         # structure: steel ring, aluminium housing in metal mode.
-        ring_gear_volume = np.pi * (((min(ring_OD, ring_OD_used)*0.5)**2) - ((ring_ID)*0.5)**2) * ringFwUsedMM * 1e-9
+        ring_gear_volume = np.pi * (((ring_OD*0.5)**2) - ((ring_ID)*0.5)**2) * ringFwUsedMM * 1e-9
         ring_gear_mass   = ring_gear_volume * density_gears
         if density_gears == density_structure:  # one material (3D printed): the original sum, bit-identical
             gearbox_casing_mass = gearbox_casing_volume * density_gears

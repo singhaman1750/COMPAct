@@ -1115,7 +1115,7 @@
     "key": "ringRadialWidthMM"
    },
    "confidence": "high",
-   "reason": "ring wall: the config's ringRadialWidthMM (also used by the gearbox class and the mass code)"
+   "reason": "ring wall: the config's ringRadialWidthMM (3dp 3 mm, measured in the mass model from pitch + module, so 3.3 mm from the pitch circle at module 0.6; metal at least 3 mm from the pitch circle, see ring_min_rim_tooth_heights); also used by the gearbox class (getRingWallMM) and the mass code"
   },
   {
    "name": "ring_gearbox_casing_thickness",
@@ -2154,6 +2154,18 @@
    },
    "confidence": "high",
    "reason": "plate joining the motor case top to the gearbox casing, INCPG's mounting surface (3dp 3.5 mm = motor_case_thickness; metal keeps 3.5 mm, as SSPG's mounting surface: the case-mounting bolts sit in it); the CAD's case_mounting_surface_height (4) is not used by the mass model (ISSUES INCPG B9); also sets the casing height above it"
+  },
+  {
+   "name": "ring_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "incpg_independent_params.json",
+    "block": "incpg_3DP_design_parameters",
+    "key": "ring_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "ring rim behind the teeth, in tooth heights (getRingWallMM, with the ring's module); null: today's ring, pitch + module + 2 x ringRadialWidthMM across (3dp), metal 1.2 (AGMA backup ratio): wall from the pitch circle max(ringRadialWidthMM, 1.25 x module + 1.2 x 2.25 x module)"
   },
   {
    "name": "maxGearboxDiameter",

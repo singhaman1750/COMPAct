@@ -16,6 +16,7 @@
     "incpg_3DP_design_parameters": {
         "ring_gearbox_casing_thickness"                       : 5,
         "ringRadialWidthMM"                                  : 3,
+        "ring_min_rim_tooth_heights"                         : null,
         "planetMinDistanceMM"                                : 5,
         "sCarrierExtrusionDiaMM"                             : 7,
         "sCarrierExtrusionClearanceMM"                       : 0.5,
@@ -102,6 +103,8 @@
         "sec_carrier_thickness"                              : 3.0,
         "sun_coupler_hub_thickness"                          : 4.0,
         "motor_case_thickness"                               : 2.0,
-        "base_plate_thickness"                               : 2.5
+        "base_plate_thickness"                               : 2.5,
+        "ringRadialWidthMM"                                  : 3.0,
+        "ring_min_rim_tooth_heights"                         : 1.2
     }
 }
