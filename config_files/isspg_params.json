@@ -25,6 +25,7 @@
         "loose_clearance_3DP"           : 0.8,
         "planet_bearing_gap": 1.0,
         "carrier_thickness_mid_min": 6,
+        "carrier_fill_wall_mm": null,
         "ring_hub_thickness_min": 3,
         "sun_coupler_hub_extra_thickness": 3,
         "output_bearing_ID_clearance": 20,
@@ -90,11 +91,13 @@
     "isspg_inside_metal_design_parameters": {
         "clearance_motor_and_case": 2,
         "motor_case_thickness": 2,
-        "sec_carrier_thickness": 3.0
+        "sec_carrier_thickness": 3.0,
+        "carrier_fill_wall_mm": 3.0
     },
     "isspg_compact_metal_design_parameters": {
         "clearance_motor_and_case": 2,
         "motor_case_thickness": 2,
-        "sec_carrier_thickness": 3.0
+        "sec_carrier_thickness": 3.0,
+        "carrier_fill_wall_mm": 3.0
     }
 }

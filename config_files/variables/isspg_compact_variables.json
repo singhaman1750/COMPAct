@@ -2236,6 +2236,19 @@
    "reason": "smallest middle carrier plate (6 mm); the plate grows when the ring hub would otherwise be thinner than ring_hub_thickness_min"
   },
   {
+   "name": "carrier_fill_wall_mm",
+   "attr": "carrier_fill_wall_mm",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "isspg_params.json",
+    "block": "isspg_3DP_design_parameters",
+    "key": "carrier_fill_wall_mm"
+   },
+   "confidence": "high",
+   "reason": "metal only: when the ring hub is at its minimum, the middle carrier plate above carrier_thickness_mid_min is a tube of this wall at the plate's outer diameter, not solid (mass only, no CAD; a modelling assumption); null: solid (3dp), metal 3 mm"
+  },
+  {
    "name": "ring_hub_thickness_min",
    "attr": "ring_hub_thickness_min",
    "category": "fixed",

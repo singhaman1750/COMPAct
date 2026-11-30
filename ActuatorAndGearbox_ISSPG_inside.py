@@ -572,6 +572,7 @@ class internalsingleStagePlanetaryActuator:
         self.bearing_step_width                         = self.design_params["bearing_step_width"] # 2
         self.planet_bearing_gap                         = self.design_params["planet_bearing_gap"] # 1.0
         self.carrier_thickness_mid_min                  = self.design_params["carrier_thickness_mid_min"] # 6
+        self.carrier_fill_wall_mm                       = self.design_params.get("carrier_fill_wall_mm") # None (3dp): solid fill
         self.ring_hub_thickness_min                     = self.design_params["ring_hub_thickness_min"] # 3
         self.output_bearing_ID_clearance                = self.design_params["output_bearing_ID_clearance"] # 20
         self.sun_hub_clearance_multiple                 = self.design_params["sun_hub_clearance_multiple"] # 4
@@ -1560,6 +1561,15 @@ class internalsingleStagePlanetaryActuator:
                         #+ trapezoidal_volume
                         + np.pi * ((carrier_shaft_OD*0.5)**2) * carrier_shaft_height * carrier_shaft_num
                         ) * 1e-9
+
+        # Metal (X5): when the ring hub is at its minimum, the middle plate grows above carrier_thickness_mid_min
+        # to fill the motor height. With carrier_fill_wall_mm set, that extra height is a tube of this wall at the
+        # plate's outer diameter (longer planet pins span it), not a solid disc. A modelling assumption with no
+        # CAD (metal writes none); None (3dp): solid, as before.
+        if self.carrier_fill_wall_mm is not None:
+            fill_height  = max(0.0, self.carrier_thickness_mid - self.carrier_thickness_mid_min)
+            fill_tube_ID = max(mid_carrier_ID, mid_carrier_OD - 2*self.carrier_fill_wall_mm)
+            carrier_volume -= np.pi * (((fill_tube_ID*0.5)**2) - ((mid_carrier_ID*0.5)**2)) * fill_height * 1e-9
 
         carrier_mass = carrier_volume * density_structure
 
