@@ -2488,6 +2488,18 @@
    },
    "confidence": "high",
    "reason": "smallest rim round the bearing in each planet gear (big and small, each with its own module), in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "case_mounting_structure_min_height",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "inwpg_params_dependent.json",
+    "block": "inwpg_3DP_design_parameters",
+    "key": "case_mounting_structure_min_height"
+   },
+   "confidence": "high",
+   "reason": "smallest height of the case mounting step in the mass model; null: not clamped (3dp, where it is positive), metal 0 (thin metal hub and secondary carrier would make it negative, plan bug 4)"
   }
  ],
  "unused_config_blocks": []

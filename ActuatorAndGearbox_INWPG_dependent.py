@@ -2489,6 +2489,11 @@ class inrunnerWolfromPlanetaryActuator:
         case_mounting_structure_height =(self.rotor_hub_height + sun_coupler_hub_thickness+ bearing_step_width/2
                                          + self.rotor_top_bearing_width + fw_s_used - planet2FwMM - planet1FwMM
                                          - standard_clearance_1_5mm/2 - self.stator_top_height - self.stator_mid_height)           
+        # Thin metal plates (hub, secondary carrier) can make this step negative (a negative volume): metal clamps it
+        # at case_mounting_structure_min_height (0); None (3dp): unchanged.
+        if self.design_params["case_mounting_structure_min_height"] is not None:
+            case_mounting_structure_height = max(self.design_params["case_mounting_structure_min_height"],
+                                                 case_mounting_structure_height)
 
         gearbox_casing_top_ID     = ring_OD
         gearbox_casing_top_OD     = ring_OD + 2*ring_gearbox_casing_thickness

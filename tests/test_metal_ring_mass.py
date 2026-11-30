@@ -367,8 +367,9 @@ def test_wpg_metal_optimum_gets_lighter():
 # planets (the order of tests/test_fresh_design_state.py); the split does not change the optimum here.
 # INWPG metal M1 (two MR105 per planet, 10 mm hole, rim check): dependent same set 1.673 -> 1.6615 kg; the
 # independent 54/30/24 m0.6 set fails the rim check, its new optimum 63/35/28 m0.5 n7 is 1.7835 kg.
-INWPG_METAL = {"inwpg_dependent": ((18, 36, 90, 21, 75, 0.8, 0.8, 3), 1.6615),
-               "inwpg_independent": ((63, 35, 133, 28, 126, 0.5, 0.5, 7), 1.7835)}
+# M3 + M3b (3 mm hub and secondary carrier, 4 mm carrier): 1.5932 / 1.6886 kg.
+INWPG_METAL = {"inwpg_dependent": ((18, 36, 90, 21, 75, 0.8, 0.8, 3), 1.5932),
+               "inwpg_independent": ((63, 35, 133, 28, 126, 0.5, 0.5, 7), 1.6886)}
 
 
 def build_inwpg(gb_type, material):

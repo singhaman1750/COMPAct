@@ -78,6 +78,7 @@
 
         "case_mounting_surface_height"                       : 4,
         "case_mounting_hole_dia"                             : 3,
+        "case_mounting_structure_min_height"                 : null,
 
         "motor_case_thickness"                               : 4,
 
@@ -108,6 +109,10 @@
         "planet_bearing_width"                               : 4,
         "planet_bore"                                        : 10,
         "planet_bearing_mass_kg"                             : 0.0012,
-        "planet_min_rim_tooth_heights"                       : 1.2
+        "planet_min_rim_tooth_heights"                       : 1.2,
+        "sec_carrier_thickness"                              : 3,
+        "sun_coupler_hub_thickness"                          : 3,
+        "carrier_thickness"                                  : 4,
+        "case_mounting_structure_min_height"                 : 0
     }
 }
