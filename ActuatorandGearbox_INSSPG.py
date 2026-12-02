@@ -409,13 +409,6 @@ class singleStagePlanetaryActuator:
         #---------------- Setting all design variables ---------------
         self.setVariables()
     
-    def cost(self):
-        mass = self.getMassKG_3DP()
-        eff = self.planetaryGearbox.getEfficiency()
-        width = self.planetaryGearbox.fwPlanetMM
-        cost = mass - 2 * eff + 0.2 * width
-        return cost
-
     def setVariables(self):
         # Ring wall (mass and CAD value): the fixed ringRadialWidthMM in 3dp; in metal it grows with the module
         self.ringRadialWidthMM = self.planetaryGearbox.getRingWallMM()
@@ -2022,11 +2015,9 @@ class optimizationSingleStageActuator:
             return totalTime
 
     def cost(self, Actuator=singleStagePlanetaryActuator):
-        K_gearRatio = 0
-        if self.gearRatioReq != 0:
-            K_gearRatio = 10
-        
-        gearRatio_err = np.sqrt((Actuator.planetaryGearbox.gearRatio() - self.gearRatioReq)**2)
+        # ratio error relative to the request, weighted by K_gearRatio (cost.json); 0 with no request
+        K_gearRatio   = self.K_gearRatio if self.gearRatioReq != 0 else 0
+        gearRatio_err = abs(Actuator.planetaryGearbox.gearRatio() - self.gearRatioReq) / self.gearRatioReq if self.gearRatioReq != 0 else 0
 
         mass = Actuator.getMassKG_3DP()
         eff = Actuator.planetaryGearbox.getEfficiency()

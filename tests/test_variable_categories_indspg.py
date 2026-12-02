@@ -110,7 +110,7 @@ def test_planet_bearing_gap_comes_from_the_config(monkeypatch, tmp_path):
     chain."""
     def run(gap, folder):
         folder.mkdir()
-        actuator, _, _, onshape = design(monkeypatch, folder, f"{GB}__RI100__20__metal")
+        actuator, _, _, onshape = design(monkeypatch, folder, f"pinned/{GB}__RI100__20__metal")
         if gap is not None:
             onshape = rerun(actuator, folder, planet_bearing_gap=gap).items()
         return {n: float(x) for n, x in onshape}

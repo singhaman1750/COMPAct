@@ -5,7 +5,8 @@ describes them. Bug and issue numbers refer to [`ISSUES.md`](../ISSUES.md).
 
 All types share: MIT stress analysis, a brute-force search over teeth, module and planets near the
 requested ratio, a cost that combines mass, efficiency, width and a penalty for missing the ratio
-(gains `K_Mass`, `K_Eff`, `K_Width` — one set for every type, in `config_files/cost.json`), and
+(gains `K_Mass`, `K_Eff`, `K_Width`, `K_gearRatio` — one set for every type, in `config_files/cost.json`, whose `_help`
+explains each term), and
 materials from `config_files/config.json` (see the README's material modes).
 
 ## Framed outrunner motors

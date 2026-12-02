@@ -2143,13 +2143,6 @@ class singleStagePlanetaryActuator:
     # Generate Equation file for 3DP Actuators
     #---------------------------------------------
 
-    def cost(self):
-        mass = self.getMassKG_3DP()
-        eff = self.planetaryGearbox.getEfficiency()
-        width = self.planetaryGearbox.fwPlanetMM
-        cost = mass - 2 * eff + 0.2 * width
-        return cost
-
     # The ring's outer diameter, with its real wall (getRingWallMM), stays within the motor: the
     # max-diameter rule (maxGearboxDiameter = motor limit - 2 x ringRadialWidthMM) assumes the
     # fixed wall. Only checked when the wall grows with the module (SSPG metal).
@@ -3547,13 +3540,6 @@ class compoundPlanetaryActuator:
         # Dependent parameters
         #-----------------------------------------------------
         self.setVariables()
-
-    def cost(self):
-        massActuator = self.getMassKG_3DP()
-        effActuator  = self.compoundPlanetaryGearbox.getEfficiency()
-        widthActuator = self.compoundPlanetaryGearbox.fwPlanetBigMM + self.compoundPlanetaryGearbox.fwPlanetSmallMM
-        cost = massActuator - 2 * effActuator + 0.2 * widthActuator
-        return cost
 
     def setVariables(self):
         #--------- Optimization Variable-----------
@@ -4958,14 +4944,6 @@ class wolfromPlanetaryActuator:
         self.setVariables()
 
         self.actuator_width = 0
-
-    def cost(self):
-        massActuator = self.getMassKG_3DP()
-        effActuator  = self.wolfromPlanetaryGearbox.getEfficiency()
-        widthActuator = self.wolfromPlanetaryGearbox.fwPlanetBigMM + self.wolfromPlanetaryGearbox.fwPlanetSmallMM
-        module = self.wolfromPlanetaryGearbox.moduleBig
-        cost = massActuator - 2 * effActuator + 0.2 * widthActuator
-        return cost
 
     def setVariables(self):
         # --- Optimization Variables --- 
@@ -6832,13 +6810,6 @@ class doubleStagePlanetaryActuator:
         self.gearbox_width_Stg1 = 0
         self.gearbox_width_Stg2 = 0
         self.actuator_width     = 0
-
-    def cost(self):
-        mass = self.getMassKG_3DP()
-        eff = self.doubleStagePlanetaryGearbox.getEfficiency()
-        width = self.doubleStagePlanetaryGearbox.Stage1.fwPlanetMM + self.doubleStagePlanetaryGearbox.Stage2.fwPlanetMM
-        cost = mass - 2 * eff + 0.2 * width
-        return cost 
 
     def setVariables_stg1(self):
         ## --------------------------------------------------------------------
@@ -9872,11 +9843,9 @@ class optimizationSingleStageActuator:
             return totalTime
 
     def cost(self, Actuator=singleStagePlanetaryActuator):
-        K_gearRatio = 0
-        if self.gearRatioReq != 0:
-            K_gearRatio = 10
-        
-        gearRatio_err = np.sqrt((Actuator.planetaryGearbox.gearRatio() - self.gearRatioReq)**2)
+        # ratio error relative to the request, weighted by K_gearRatio (cost.json); 0 with no request
+        K_gearRatio   = self.K_gearRatio if self.gearRatioReq != 0 else 0
+        gearRatio_err = abs(Actuator.planetaryGearbox.gearRatio() - self.gearRatioReq) / self.gearRatioReq if self.gearRatioReq != 0 else 0
 
         mass = Actuator.getMassKG_3DP()
         eff = Actuator.planetaryGearbox.getEfficiency()
@@ -10404,11 +10373,9 @@ class optimizationCompoundPlanetaryActuator:
         return totalTime
 
     def cost(self, Actuator=compoundPlanetaryActuator):
-        K_gearRatio = 0
-        if self.gearRatioReq != 0:
-            K_gearRatio = 10
-        
-        gearRatio_err = np.sqrt((Actuator.compoundPlanetaryGearbox.gearRatio() - self.gearRatioReq)**2)
+        # ratio error relative to the request, weighted by K_gearRatio (cost.json); 0 with no request
+        K_gearRatio   = self.K_gearRatio if self.gearRatioReq != 0 else 0
+        gearRatio_err = abs(Actuator.compoundPlanetaryGearbox.gearRatio() - self.gearRatioReq) / self.gearRatioReq if self.gearRatioReq != 0 else 0
 
         mass = Actuator.getMassKG_3DP()
         eff = Actuator.compoundPlanetaryGearbox.getEfficiency()
@@ -10963,18 +10930,16 @@ class optimizationWolfromPlanetaryActuator:
             if self.UsePSCasVariable == 1 :
                 eff  = round(self.wpgOpt.getEfficiency(Var=False), 3)
             peakTorque      = round(Actuator.motor.getMaxMotorTorque()*Actuator.wolfromPlanetaryGearbox.gearRatio(), 3)
-            Cost       = Actuator.cost() #self.K_Mass * mass + self.K_Eff * eff
+            Cost       = self.cost(Actuator=Actuator)
             torque_density  = round(peakTorque/mass, 3)
             Outer_bearing_mass = Actuator.bearing_mass
             Actuator_width = Actuator.actuator_width
             print(iter,",", gearRatio,",",moduleBig,",",moduleSmall,",", Ns,",", NpBig,",", NpSmall,",", NrBig,",",NrSmall,",", numPlanet,",", fwSunMM,",", fwPlanetBigMM,",",fwPlanetSmallMM,",", fwRingBigMM,",",fwRingSmallMM,",", mass, ",", eff,",", peakTorque,",", Cost, ",", torque_density, ",", Outer_bearing_mass, ",", Actuator_width)
 
     def cost(self, Actuator=wolfromPlanetaryActuator):
-        K_gearRatio = 0
-        if self.gearRatioReq != 0:
-            K_gearRatio = 1
-        
-        gearRatio_err = np.sqrt((Actuator.wolfromPlanetaryGearbox.gearRatio() - self.gearRatioReq)**2)
+        # ratio error relative to the request, weighted by K_gearRatio (cost.json); 0 with no request
+        K_gearRatio   = self.K_gearRatio if self.gearRatioReq != 0 else 0
+        gearRatio_err = abs(Actuator.wolfromPlanetaryGearbox.gearRatio() - self.gearRatioReq) / self.gearRatioReq if self.gearRatioReq != 0 else 0
 
         mass = Actuator.getMassKG_3DP()
         eff = Actuator.wolfromPlanetaryGearbox.getEfficiency()
@@ -11545,11 +11510,9 @@ class optimizationDoubleStagePlanetaryActuator:
             print(iter,",", gearRatio,",", module1,",", module2,",", Ns1,",", Np1,",", Nr1,",", numPlanet1,",", Ns2,",", Np2,",", Nr2,",", numPlanet2,",", fwSun1MM,",", fwPlanet1MM,",", fwRing1MM,",", fwSun2MM,",", fwPlanet2MM,",", fwRing2MM,"," , mass, ",", eff, ",", peakTorque, ",", Cost,",", Torque_Density,",", Outer_Bearing_mass_stg1,",", Outer_Bearing_mass_stg2,",",Actuator_width)
 
     def cost(self, Actuator=doubleStagePlanetaryActuator):
-        K_gearRatio = 0
-        if self.gearRatioReq != 0:
-            K_gearRatio = 1
-        
-        gearRatio_err = np.sqrt((Actuator.doubleStagePlanetaryGearbox.gearRatio() - self.gearRatioReq)**2)
+        # ratio error relative to the request, weighted by K_gearRatio (cost.json); 0 with no request
+        K_gearRatio   = self.K_gearRatio if self.gearRatioReq != 0 else 0
+        gearRatio_err = abs(Actuator.doubleStagePlanetaryGearbox.gearRatio() - self.gearRatioReq) / self.gearRatioReq if self.gearRatioReq != 0 else 0
 
         mass = Actuator.getMassKG_3DP()
         eff = Actuator.doubleStagePlanetaryGearbox.getEfficiency()

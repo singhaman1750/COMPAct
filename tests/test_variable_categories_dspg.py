@@ -191,7 +191,7 @@ def test_planet_bearing_gap_comes_from_the_config(monkeypatch, tmp_path):
     two = dict(planet_bearings_per_planet=2, planet_bearing_width1=3.5, planet_bearing_width2=3.5)
     def run(gap, folder):
         folder.mkdir()
-        actuator, _, _, onshape = design(monkeypatch, folder, "dspg__U8_Lite__20__metal")
+        actuator, _, _, onshape = design(monkeypatch, folder, "pinned/dspg__U8_Lite__20__metal")
         if gap is None:
             return {n: float(x) for n, x in onshape}
         return rerun(actuator, folder, planet_bearing_gap=gap, **two)

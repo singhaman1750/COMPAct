@@ -41,4 +41,5 @@ def test_every_type_uses_the_shared_gains(gb_type):
     motor = GOLDEN_MOTOR[gearbox_runner.GEARBOXES[gb_type].motor_type]
     actuator, optimizer = gearbox_runner.build(gb_type, motor)
     assert (optimizer.K_Mass, optimizer.K_Eff, optimizer.K_Width) == (GAINS["K_Mass"], GAINS["K_Eff"], GAINS["K_Width"])
+    assert optimizer.K_gearRatio == GAINS["K_gearRatio"]
     assert actuator.design_params["K_torque_shortfall"] == GAINS["K_torque_shortfall"]

@@ -420,13 +420,6 @@ class internalcompoundPlanetaryActuator:
         self.setVariables()
 
     # ── Cost function ──────────────────────────────────────────────────────
-    def cost(self):
-        massActuator  = self.getMassKG_3DP()
-        effActuator   = self.internalcompoundPlanetaryGearbox.getEfficiency()
-        widthActuator = (self.internalcompoundPlanetaryGearbox.fwPlanetBigMM
-                         + self.internalcompoundPlanetaryGearbox.fwPlanetSmallMM)
-        return massActuator - 2 * effActuator + 0.2 * widthActuator
-
     # The ring, with its real wall (getRingWallMM), stays inside the stator bore: the max-diameter rule
     # limits only the big-planet envelope, so the ring can reach past it (ISSUES.md, ICPG bug 1). Only
     # checked when the wall grows with the module (metal); 3dp keeps today's designs.
@@ -1926,8 +1919,9 @@ class optimizationInternalCompoundPlanetaryActuator:
 
     # ── Objective function ─────────────────────────────────────────────────
     def cost(self, Actuator=internalcompoundPlanetaryActuator):
-        K_gearRatio   = 10 if self.gearRatioReq != 0 else 0
-        gearRatio_err = np.sqrt((Actuator.internalcompoundPlanetaryGearbox.gearRatio() - self.gearRatioReq)**2)
+        # ratio error relative to the request, weighted by K_gearRatio (cost.json); 0 with no request
+        K_gearRatio   = self.K_gearRatio if self.gearRatioReq != 0 else 0
+        gearRatio_err = abs(Actuator.internalcompoundPlanetaryGearbox.gearRatio() - self.gearRatioReq) / self.gearRatioReq if self.gearRatioReq != 0 else 0
 
         mass  = Actuator.getMassKG_3DP()
         eff   = Actuator.internalcompoundPlanetaryGearbox.getEfficiency()

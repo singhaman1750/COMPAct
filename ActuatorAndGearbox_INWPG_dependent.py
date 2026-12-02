@@ -863,14 +863,6 @@ class inrunnerWolfromPlanetaryActuator:
 
         self.actuator_width = 0
 
-    def cost(self):
-        massActuator = self.getMassKG_3DP()
-        effActuator  = self.inrunnerWolfromPlanetaryGearbox.getEfficiency()
-        widthActuator = self.inrunnerWolfromPlanetaryGearbox.fwPlanetBigMM + self.inrunnerWolfromPlanetaryGearbox.fwPlanetSmallMM
-        module = self.inrunnerWolfromPlanetaryGearbox.moduleBig
-        cost = massActuator - 2 * effActuator + 0.2 * widthActuator
-        return cost
-    
     # Metal: the big ring's outer diameter with its rim-rule wall (getRingWallMM) stays within
     # maxGearboxDiameter + 2 x ring_fits_wall_MM: the max-diameter rule limits only the ring's pitch circle.
     # 3dp (ring_min_rim_tooth_heights null): not checked.
@@ -3402,18 +3394,16 @@ class optimizationInrunnerWolfromPlanetaryActuator:
             if self.UsePSCasVariable == 1 :
                 eff  = round(self.wpgOpt.getEfficiency(Var=False), 3)
             peakTorque      = round(Actuator.motor.getMaxMotorTorque()*Actuator.inrunnerWolfromPlanetaryGearbox.gearRatio(), 3)
-            Cost       = Actuator.cost() #self.K_Mass * mass + self.K_Eff * eff
+            Cost       = self.cost(Actuator=Actuator)
             torque_density  = round(peakTorque * Actuator.torque_carried_fraction / mass, 3)  # torque the gears carry
             Outer_bearing_mass = Actuator.output_bearing_mass
             Actuator_width = Actuator.actuator_width
             print(iter,",", gearRatio,",",moduleBig,",",moduleSmall,",", Ns,",", NpBig,",", NpSmall,",", NrBig,",",NrSmall,",", numPlanet,",", fwSunMM,",", fwPlanetBigMM,",",fwPlanetSmallMM,",", fwRingBigMM,",",fwRingSmallMM,",", mass, ",", eff,",", peakTorque,",", Cost, ",", torque_density, ",", Outer_bearing_mass, ",", Actuator_width, ",", Actuator.torque_carried_fraction, ",", round(peakTorque * Actuator.torque_carried_fraction, 3), ",", Actuator.fw_limit_mm)
 
     def cost(self, Actuator=inrunnerWolfromPlanetaryActuator):
-        K_gearRatio = 0
-        if self.gearRatioReq != 0:
-            K_gearRatio = 1
-        
-        gearRatio_err = np.sqrt((Actuator.inrunnerWolfromPlanetaryGearbox.gearRatio() - self.gearRatioReq)**2)
+        # ratio error relative to the request, weighted by K_gearRatio (cost.json); 0 with no request
+        K_gearRatio   = self.K_gearRatio if self.gearRatioReq != 0 else 0
+        gearRatio_err = abs(Actuator.inrunnerWolfromPlanetaryGearbox.gearRatio() - self.gearRatioReq) / self.gearRatioReq if self.gearRatioReq != 0 else 0
 
         mass = Actuator.getMassKG_3DP()
         eff = Actuator.inrunnerWolfromPlanetaryGearbox.getEfficiency()

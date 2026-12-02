@@ -242,13 +242,6 @@ class inrunnerdoubleStageActuator:
         self.gearbox_width_Stg2 = 0
         self.actuator_width     = 0
 
-    def cost(self):
-        mass = self.getMassKG_3DP()
-        eff = self.inrunnerdoubleStagePlanetaryGearbox.getEfficiency()
-        width = self.inrunnerdoubleStagePlanetaryGearbox.Stage1.fwPlanetMM + self.inrunnerdoubleStagePlanetaryGearbox.Stage2.fwPlanetMM
-        cost = mass - 2 * eff + 0.2 * width 
-        return cost 
-
     def setVariables_stg1(self):
         ## --------------------------------------------------------------------
         ## Stage 1 - Input Parameters & Constants
@@ -2735,11 +2728,9 @@ class optimizationDoubleStageActuator:
             print(iter,",", gearRatio,",", module1,",", module2,",", Ns1,",", Np1,",", Nr1,",", numPlanet1,",", Ns2,",", Np2,",", Nr2,",", numPlanet2,",", fwSun1MM,",", fwPlanet1MM,",", fwRing1MM,",", fwSun2MM,",", fwPlanet2MM,",", fwRing2MM,"," , mass, ",", eff, ",", peakTorque, ",", Cost,",", Torque_Density,",", Outer_Bearing_mass_stg1,",", Outer_Bearing_mass_stg2,",",Actuator_width)
 
     def cost(self, Actuator=inrunnerdoubleStageActuator):
-        K_gearRatio = 0
-        if self.gearRatioReq != 0:
-            K_gearRatio = 1
-        
-        gearRatio_err = np.sqrt((Actuator.inrunnerdoubleStagePlanetaryGearbox.gearRatio() - self.gearRatioReq)**2)
+        # ratio error relative to the request, weighted by K_gearRatio (cost.json); 0 with no request
+        K_gearRatio   = self.K_gearRatio if self.gearRatioReq != 0 else 0
+        gearRatio_err = abs(Actuator.inrunnerdoubleStagePlanetaryGearbox.gearRatio() - self.gearRatioReq) / self.gearRatioReq if self.gearRatioReq != 0 else 0
 
         mass = Actuator.getMassKG_3DP()
         eff = Actuator.inrunnerdoubleStagePlanetaryGearbox.getEfficiency()
