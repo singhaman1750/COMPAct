@@ -11,6 +11,7 @@
         "serviceFactor": 1.5
     },
     "Material_properties":{
+        "_help": "maxAllowableStressMPa is the allowable tooth-root bending stress of the MIT check, at the motor's peak torque x serviceFactor x FOS (sun, planets and ring alike). Steel 400 MPa assumes carburised, case-hardened gears (e.g. 20MnCr5 / 16MnCr5, about HRC 58-62; AGMA 2001 carburised grade 1-2: 379-448 MPa); through-hardened 42CrMo4 / 4140 at 300-350 HB would be about 250-360 MPa. Planets bend both ways (AGMA: 70 % for idlers); the peak-torque load case roughly offsets that. Contact (pitting) stress is not checked (ISSUES.md). coefficientOfFriction is the gear-mesh friction: PLA 0.3 dry, steel 0.1 greased (ISSUES.md, G1).",
         "Steel": {
             "density": 7850,
             "maxAllowableStressMPa": 400,

@@ -119,7 +119,7 @@ Changes (each type's task goes through them; names differ per type, see
   wall = max(minimum, dedendum + rim of 1.2 tooth heights), so no module is rejected.
 - **M8 smallest module** for metal, only if realistic. **Not doing** (user, 2026-11-28).
 - **Shared by all types (once, not per type):** G1 friction coefficient for lubricated steel
-  (done 2026-12-03: 0.1, see below); G2 check the steel allowable stress (400 MPa).
+  (done 2026-12-03: 0.1, see below); G2 check the steel allowable stress (done 2026-12-03: 400 MPa kept).
 - **After all types:** metal sweep, map v4 (its 3dp part must equal v3).
 
 Per type:
@@ -243,7 +243,18 @@ Per type:
   masses at 0.1 (IDSPG changes stage 1 at 0.05); efficiency single stage 0.957 -> 0.986, CPG 0.945 -> 0.981,
   WPG 0.856 -> 0.948, DSPG 0.902 -> 0.966, INWPG independent 0.787 -> 0.919. The `coefficientOfFriction`
   copies in the five configs' `Gear_standard_parameters` are removed (one value per material).
-- [ ] G2 steel stress
+- [x] G2 steel stress — **400 MPa kept** (2026-12-03, user's pick), now documented in `config.json`
+  (`Material_properties._help`). It is the allowable tooth-root bending stress of the MIT check at the motor's
+  peak torque x service factor 1.5 x FOS 1.2, the same for sun, planets and ring. 400 MPa assumes carburised,
+  case-hardened gears (20MnCr5 / 16MnCr5, about HRC 58-62): AGMA 2001 carburised grade 1 is 55 ksi (379 MPa),
+  grade 2 65 ksi (448 MPa); ISO 6336-5 case-hardened about 430 MPa and up. Through-hardened 42CrMo4 / 4140 at
+  300-350 HB would be 248-359 MPa (AGMA grade 1: 0.533 HB + 88.3, grade 2: 0.703 HB + 113). Planets bend both
+  ways (AGMA: 70 % of the allowable for idlers), which the peak-torque load case (rare, against a 10^7-cycle
+  fatigue limit) roughly offsets. What-if over the 15 metal golden cases (mass, g, at 250 / 300 / 400 / 500 MPa):
+  SSPG 676 at all four (bearing sets the width); WPG 1,305 / 1,057 / 902 / 895; DSPG 1,249 / 1,188 / 993 / 975;
+  ISSPG inside 1,682 / 1,635 / 1,576 / 1,541; ICPG 1,972 / 1,972 / 1,925 / 1,864; IDSPG 2,089 / 2,013 / 1,924 /
+  1,830; INCPG indep 1,468 / 1,424 / 1,411 / 1,245; INWPG dep 1,413 / 1,348 / 1,266 / 1,217; INDSPG 1,480 /
+  1,359 / 1,276 / 1,269; below 400 most types change gear sets. Contact stress is not checked: bug 30.
 - [ ] Metal sweep and map v4
 - [ ] Optimiser cost weights (after the weight reduction of all types; see below)
 
@@ -1131,6 +1142,17 @@ masses.
 computes the width itself (`tools/actuator_map/geometry.py`), so only the optimiser's CSV is affected.
 
 **Status:** open (found 2026-12-03 during the G1 friction what-if; log only).
+
+### 30. No contact (pitting) stress check
+
+Every type sizes face width by tooth-root bending only (MIT, Lewis or AGMA bending); the Hertzian contact
+stress on the flanks is never checked. For hardened steel gears pitting often sets the face width before
+bending does, so metal face widths may be too narrow; for PLA bending usually governs. To do: an AGMA 2001 /
+ISO 6336-2 contact check (allowable contact stress about 1,240-1,550 MPa for carburised steel, AGMA grade 1-2)
+for sun-planet and planet-ring meshes, as a second minimum face width, metal first; then re-record the metal
+golden cases.
+
+**Status:** open (logged 2026-12-03 with G2; changes metal results when done).
 
 ## CAD issues
 
