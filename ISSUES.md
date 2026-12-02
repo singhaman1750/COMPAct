@@ -161,8 +161,6 @@ Per type:
   today's largest ring; → 1,254 / 1,055 g); bug 24 fix (exact 6.5 set at module 0.5; → 1,095 / 980 g);
   8–11 mm narrower; pin load under the 688 rating (noted); M2
   not applicable, M5, M6, M8 not doing; bug 4 left for the CAD check
-- [ ] INCPG dependent
-- [ ] INCPG independent
 - [x] INWPG dependent and independent — [docs/metal_inwpg_mass.md](docs/metal_inwpg_mass.md): M1 done (two MR105
   5 × 10 × 4 per planet on the 5 mm pin, 10 mm hole, rim check on both planet gears; 1,674 → 1,662 g dependent,
   1,802 → 1,784 g independent at RI100 20:1; RI100 15:1 +71 / +95 g: the 18-tooth planet can't hold the bearing);
@@ -180,6 +178,26 @@ Per type:
   logged: the shared catalogue row `[25, 32, 4, 0.021]` in `CommonComponents.py` (21 g is the 25 × 37 × 7 mass;
   a 25 × 32 × 4 is about 7–8 g; it is the dependent RI100 rotor-top bearing; fixing it changes 3dp for every
   type that picks it)
+- [x] INCPG dependent and independent — [docs/metal_incpg_mass.md](docs/metal_incpg_mass.md): M1 done (two
+  MR128 per planet kept, 12 mm hole, rim check on both planet gears, 4 mm per-gear width floor; RI100 10:1
+  1,320 → 1,331 g dependent, 1,423 → 1,579 g independent: the cost's width term picks narrower, heavier
+  sets); M3 done (secondary carrier 3 mm, aluminium sun hub 5 → 4 mm; → 1,299 / 1,543 g, 3 mm narrower);
+  M4 done (case wall 2 mm, base plate 2.5 mm, case-mounting plate kept 4 / 3.5 mm; → 1,200 / 1,467 g);
+  M7 done (ring wall max(3 mm, 3.95 × small module), housing holds the ring; → 1,198 / 1,465 g); X2 done
+  (gearbox casing 5 → 2 mm; → 1,183 / 1,442 g); X1 done (independent: rotor-top-bearing holder plate
+  2.5 mm; → 1,411 g); RI80 10:1 1,036 → 905 g and 1,163 → 994 g; 3–4.5 mm narrower; pin load over the
+  two MR128s' static rating (noted); M2 not applicable, M5, M6, M8 not doing. With all steps the old
+  golden set would be 1,173 / 1,259 g (cost-weights task). Left for a catalogue / CAD check:
+  - B4: catalogue row `[25, 32, 4, 0.021]` in `CommonComponents.py`: 21 g looks like the 25 × 37 × 7 mass;
+    a 25 × 32 × 4 bearing is about 8 g. Dependent RI100's rotor top bearing; changes 3dp for every type
+    that picks it.
+  - B5: the dependent motor case's bearing boss round the rotor bottom bearing is computed but never added
+    to the volume (about 2 g PLA, 4–6 g aluminium).
+  - B6: the independent CAD's sun length (`fw_s_used`) is 5–6 mm longer than the mass model's (about 5 g
+    steel); check which is right in the CAD.
+  - B9: the case-mounting plate uses `motor_case_thickness` (now `case_mounting_plate_thickness`,
+    3.5 mm in independent) while the CAD has `case_mounting_surface_height` (4), which the mass model
+    never reads.
 - [x] INDSPG — step above the rotor never negative (both modes; 3dp golden unchanged; 1,445 → 1,447 g at
   RI100 20:1, [docs/metal_indspg_mass.md](docs/metal_indspg_mass.md)); M1 done (one 688 per stage-2 planet,
   16 mm hole, rim check; stage-2 planets 11 → 5 mm; stage 1 keeps its needle bearing, which is why it counts
