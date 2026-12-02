@@ -1,6 +1,5 @@
 {   
     "Gear_standard_parameters":{
-        "coefficientOfFriction": 0.3,
         "pressureAngleDEG": 20
     },
     "Lewis_params": {
@@ -14,7 +13,8 @@
     "Material_properties":{
         "Steel": {
             "density": 7850,
-            "maxAllowableStressMPa": 400
+            "maxAllowableStressMPa": 400,
+            "coefficientOfFriction": 0.1
         },
         "Aluminum": {
             "density": 2700
@@ -22,7 +22,8 @@
         "PLA": {
             "oldDensity": 1430,
             "density": 1250,
-            "maxAllowableStressMPa": 70
+            "maxAllowableStressMPa": 70,
+            "coefficientOfFriction": 0.3
         }
     },
     "Motor_drivers":{

@@ -1,6 +1,5 @@
 {   
     "Gear_standard_parameters": {
-        "coefficientOfFriction": 0.3,
         "pressureAngleDEG": 20
     },
     "Lewis_params": {

@@ -253,7 +253,8 @@ def build(gb_type, motor_name, material="3dp"):
         opt    = _override(opt, params, METAL_OPTIMIZATION_KEY.format(gb_type=gb_type), spec.params_file)
     materials = _load_json(MATERIALS_FILE)["Material_properties"]   # one table for every type
     gear_material, structure_material = (materials[name] for name in MATERIAL_MODES[material])
-    gear_std  = config["Gear_standard_parameters"]
+    # gear-mesh friction belongs to the gear material (PLA 0.3 dry, steel 0.1 greased)
+    gear_std  = dict(config["Gear_standard_parameters"], coefficientOfFriction=gear_material["coefficientOfFriction"])
     module    = importlib.import_module(spec.module)
     single    = spec.optimizer_kind == "single"
     design_kw = "design_params" if single else "design_parameters"

@@ -5,6 +5,7 @@ v2's fits with the motors' electrical data added.
 """
 import csv
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -72,7 +73,9 @@ def test_final_design_runs_the_optimiser_and_writes_the_cad_files(tmp_path, monk
     assert d["mass_kg"] > 0 and 0 < d["efficiency"] < 1 and d["peak_torque_out_Nm"] > 0
     assert d["heat_coefficient_W_per_Nm2"] == pytest.approx(heat_coefficient(0.143, kt_from_kv(55), d["ratio"], d["efficiency"]))
     assert not {"ns", "ratio_requested", "best_by_real_width"} & set(d)
-    assert d["cad_files"] == [str(tmp_path / "out" / "knee" / "ISSPG" / "isspg_compact_equations_onshape.txt")]
+    # normcase: Windows may report the temp folder with a different letter case (pytest-of-Asus / -asus)
+    expected = tmp_path / "out" / "knee" / "ISSPG" / "isspg_compact_equations_onshape.txt"
+    assert [os.path.normcase(f) for f in d["cad_files"]] == [os.path.normcase(str(expected))]
     assert Path(d["cad_files"][0]).is_file()
 
 
