@@ -6,7 +6,7 @@ import sys
 import time
 
 from CommonComponents import material, bearings_discrete, nuts_and_bolts_dimensions, motor_driver, motor_frameless_inrunner as motor
-from CommonComponents import restores_stdout, cad_path, per_motor_value
+from CommonComponents import restores_stdout, cad_path, per_motor_value, lightest_bearing_by_id
 
 class inrunnerWolfromPlanetaryGearbox:
     def __init__(self,
@@ -69,6 +69,11 @@ class inrunnerWolfromPlanetaryGearbox:
         self.planetMinDistanceMM  = design_parameters["planetMinDistanceMM"]    # mm
         self.ringRadialWidthMMSmall = design_parameters["ringRadialWidthMMSmall"] # ringRadialWidthSmall
         self.ringRadialWidthMMBig   = design_parameters["ringRadialWidthMMBig"]   # ringRadialWidthBig
+        # Planet rim round its bearings, in tooth heights (2.25 x module); None: not checked (3dp).
+        self.planet_min_rim_tooth_heights = design_parameters.get("planet_min_rim_tooth_heights")
+        self.planet_bearing_OD            = design_parameters.get("planet_bearing_OD")
+        # Ring rims behind the teeth, in tooth heights; None (3dp): the fixed walls (see getRingWallMM)
+        self.ring_min_rim_tooth_heights   = design_parameters.get("ring_min_rim_tooth_heights")
         # self.carrierWidthMM     = carrierWidthMM
         
         #------------------------------
@@ -91,6 +96,28 @@ class inrunnerWolfromPlanetaryGearbox:
     
     def noPlanetInterferenceConstraint(self):
         return 2*(self.Ns + self.NpBig)*self.moduleBig*np.sin(np.pi/self.numPlanet) >= 2*self.moduleBig*self.NpBig + self.planetMinDistanceMM
+
+    # Each planet gear holds one of the planet's two bearings: its root circle must leave a rim of
+    # planet_min_rim_tooth_heights tooth heights round the bearing (AGMA backup ratio), as in WPG.
+    # Each gear with its own module. None (3dp): not checked (planetPCDConstraint still applies).
+    def planetHoldsBearingConstraint(self):
+        if self.planet_min_rim_tooth_heights is None:
+            return True
+        for Np, module in ((self.NpBig, self.moduleBig), (self.NpSmall, self.moduleSmall)):
+            min_rim = self.planet_min_rim_tooth_heights * 2.25 * module
+            if module * (Np - 2.5) < self.planet_bearing_OD + 2 * min_rim:
+                return False
+        return True
+
+    # Ring wall from the pitch circle for a ring of this module (metal, ring_min_rim_tooth_heights set):
+    # the dedendum (1.25 x module) plus a rim of ring_min_rim_tooth_heights tooth heights (AGMA backup
+    # ratio), at least floor_mm (the ring's ringRadialWidthMM*), as in WPG. None (3dp): module + floor_mm,
+    # today's wall (the 3dp ringRadialWidthMM* is the wall beyond the addendum).
+    def getRingWallMM(self, module, floor_mm):
+        if self.ring_min_rim_tooth_heights is None:
+            return module + floor_mm
+        min_wall = 1.25 * module + self.ring_min_rim_tooth_heights * 2.25 * module
+        return max(floor_mm, min_wall)
 
     def getMassKG(self):
         # Volume of the Sun gear
@@ -845,6 +872,26 @@ class inrunnerWolfromPlanetaryActuator:
         cost = massActuator - 2 * effActuator + 0.2 * widthActuator
         return cost
     
+    # Metal: the big ring's outer diameter with its rim-rule wall (getRingWallMM) stays within
+    # maxGearboxDiameter + 2 x ring_fits_wall_MM: the max-diameter rule limits only the ring's pitch circle.
+    # 3dp (ring_min_rim_tooth_heights null): not checked.
+    def ringFitsConstraint(self):
+        gb = self.inrunnerWolfromPlanetaryGearbox
+        if gb.ring_min_rim_tooth_heights is None:
+            return True
+        ring_OD = gb.NrBig * gb.moduleBig + 2 * gb.getRingWallMM(gb.moduleBig, self.design_params["ringRadialWidthMMBig"])
+        return ring_OD <= self.maxGearboxDiameter + 2 * self.design_params["ring_fits_wall_MM"]
+
+    # The output bearing round the small ring: the catalogue bearing with the smallest bore that fits (3dp,
+    # output_bearing_bore_slack_MM null), or in metal the lightest one whose bore is at most
+    # output_bearing_bore_slack_MM over the required bore (a thin-section bearing; the sleeve between the
+    # ring and the bearing grows with it in the mass model).
+    def outputBearing(self, idRequiredMM):
+        slack = self.design_params["output_bearing_bore_slack_MM"]
+        if slack is None:
+            return bearings_discrete(idRequiredMM)
+        return lightest_bearing_by_id(idRequiredMM, slack)
+
     def planetPCDConstraint(self):
         module    = self.inrunnerWolfromPlanetaryGearbox.moduleBig  # Module of the gear
         Ns        = self.inrunnerWolfromPlanetaryGearbox.Ns
@@ -949,6 +996,11 @@ class inrunnerWolfromPlanetaryActuator:
         self.planet_bearing_OD        = self.design_params["planet_bearing_OD"] # 12 
         self.planet_bearing_width     = self.design_params["planet_bearing_width"] # 3.5
         self.planet_bearing_ID        = self.design_params["planet_bearing_ID"] # 8
+        self.planet_bearing_mass_kg   = self.design_params["planet_bearing_mass_kg"] # 3dp 1 g, metal MR105
+        # Planet hole (mass model): planet_bore; None (3dp) keeps planet_bearing_ID + standard_clearance_1_5mm
+        planet_bore = self.design_params["planet_bore"]
+        self.planet_bore = (self.planet_bearing_ID + self.design_params["standard_clearance_1_5mm"]
+                            if planet_bore is None else planet_bore)
 
         # --- Sun coupler and sun central bolt ---
         self.sun_coupler_hub_thickness = self.design_params["sun_coupler_hub_thickness"] # 4
@@ -999,6 +1051,13 @@ class inrunnerWolfromPlanetaryActuator:
         # --- big Ring ---
         self.big_ring_radial_width = self.design_params["ringRadialWidthMMBig"] # 3
         self.small_ring_radial_width = self.design_params["ringRadialWidthMMSmall"] # 3
+        # Metal: walls from the rim rule (getRingWallMM, both rings), kept here as the wall beyond the addendum
+        # (as in 3dp), so the ring ODs and the output bearing's bore follow. 3dp: unchanged.
+        if self.inrunnerWolfromPlanetaryGearbox.ring_min_rim_tooth_heights is not None:
+            gb = self.inrunnerWolfromPlanetaryGearbox
+            self.big_ring_radial_width   = gb.getRingWallMM(self.module_b, self.design_params["ringRadialWidthMMBig"]) - self.module_b
+            self.small_ring_radial_width = gb.getRingWallMM(self.module_s, self.design_params["ringRadialWidthMMSmall"]) - self.module_s
+            self.ring1RadialWidthMM      = self.big_ring_radial_width    # the mass model's big ring wall
 
         
         #------------------------------------------------------
@@ -1082,7 +1141,7 @@ class inrunnerWolfromPlanetaryActuator:
 
         #----------------------- Bearings------------------------------------
         OutputIDrequiredMM         = self.module_s * (self.Nr_s) + 2*self.module_s + 2*self.small_ring_radial_width 
-        OutputBearings             = bearings_discrete(OutputIDrequiredMM)
+        OutputBearings             = self.outputBearing(OutputIDrequiredMM)
         self.output_bearing_ID     = OutputBearings.getBearingIDMM()
         self.output_bearing_OD     = OutputBearings.getBearingODMM()
         self.output_bearing_width  = OutputBearings.getBearingWidthMM()
@@ -2369,7 +2428,7 @@ class inrunnerWolfromPlanetaryActuator:
         # Bearing Selection
         #-----------------------------------------
         OutputIdrequiredMM      = module * (Nr2) + 2*module + 2*self.small_ring_radial_width
-        OutputBearings          = bearings_discrete(OutputIdrequiredMM)
+        OutputBearings          = self.outputBearing(OutputIdrequiredMM)
         OutputInnerDiaBearingMM = OutputBearings.getBearingIDMM()
         OutputOuterDiaBearingMM = OutputBearings.getBearingODMM()
         OutputWidthBearingMM    = OutputBearings.getBearingWidthMM()
@@ -2620,7 +2679,7 @@ class inrunnerWolfromPlanetaryActuator:
         #--------------------------------------
         # Mass: inwpg_planet
         #--------------------------------------
-        planet_bore = planet_bearing_ID + standard_clearance_1_5mm 
+        planet_bore = self.planet_bore # 3dp: planet_bearing_ID + standard_clearance_1_5mm; metal: the bearing OD
         planet1_volume = (np.pi * ((DiaPlanet1MM*0.5)**2 - (planet_bore*0.5)**2) * planet1FwMM) * 1e-9
         planet2_volume = (np.pi * ((DiaPlanet2MM*0.5)**2 - (planet_bore*0.5)**2) * planet2FwMM) * 1e-9
         planet_mass   = (planet1_volume + planet2_volume) * density_gears
@@ -2688,7 +2747,7 @@ class inrunnerWolfromPlanetaryActuator:
         #--------------------------------------
         # Mass: incpg_planet_bearing
         #--------------------------------------
-        planet_bearing_mass          = 1 * 0.001 # kg
+        planet_bearing_mass          = self.planet_bearing_mass_kg # kg; 3dp 1 g, metal MR105
         planet_bearing_num           = numPlanet * 2
         planet_bearing_combined_mass = planet_bearing_mass * planet_bearing_num
 
@@ -2945,7 +3004,9 @@ class optimizationInrunnerWolfromPlanetaryActuator:
                                                 Actuator.inrunnerWolfromPlanetaryGearbox.meshingConstraint() and 
                                                 Actuator.inrunnerWolfromPlanetaryGearbox.noPlanetInterferenceConstraint() and
                                                 Actuator.sunPCDConstraint() and
-                                                Actuator.planetPCDConstraint()):
+                                                Actuator.planetPCDConstraint() and
+                                                Actuator.inrunnerWolfromPlanetaryGearbox.planetHoldsBearingConstraint() and
+                                                Actuator.ringFitsConstraint()):
                                                 self.totalFeasibleGearboxes += 1
                                                 # Fiter for the Gear Ratio
                                                 if (Actuator.inrunnerWolfromPlanetaryGearbox.gearRatio() >= self.gearRatioIter and 

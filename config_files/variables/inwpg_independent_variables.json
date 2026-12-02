@@ -1120,28 +1120,30 @@
   {
    "name": "big_ring_radial_width",
    "attr": "big_ring_radial_width",
-   "category": "fixed",
-   "subtype": "feature size",
-   "source": {
-    "file": "inwpg_params_independent.json",
-    "block": "inwpg_3DP_design_parameters",
-    "key": "ringRadialWidthMMBig"
-   },
+   "category": "dependent",
+   "subtype": "formula",
+   "rule": "getRingWallMM - module: ringRadialWidthMMBig if ring_min_rim_tooth_heights is null (3dp: the wall beyond the addendum), else max(ringRadialWidthMMBig, 1.25 x module + ring_min_rim_tooth_heights x 2.25 x module) - module (metal: the rim-rule wall from the pitch circle, at least ringRadialWidthMMBig = 3 mm, given as the wall beyond the addendum)",
+   "depends_on": [
+    "ringRadialWidthMMBig",
+    "ring_min_rim_tooth_heights",
+    "module"
+   ],
    "confidence": "high",
-   "reason": "constant from the INWPG 3DP design parameters"
+   "reason": "big ring gear wall beyond its addendum circle; ring gear 1's outer diameter and steel mass (ring1RadialWidthMM in the mass model)"
   },
   {
    "name": "small_ring_radial_width",
    "attr": "small_ring_radial_width",
-   "category": "fixed",
-   "subtype": "feature size",
-   "source": {
-    "file": "inwpg_params_independent.json",
-    "block": "inwpg_3DP_design_parameters",
-    "key": "ringRadialWidthMMSmall"
-   },
+   "category": "dependent",
+   "subtype": "formula",
+   "rule": "getRingWallMM - module_s: ringRadialWidthMMSmall if ring_min_rim_tooth_heights is null (3dp: the wall beyond the addendum), else max(ringRadialWidthMMSmall, 1.25 x module_s + ring_min_rim_tooth_heights x 2.25 x module_s) - module_s (metal: the rim-rule wall from the pitch circle, at least ringRadialWidthMMSmall = 3 mm, given as the wall beyond the addendum)",
+   "depends_on": [
+    "ringRadialWidthMMSmall",
+    "ring_min_rim_tooth_heights",
+    "module_s"
+   ],
    "confidence": "high",
-   "reason": "constant from the INWPG 3DP design parameters"
+   "reason": "small ring gear wall beyond its addendum circle; ring gear 2's outer diameter and steel mass, and the output bearing's bore"
   },
   {
    "name": "ring_gearbox_casing_thickness",
@@ -1766,19 +1768,21 @@
    "category": "dependent",
    "subtype": "lookup",
    "lookup": {
-    "function": "bearings_discrete",
+    "function": "lightest_bearing_by_id",
     "args": {
-     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width"
+     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width",
+     "slackMM": "output_bearing_bore_slack_MM"
     },
     "method": "getBearingIDMM"
    },
    "depends_on": [
     "small_ring_radial_width",
     "module_s",
-    "Nr_s"
+    "Nr_s",
+    "output_bearing_bore_slack_MM"
    ],
    "confidence": "high",
-   "reason": "catalogue bearing chosen by bearings_discrete for the bore the design needs (smallest one that fits); this is its bore"
+   "reason": "catalogue bearing for the bore the design needs: the smallest bore that fits (bearings_discrete) when output_bearing_bore_slack_MM is null (3dp), else the lightest one with a bore up to that slack over it (metal, a thin-section bearing); this is its bore"
   },
   {
    "name": "output_bearing_OD",
@@ -1786,19 +1790,21 @@
    "category": "dependent",
    "subtype": "lookup",
    "lookup": {
-    "function": "bearings_discrete",
+    "function": "lightest_bearing_by_id",
     "args": {
-     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width"
+     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width",
+     "slackMM": "output_bearing_bore_slack_MM"
     },
     "method": "getBearingODMM"
    },
    "depends_on": [
     "small_ring_radial_width",
     "module_s",
-    "Nr_s"
+    "Nr_s",
+    "output_bearing_bore_slack_MM"
    ],
    "confidence": "high",
-   "reason": "catalogue bearing chosen by bearings_discrete for the bore the design needs (smallest one that fits); this is its outer diameter"
+   "reason": "catalogue bearing for the bore the design needs: the smallest bore that fits (bearings_discrete) when output_bearing_bore_slack_MM is null (3dp), else the lightest one with a bore up to that slack over it (metal, a thin-section bearing); this is its outer diameter"
   },
   {
    "name": "output_bearing_width",
@@ -1806,19 +1812,21 @@
    "category": "dependent",
    "subtype": "lookup",
    "lookup": {
-    "function": "bearings_discrete",
+    "function": "lightest_bearing_by_id",
     "args": {
-     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width"
+     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_radial_width",
+     "slackMM": "output_bearing_bore_slack_MM"
     },
     "method": "getBearingWidthMM"
    },
    "depends_on": [
     "small_ring_radial_width",
     "module_s",
-    "Nr_s"
+    "Nr_s",
+    "output_bearing_bore_slack_MM"
    ],
    "confidence": "high",
-   "reason": "catalogue bearing chosen by bearings_discrete for the bore the design needs (smallest one that fits); this is its width"
+   "reason": "catalogue bearing for the bore the design needs: the smallest bore that fits (bearings_discrete) when output_bearing_bore_slack_MM is null (3dp), else the lightest one with a bore up to that slack over it (metal, a thin-section bearing); this is its width"
   },
   {
    "name": "carrier_trapezoidal_support_hole_socket_head_dia",
@@ -2496,6 +2504,103 @@
    },
    "confidence": "high",
    "reason": "optimiser setting: limits of the search, not a part dimension"
+  },
+  {
+   "name": "planet_bore",
+   "category": "fixed",
+   "subtype": "planet part",
+   "source": {
+    "file": "inwpg_params_independent.json",
+    "block": "inwpg_3DP_design_parameters",
+    "key": "planet_bore"
+   },
+   "confidence": "high",
+   "reason": "planet hole in the mass model; null (3dp): planet_bearing_ID + standard_clearance_1_5mm = 9.5 mm as before, metal 10 (the MR105 bearings' outer diameter); planet mass, not written to the CAD file"
+  },
+  {
+   "name": "planet_bearing_mass_kg",
+   "attr": "planet_bearing_mass_kg",
+   "category": "fixed",
+   "subtype": "bearing (chosen part)",
+   "source": {
+    "file": "inwpg_params_independent.json",
+    "block": "inwpg_3DP_design_parameters",
+    "key": "planet_bearing_mass_kg"
+   },
+   "confidence": "high",
+   "reason": "mass of one planet bearing, two per planet (3dp 1 g as before; metal: MR105 5 x 10 x 4 mm, 1.2 g)"
+  },
+  {
+   "name": "planet_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "inwpg_params_independent.json",
+    "block": "inwpg_3DP_design_parameters",
+    "key": "planet_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest rim round the bearing in each planet gear (big and small, each with its own module), in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "ringRadialWidthMMBig",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "inwpg_params_independent.json",
+    "block": "inwpg_3DP_design_parameters",
+    "key": "ringRadialWidthMMBig"
+   },
+   "confidence": "high",
+   "reason": "big ring wall: 3dp 5, the wall beyond the addendum; metal 3, the smallest wall from the pitch circle (floor of the rim rule, getRingWallMM)"
+  },
+  {
+   "name": "ringRadialWidthMMSmall",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "inwpg_params_independent.json",
+    "block": "inwpg_3DP_design_parameters",
+    "key": "ringRadialWidthMMSmall"
+   },
+   "confidence": "high",
+   "reason": "small ring wall: 3dp 4, the wall beyond the addendum; metal 3, the smallest wall from the pitch circle (floor of the rim rule, getRingWallMM)"
+  },
+  {
+   "name": "ring_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "inwpg_params_independent.json",
+    "block": "inwpg_3DP_design_parameters",
+    "key": "ring_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest rim behind the teeth of both ring gears, in tooth heights (getRingWallMM); null: the fixed walls (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "ring_fits_wall_MM",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "inwpg_params_independent.json",
+    "block": "inwpg_3DP_design_parameters",
+    "key": "ring_fits_wall_MM"
+   },
+   "confidence": "high",
+   "reason": "ring wall the max-diameter rule allows for (5 mm, the 3dp big ring's ringRadialWidthMMBig): in metal, ringFitsConstraint keeps the big ring OD within maxGearboxDiameter + 2 x this"
+  },
+  {
+   "name": "output_bearing_bore_slack_MM",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "inwpg_params_independent.json",
+    "block": "inwpg_3DP_design_parameters",
+    "key": "output_bearing_bore_slack_MM"
+   },
+   "confidence": "high",
+   "reason": "how far over the required bore the output bearing may be (outputBearing): null, the smallest bore that fits (3dp, bearings_discrete); metal 11 mm, the lightest catalogue bearing in that range (lightest_bearing_by_id: RI100 gets the thin 76.2 x 88.9 x 6.35 mm)"
   }
  ],
  "unused_config_blocks": []
