@@ -150,6 +150,14 @@ Per type:
   5 mm narrower); M4 done (case wall 2 mm, base plate 2.5 mm; 1,095 → 1,049 g); M7 done (each stage's
   ring wall max(3 mm, 3.95 × its module), ring-fits check; 1,049 → 993 g); stage-2 pin load over the
   688 rating (noted); M5, M6, M8 not doing
+- [x] ICPG — [docs/metal_icpg_mass.md](docs/metal_icpg_mass.md): M1 skipped (two MR128 per planet kept: light,
+  holes fit; a rim check would remove RO80 8:1); M2 done (rotor-to-case gap 2 mm; 2,125.0 → 2,112.4 g at RO100
+  10:1); M3 done (secondary carrier 3 mm, sun hub 4 mm; → 2,076.8 g, 2.3 mm narrower); M4 done (case wall,
+  bottom plate and lid flange 2 mm, one key; → 1,991.9 g); M7 done (ring wall max(3 mm, 3.95 × small module),
+  ring-fits check inside the stator bore; → 1,952.6 g); E1 done (lightest input bearing within 3 mm of the
+  bore; RO80 8:1 75 × 95 × 10 → 76.2 × 88.9 × 6.35, 1,218.2 → 1,031.3 g, 3.65 mm narrower; RO100 unchanged);
+  E4 done (main carrier plate 4 mm + bearing seat; → **1,925.0 g**, RO80 8:1 **1,020.6 g**, RO100 6:1 1,768.6 g);
+  same gears in every case; E2 (bug 26) and E3 wait for the CAD; bugs 25, 27, 28 logged; M5, M6, M8 not doing
 - [x] ISSPG inside and compact — [docs/metal_isspg_mass.md](docs/metal_isspg_mass.md), RO100 6.5:1 inside / compact:
   M2 done (motor-to-case gap 2 mm; 1,782 / 1,702 → 1,749 / 1,686 g); M4 done (case wall and both plates 2 mm,
   one key; → 1,697 / 1,634 g, 1 mm narrower); M3 done (secondary carrier 3 mm; → 1,704 / 1,641 g: the ring hub
@@ -165,7 +173,6 @@ Per type:
   2 × planets at full planet width (likely double, ~2.5 g 3dp at RO100); B3 the 8 mm pin hole is not cut from
   the planet outside the bearing pockets (~1 g per planet); B6 ring length differs: inside `ringFwMM`,
   compact `ringFwMM + clearance_planet`; also where the RO80 output bearing sits (B1)
-- [ ] ICPG
 - [x] IDSPG — [docs/metal_idspg_mass.md](docs/metal_idspg_mass.md): fixes in both modes first (bug 20 stage-2
   bearing step, bug 7 bearings counted once; 3dp golden 1,825.6 → 1,804.8 g); M1 done (one 688 per stage-2 planet,
   two MR128 with a 12 mm hole in stage 1, rim check on both; 2,413 → 2,408 g at RO100 20:1, 3 mm narrower); M2 done
@@ -1059,6 +1066,53 @@ changes (5 3dp golden results files change only in their `iter` count). Metal: t
 RO100 ISSPG inside (3dp) now reaches 8:1 in the actuator-map sweep (7:1 before).
 
 **Status:** fixed.
+
+### 25. ICPG — the ring gear can reach past the stator bore (3dp)
+
+**Description:** the search in `ActuatorandGearbox_ICPG.py` only limits the big-planet envelope,
+`(Ns + 2 NpBig) × m ≤ 0.99 × stator ID`. With `Nr = Ns + NpBig + NpSmall` the ring's pitch circle can equal
+that envelope, and the mass model silently clips the steel ring at the bore. RO80 4, 5, 6:1: ring pitch 54 mm,
+root 55.25–55.5 mm in a 55 mm bore (the teeth would cut into the stator). With the 3dp 5 mm wall RO80 8:1
+(56.5 / 55 mm) and RO100 6:1 (77.2 / 74 mm) do not fit either.
+
+**Probable fix:** the metal ring-fits check (`ringFitsConstraint`, `Nr × m + 2 × wall ≤ stator ID`) is already
+in (metal only, 2026-11-30). For 3dp it would change 3dp designs, probably the RO80 8:1 golden case: decide
+after a CAD look at how the ring housing sits in the stator bore.
+
+**Status:** open (found 2026-11-30, ICPG metal plan bug 1).
+
+### 26. ICPG — the input (bottom-casing) bearing is counted twice
+
+**Description:** `getMassKG_3DP` adds `sun_bottom_casing_bearing_massKG * 2` ("2 bottom-casing bearings"), but
+the axial stack (sun base, case wall, `actuator_width`) has room for one bearing width. −81.6 g on RO100,
+−149 g on RO80 in 3dp (−70 g in metal with the thin bearing); designs do not change (a constant per motor).
+
+**Probable fix:** check the CAD (one or two bearings); then one bearing, or a key for the count. Changes 3dp
+masses.
+
+**Status:** open (found 2026-11-30, ICPG metal plan E2 / bug 2; needs the CAD check).
+
+### 27. ICPG — the 3dp input-bearing lookup picks a heavy bearing
+
+**Description:** the input bearing is `bearings_discrete(request)`, the smallest bore ≥ the request. On RO80
+that is 75 × 95 × 10 mm (149 g) although 76.2 × 88.9 × 6.35 mm (70 g) also fits. Metal now takes the lightest
+bearing within 3 mm of the request (`input_bearing_bore_slack_MM`, E1); 3dp keeps the old choice.
+
+**Probable fix:** set `input_bearing_bore_slack_MM` in 3dp too. Changes 3dp masses, widths and the CAD values
+`sun_bottom_casing_bearing_*` on RO80.
+
+**Status:** open (found 2026-11-30, ICPG metal plan bug 4; log only).
+
+### 28. ICPG — sun bearings' mass
+
+**Description:** the sun-shaft bearings are weighed as "4 × 1 g", but the 8 × 16 × 5 mm size in the params is a
+688 (about 4 g each), and `sun_sec_carrier_bearing_massKG` (7.3 g, 25 × 32 × 4) is in the params but never
+read. Up to +7 to +12 g in both modes; designs do not change.
+
+**Probable fix:** confirm the bearing count in the CAD, then weigh them with the catalogue masses. Changes 3dp
+masses.
+
+**Status:** open (found 2026-11-30, ICPG metal plan bug 5; log only).
 
 ## CAD issues
 

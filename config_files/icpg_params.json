@@ -34,6 +34,9 @@
     },
     "cpg_3DP_design_parameters":{
         "ringRadialWidthMM"                                      : 5.0,
+        "ring_min_rim_tooth_heights"                             : null,
+        "input_bearing_bore_slack_MM"                            : null,
+        "carrier_plate_thickness"                                : null,
         "planetMinDistanceMM"                                    : 5.0,
         "sCarrierExtrusionDiaMM"                                 : 8.0,
         "sCarrierExtrusionClearanceMM"                           : 1.0,
@@ -67,6 +70,7 @@
         "carrier_trapezoidal_support_hole_dia"                   : 3,
         "carrier_bearing_step_width"                             : 1.5,
         "Motor_case_thickness"                                   : 3,
+        "clearance_rotor_and_case"                               : 3,
         "tight_clearance_3DP"                                    : 0.4,
         "loose_clearance_3DP"                                    : 0.8,
         "planet_bearing_gap": 1.0,
@@ -102,6 +106,16 @@
 
 
 
+    },
+    "icpg_metal_design_parameters":{
+        "clearance_rotor_and_case"                               : 2,
+        "sec_carrier_thickness"                                  : 3,
+        "sun_coupler_hub_thickness"                              : 4,
+        "Motor_case_thickness"                                   : 2,
+        "ringRadialWidthMM"                                      : 3.0,
+        "ring_min_rim_tooth_heights"                             : 1.2,
+        "input_bearing_bore_slack_MM"                            : 3,
+        "carrier_plate_thickness"                                : 4
     }
 }
 

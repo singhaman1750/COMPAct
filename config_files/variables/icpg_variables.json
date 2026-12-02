@@ -454,7 +454,7 @@
     "key": "sec_carrier_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the ICPG 3DP design parameters"
+   "reason": "secondary carrier plate (3dp 7 mm; metal 3 mm: machined aluminium, planet pin load shared by the two carrier plates); sets the sun length, the actuator width and the carrier mass"
   },
   {
    "name": "sun_coupler_hub_thickness",
@@ -467,7 +467,7 @@
     "key": "sun_coupler_hub_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the ICPG 3DP design parameters"
+   "reason": "sun hub plate inside the rotor's bottom bore (3dp 5 mm; metal 4 mm: aluminium, keeps the thread length of the rotor screws, as INCPG/INSSPG); sets the sun length, the actuator width and the hub mass"
   },
   {
    "name": "rotor_mount_hole_PCD",
@@ -1016,7 +1016,7 @@
     "sun_hub_clearance_multiple"
    ],
    "confidence": "high",
-   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its bore"
+   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); in metal the lightest one within input_bearing_bore_slack_MM of the request (lightest_bearing_by_id, the same bearing on RO100); this is its bore"
   },
   {
    "name": "sun_bottom_casing_bearing_OD",
@@ -1037,7 +1037,7 @@
     "sun_hub_clearance_multiple"
    ],
    "confidence": "high",
-   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its outer diameter"
+   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); in metal the lightest one within input_bearing_bore_slack_MM of the request (lightest_bearing_by_id, the same bearing on RO100); this is its outer diameter"
   },
   {
    "name": "sun_bottom_casing_bearing_height",
@@ -1058,7 +1058,7 @@
     "sun_hub_clearance_multiple"
    ],
    "confidence": "high",
-   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its width"
+   "reason": "catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); in metal the lightest one within input_bearing_bore_slack_MM of the request (lightest_bearing_by_id, the same bearing on RO100); this is its width"
   },
   {
    "name": "sun_gear_rotor_nut_wrench_size",
@@ -1318,7 +1318,7 @@
     "key": "Motor_case_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the ICPG 3DP design parameters"
+   "reason": "motor case wall, bottom plate and the ring's lid flange, one value (3dp 3 mm; metal 2 mm: machined aluminium, as the other types' case wall); sets the case diameter and mass"
   },
   {
    "name": "sun_sec_carrier_bearing_height",
@@ -1841,7 +1841,7 @@
     "key": "ringRadialWidthMM"
    },
    "confidence": "high",
-   "reason": "read by the code but not written to the CAD file"
+   "reason": "ring wall from the pitch circle, read by the code but not written to the CAD file (3dp 5 mm fixed; metal at least 3 mm, more for large modules: getRingWallMM); sets the steel ring's mass and, in metal, the ring-fits check"
   },
   {
    "name": "planetMinDistanceMM",
@@ -2046,6 +2046,58 @@
    },
    "confidence": "high",
    "reason": "optimiser setting: limits of the search, not a part dimension"
+  },
+  {
+   "name": "clearance_rotor_and_case",
+   "attr": "clearance_rotor_and_case",
+   "category": "fixed",
+   "subtype": "clearance",
+   "source": {
+    "file": "icpg_params.json",
+    "block": "cpg_3DP_design_parameters",
+    "key": "clearance_rotor_and_case"
+   },
+   "confidence": "high",
+   "reason": "radial gap from the spinning outer rotor to the motor case wall (3dp 3 mm; metal 2 mm: machined case bore concentric with the stator mount); sets the case diameter and mass"
+  },
+  {
+   "name": "ring_min_rim_tooth_heights",
+   "attr": "ring_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "icpg_params.json",
+    "block": "cpg_3DP_design_parameters",
+    "key": "ring_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest ring rim behind the teeth, in tooth heights (getRingWallMM, ringFitsConstraint); null: fixed ring wall (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "input_bearing_bore_slack_MM",
+   "attr": "input_bearing_bore_slack_MM",
+   "category": "fixed",
+   "subtype": "bearing (chosen part)",
+   "source": {
+    "file": "icpg_params.json",
+    "block": "cpg_3DP_design_parameters",
+    "key": "input_bearing_bore_slack_MM"
+   },
+   "confidence": "high",
+   "reason": "input (bottom-casing) bearing choice: null (3dp) the smallest bore that fits (bearings_discrete); metal 3 mm: the lightest catalogue bearing with bore within 3 mm of the request (lightest_bearing_by_id; RO80 75 x 95 x 10 -> 76.2 x 88.9 x 6.35)"
+  },
+  {
+   "name": "carrier_plate_thickness",
+   "attr": "carrier_plate_thickness",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "icpg_params.json",
+    "block": "cpg_3DP_design_parameters",
+    "key": "carrier_plate_thickness"
+   },
+   "confidence": "high",
+   "reason": "main carrier plate, mass only: null (3dp) a solid disk as thick as the output bearing; metal 4 mm (aluminium, as WPG's carrier) plus a 2 mm bearing-seat ring over the bearing's width"
   }
  ],
  "unused_config_blocks": [
