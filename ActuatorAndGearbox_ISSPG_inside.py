@@ -5,7 +5,7 @@ import numpy as np
 import sys
 import time
 
-from CommonComponents import bearings_discrete, nuts_and_bolts_dimensions, motor_driver, motor_frameless_outrunner as motor
+from CommonComponents import bearings_discrete, lightest_bearing_by_id, nuts_and_bolts_dimensions, motor_driver, motor_frameless_outrunner as motor
 from CommonComponents import restores_stdout, cad_path
 
 class internalsingleStagePlanetaryGearbox:
@@ -65,13 +65,40 @@ class internalsingleStagePlanetaryGearbox:
         
         self.sCarrierExtrusionDiaMM       =  design_params["sCarrierExtrusionDiaMM"]       # 8.0 # mm
         self.sCarrierExtrusionClearanceMM =  design_params["sCarrierExtrusionClearanceMM"] # 1.0 # mm
+
+        # Planet rim round its bearing, in tooth heights (2.25 x module); None: not checked (3dp).
+        self.planet_min_rim_tooth_heights = design_params.get("planet_min_rim_tooth_heights")
+        self.planet_bearing_OD            = design_params.get("planet_bearing_OD")
+        # Ring rim behind the teeth, in tooth heights; None: today's wall, module + ring_stator_case_thickness
+        # (see getRingWallMM). ring_stator_case_thickness is also the metal wall's 3 mm floor.
+        self.ring_min_rim_tooth_heights   = design_params.get("ring_min_rim_tooth_heights")
+        self.ring_stator_case_thickness   = design_params.get("ring_stator_case_thickness")
     
     #------------------------------------
     # Constraints
     #------------------------------------
     def geometricConstraint(self):
         return (self.Ns + 2*self.Np == self.Nr) 
+
+    # The planet's root circle must hold its bearing with a rim of planet_min_rim_tooth_heights
+    # tooth heights (AGMA backup ratio), as in SSPG; None (3dp): not checked.
+    def planetHoldsBearingConstraint(self):
+        if self.planet_min_rim_tooth_heights is None:
+            return True
+        planet_root_dia = self.module * (self.Np - 2.5)
+        min_rim         = self.planet_min_rim_tooth_heights * 2.25 * self.module
+        return planet_root_dia >= self.planet_bearing_OD + 2 * min_rim
     
+    # Steel ring wall from the pitch circle. None (3dp): module + ring_stator_case_thickness, the ring the
+    # max-diameter check has always allowed. Metal: the dedendum (1.25 x module) plus a rim of
+    # ring_min_rim_tooth_heights tooth heights (AGMA backup ratio), at least ring_stator_case_thickness (3 mm),
+    # as in SSPG; aluminium runs on to the stator bore.
+    def getRingWallMM(self):
+        if self.ring_min_rim_tooth_heights is None:
+            return self.module + self.ring_stator_case_thickness
+        min_wall = 1.25 * self.module + self.ring_min_rim_tooth_heights * 2.25 * self.module
+        return max(self.ring_stator_case_thickness, min_wall)
+
     def meshingConstraint(self):
         return ((self.Ns + self.Nr) % self.numPlanet == 0)
 
@@ -571,7 +598,12 @@ class internalsingleStagePlanetaryActuator:
         self.loose_clearance_3DP                        = self.design_params["loose_clearance_3DP"]
         self.bearing_step_width                         = self.design_params["bearing_step_width"] # 2
         self.planet_bearing_gap                         = self.design_params["planet_bearing_gap"] # 1.0
+        self.planet_bearings_per_planet                 = self.design_params.get("planet_bearings_per_planet", 2) # 3dp 2
+        self.planet_bearing_mass_kg                     = self.design_params.get("planet_bearing_mass_kg", 0.001) # 3dp 0.001
         self.carrier_thickness_mid_min                  = self.design_params["carrier_thickness_mid_min"] # 6
+        self.carrier_fill_wall_mm                       = self.design_params.get("carrier_fill_wall_mm") # None (3dp): solid fill
+        self.sun_hub_web_thickness                      = self.design_params.get("sun_hub_web_thickness") # None (3dp): solid hub
+        self.input_bearing_seat_wall_mm                 = self.design_params.get("input_bearing_seat_wall_mm") # None (3dp): solid to the case bore
         self.ring_hub_thickness_min                     = self.design_params["ring_hub_thickness_min"] # 3
         self.output_bearing_ID_clearance                = self.design_params["output_bearing_ID_clearance"] # 20
         self.sun_hub_clearance_multiple                 = self.design_params["sun_hub_clearance_multiple"] # 4
@@ -629,7 +661,7 @@ class internalsingleStagePlanetaryActuator:
         self.planet_shaft_step_offset = self.design_params["planet_shaft_step_offset"] # 1  
         self.planet_bearing_OD        = self.design_params["planet_bearing_OD"] # 12 
         self.planet_bearing_width     = self.design_params["planet_bearing_width"] # 3.5
-        self.planet_bearing_ID        = self.design_params["planet_bearing_ID"] # 4
+        self.planet_bearing_ID        = self.design_params["planet_bearing_ID"] # 8
 
         # --- carrier dimensions ---
         self.carrier_trapezoidal_support_sun_offset                        = self.design_params["carrier_trapezoidal_support_sun_offset"] # 5
@@ -742,6 +774,7 @@ class internalsingleStagePlanetaryActuator:
         self.output_bearing_ID     = outputbearing.getBearingIDMM()
         self.output_bearing_OD     = outputbearing.getBearingODMM()
         self.output_bearing_width  = outputbearing.getBearingWidthMM()
+        self.output_bearing_mass_selected = outputbearing.getBearingMassKG()   # mass of this same bearing
 
         # --- sun2 Bearing Dimensions ---
         Sun2BearingIDrequiredMM  = self.Ns*self.module + self.standard_clearance_1_5mm  #self.motor_rotor_base_ID
@@ -749,6 +782,7 @@ class internalsingleStagePlanetaryActuator:
         self.sun2_bearing_ID     = sun2bearing.getBearingIDMM()
         self.sun2_bearing_OD     = sun2bearing.getBearingODMM()
         self.sun2_bearing_width  = sun2bearing.getBearingWidthMM()
+        self.sun2_bearing_mass_selected = sun2bearing.getBearingMassKG()   # mass of this same bearing
         
         # --- Sun coupler & sun gear dimensions ---
         sun_hub_bolt = nuts_and_bolts_dimensions(bolt_dia=self.motor_rotor_hole_dia , bolt_type="socket_head")
@@ -764,11 +798,19 @@ class internalsingleStagePlanetaryActuator:
         self.sun_central_nut_depth              = sun_central_bolt.nut_thickness
 
         #--- Input Bearing Dimension ---
+        # 3dp (input_bearing_bore_slack_mm None): the smallest bore that fits. Metal (X2): the lightest bearing
+        # whose bore is within input_bearing_bore_slack_mm above it (a thin bearing with a slightly larger bore,
+        # e.g. 76.2 x 88.9 x 6.35 mm at 70 g instead of 75 x 95 x 10 mm at 149 g).
         InputBearingIDrequiredMM  = sun_hub_dia_min #self.motor_rotor_base_ID
-        inputbearing              = bearings_discrete(InputBearingIDrequiredMM)
+        self.input_bearing_bore_slack_mm = self.design_params.get("input_bearing_bore_slack_mm")
+        if self.input_bearing_bore_slack_mm is None:
+            inputbearing          = bearings_discrete(InputBearingIDrequiredMM)
+        else:
+            inputbearing          = lightest_bearing_by_id(InputBearingIDrequiredMM, self.input_bearing_bore_slack_mm)
         self.input_bearing_ID     = inputbearing.getBearingIDMM()
         self.input_bearing_OD     = inputbearing.getBearingODMM()
         self.input_bearing_width  = inputbearing.getBearingWidthMM()
+        self.input_bearing_mass_selected = inputbearing.getBearingMassKG()   # mass of this same bearing
 
         self.sun_hub_dia = self.input_bearing_ID 
 
@@ -1036,7 +1078,10 @@ class internalsingleStagePlanetaryActuator:
         max_ring_gear_ha=self.max_ring_gear_ha
         Nr     = self.planetaryGearbox.Nr      # ← live value
         module = self.planetaryGearbox.module  # ← live value
-        result = max_ring_gear_ha > ((Nr * module) + 2*module)
+        if self.planetaryGearbox.ring_min_rim_tooth_heights is None:   # 3dp: as before
+            result = max_ring_gear_ha > ((Nr * module) + 2*module)
+        else:                                                          # metal: the ring with its real wall fits the stator bore
+            result = Nr * module + 2 * self.planetaryGearbox.getRingWallMM() <= self.stator_ID
         return result
  
 
@@ -1189,8 +1234,11 @@ class internalsingleStagePlanetaryActuator:
 
 
         #------------- Contraint in planet to accomodate its bearings------------------------------------------
-        if (bMin_planet_mit * 1000 < (self.planet_bearing_width*2 + self.planet_bearing_gap)) : 
-            bMin_planet_mit = (self.planet_bearing_width*2 + self.planet_bearing_gap) / 1000
+        # The planet holds its bearings side by side: n x width + (n - 1) x gap (3dp: 2 x 3.5 + 1 = 8 mm)
+        n_b = self.planet_bearings_per_planet
+        bearings_width = self.planet_bearing_width * n_b + self.planet_bearing_gap * (n_b - 1)
+        if (bMin_planet_mit * 1000 < bearings_width) : 
+            bMin_planet_mit = bearings_width / 1000
             bMin_ring_mit = bMin_planet_mit # FT on both are same
 
         bMin_sun_mitMM    = bMin_sun_mit    * 1000
@@ -1450,6 +1498,10 @@ class internalsingleStagePlanetaryActuator:
         #input bearing structure
         input_bearing_structure_ID = self.input_bearing_OD
         input_bearing_structure_OD = Motor_case_ID
+        # Metal (X4): a seat ring of input_bearing_seat_wall_mm round the bearing, not solid out to the case bore
+        # (the bottom plate already closes the case). A modelling assumption with no CAD; None (3dp): as before.
+        if self.input_bearing_seat_wall_mm is not None:
+            input_bearing_structure_OD = min(Motor_case_ID, self.input_bearing_OD + 2*self.input_bearing_seat_wall_mm)
         input_bearing_structure_width = self.input_bearing_width + self.bearing_step_width
         input_bearing_structure_volume = (np.pi * ((input_bearing_structure_OD  * 0.5)**2 
                                         - (input_bearing_structure_ID * 0.5)**2) * input_bearing_structure_width
@@ -1500,8 +1552,11 @@ class internalsingleStagePlanetaryActuator:
         bearing_holding_structure_height = self.bearing_step_width + self.output_bearing_width - (self.motor_case_thickness - self.bearing_step_width)
 
         ring_gear_volume                 = np.pi * (((ring_OD*0.5)**2) - ((ring_ID)*0.5)**2) * ringFwUsedMM * 1e-9
-        bearing_holding_structure_volume = np.pi * (((bearing_holding_structure_OD*0.5)**2) - 
-                                                    ((bearing_holding_structure_ID*0.5)**2)) * bearing_holding_structure_height * 1e-9
+        # Clamped at 0 (bug B1): on the smaller motors the output bearing's OD is larger than the holder's bore
+        # (RO80: a 50 mm bearing in a 49 mm bore), which gave a negative volume. Where that bearing really sits
+        # (in the case top plate?) needs a CAD check.
+        bearing_holding_structure_volume = max(0.0, np.pi * (((bearing_holding_structure_OD*0.5)**2) - 
+                                                    ((bearing_holding_structure_ID*0.5)**2)) * bearing_holding_structure_height * 1e-9)
         ring_stator_structure_volume     = np.pi * (((ring_stator_OD*0.5)**2) - 
                                                     ((ring_stator_ID*0.5)**2)) * ring_stator_height * 1e-9
         ring_hub_volume                  = np.pi * (((ring_hub_OD*0.5)**2) - ((ring_hub_ID)*0.5)**2) * ring_hub_thickness * 1e-9
@@ -1511,7 +1566,10 @@ class internalsingleStagePlanetaryActuator:
         # Only the ring gear itself (ring PCD to PCD + 2 x module + 2 x ring_stator_case_thickness, the ring the search
         # allows in maxRingGearOD(); ringFwUsedMM long) is gear material; the rest out to the stator bore, the bearing
         # holder, the ring-stator tube and the ring hub are structure: steel ring, aluminium housing in metal mode.
-        ring_gear_steel_OD     = min(ring_ID + 2*module + 2*self.ring_stator_case_thickness, ring_OD)
+        if self.planetaryGearbox.ring_min_rim_tooth_heights is None:   # 3dp: as before, bit-identical
+            ring_gear_steel_OD = min(ring_ID + 2*module + 2*self.ring_stator_case_thickness, ring_OD)
+        else:                                                          # metal: getRingWallMM()
+            ring_gear_steel_OD = min(ring_ID + 2*self.planetaryGearbox.getRingWallMM(), ring_OD)
         ring_gear_steel_volume = np.pi * (((ring_gear_steel_OD*0.5)**2) - ((ring_ID)*0.5)**2) * ringFwUsedMM * 1e-9
         ring_gear_steel_mass   = ring_gear_steel_volume * density_gears
         if density_gears == density_structure:  # one material (3D printed): the original sum, bit-identical
@@ -1529,7 +1587,7 @@ class internalsingleStagePlanetaryActuator:
         planet_gear_volume = (np.pi * ((DiaPlanetMM*0.5)**2) * planetFwMM) * 1e-9
         planet_bearing_strcuture_volume = np.pi * ((planet_bearing_structure_OD*0.5) ** 2) * planet_bearing_structure_thickness * 1e-9
 
-        planet_volume = planet_gear_volume - 2*planet_bearing_strcuture_volume
+        planet_volume = planet_gear_volume - self.planet_bearings_per_planet*planet_bearing_strcuture_volume
         planet_mass   = planet_volume * density_gears * numPlanet
 
         #----------------------------------
@@ -1560,6 +1618,15 @@ class internalsingleStagePlanetaryActuator:
                         #+ trapezoidal_volume
                         + np.pi * ((carrier_shaft_OD*0.5)**2) * carrier_shaft_height * carrier_shaft_num
                         ) * 1e-9
+
+        # Metal (X5): when the ring hub is at its minimum, the middle plate grows above carrier_thickness_mid_min
+        # to fill the motor height. With carrier_fill_wall_mm set, that extra height is a tube of this wall at the
+        # plate's outer diameter (longer planet pins span it), not a solid disc. A modelling assumption with no
+        # CAD (metal writes none); None (3dp): solid, as before.
+        if self.carrier_fill_wall_mm is not None:
+            fill_height  = max(0.0, self.carrier_thickness_mid - self.carrier_thickness_mid_min)
+            fill_tube_ID = max(mid_carrier_ID, mid_carrier_OD - 2*self.carrier_fill_wall_mm)
+            carrier_volume -= np.pi * (((fill_tube_ID*0.5)**2) - ((mid_carrier_ID*0.5)**2)) * fill_height * 1e-9
 
         carrier_mass = carrier_volume * density_structure
 
@@ -1592,6 +1659,18 @@ class internalsingleStagePlanetaryActuator:
         sun_hub_carrier_volume = (np.pi * (((sun_hub_carrier_OD*0.5)**2) - ((sun_hub_carrier_ID*0.5)**2)) * sun_hub_carrier_height)* 1e-9 
 
         sun_volume       = sun_hub_volume + sun_gear_volume + sun_shaft_volume + magnet_structure_volume-central_bolt_volume - sun_hub_carrier_volume
+
+        # Metal (X3): the hub is a web of sun_hub_web_thickness over its full diameter plus a rim of the same wall at
+        # its OD, full height (the input bearing's seat), instead of the solid disc minus its recess; the rotor bolts
+        # go through the web, and the central bolt hole only through the web (its share over the rest is given back).
+        # A modelling assumption with no CAD (metal writes none); None (3dp): solid, as before.
+        if self.sun_hub_web_thickness is not None:
+            web    = self.sun_hub_web_thickness
+            rim_ID = max(0.0, sun_hub_dia - 2*web)
+            hub_web_rim_volume = (np.pi * ((sun_hub_dia*0.5)**2) * web
+                                  + np.pi * ((sun_hub_dia*0.5)**2 - (rim_ID*0.5)**2) * (sun_coupler_hub_thickness - web)) * 1e-9
+            hub_bolt_hole_above_web = np.pi * ((self.sun_central_bolt_dia*0.5)**2) * (sun_coupler_hub_thickness - web) * 1e-9
+            sun_volume += hub_web_rim_volume - (sun_hub_volume - sun_hub_carrier_volume) + hub_bolt_hole_above_web
 
         # Only the sun gear and its shaft (sun-1 bearing seat) are gear material; the hub disc that couples the sun
         # to the rotor (minus the hub-carrier recess cut into it) and the encoder magnet holder (non-magnetic) are
@@ -1641,32 +1720,28 @@ class internalsingleStagePlanetaryActuator:
         #--------------------------------------
         # Mass: sspg_planet_bearing
         #--------------------------------------
-        planet_bearing_mass          = 1 * 0.001 # kg
-        planet_bearing_num           = numPlanet * 2
+        planet_bearing_mass          = self.planet_bearing_mass_kg # kg; 3dp 1 g, metal one MR128 (8 x 12 x 3.5 mm)
+        planet_bearing_num           = numPlanet * self.planet_bearings_per_planet
         planet_bearing_combined_mass = planet_bearing_mass * planet_bearing_num
 
         #--------------------------------------
         # Mass: sspg_output_bearing
         #--------------------------------------
-        OutputBearingIdrequiredMM  = self.output_bearing_ID 
-        outputbearing              = bearings_discrete(OutputBearingIdrequiredMM)
-        self.output_bearing_mass   = outputbearing.getBearingMassKG()
+        # The bearings chosen in setVariables(), not looked up again by bore: with any other selection rule
+        # (metal's lightest input bearing) a second lookup can return a different bearing (bug B5).
+        self.output_bearing_mass   = self.output_bearing_mass_selected
         output_bearing_mass = self.output_bearing_mass # kg
 
         #--------------------------------------
         # Mass: sspg_input_bearing
         #--------------------------------------
-        InputBearingIdrequiredMM  = self.input_bearing_ID
-        inputbearing               = bearings_discrete(InputBearingIdrequiredMM)
-        self.input_bearing_mass    = inputbearing.getBearingMassKG()
+        self.input_bearing_mass    = self.input_bearing_mass_selected
         input_bearing_mass        = self.input_bearing_mass # kg
 
         #--------------------------------------
         # Mass: sspg_sun2_bearing
         #--------------------------------------
-        Sun2BearingIdrequiredMM  = self.sun2_bearing_ID
-        sun2bearing              = bearings_discrete(Sun2BearingIdrequiredMM)
-        self.sun2_bearing_mass     = sun2bearing.getBearingMassKG()
+        self.sun2_bearing_mass     = self.sun2_bearing_mass_selected
         sun2_bearing_mass = self.sun2_bearing_mass # kg
 
         self.Motor_case_mass              = Motor_case_mass
@@ -1990,6 +2065,7 @@ class optimizationInternalSingleStageActuator:
                                     if (Actuator.planetaryGearbox.geometricConstraint() and 
                                         Actuator.planetaryGearbox.meshingConstraint() and 
                                         Actuator.planetaryGearbox.noPlanetInterferenceConstraint() and
+                                        Actuator.planetaryGearbox.planetHoldsBearingConstraint() and
                                         Actuator.maxRingGearOD() and
                                         Actuator.SecCarrierODConstraint()
                                         ):
@@ -2137,7 +2213,8 @@ class optimizationInternalSingleStageActuator:
                                         self.cntrBeforeCons += 1
                                         if (Actuator.planetaryGearbox.geometricConstraint() and 
                                             Actuator.planetaryGearbox.meshingConstraint() and 
-                                            Actuator.planetaryGearbox.noPlanetInterferenceConstraint()):
+                                            Actuator.planetaryGearbox.noPlanetInterferenceConstraint() and
+                                            Actuator.planetaryGearbox.planetHoldsBearingConstraint()):
 
                                             self.totalFeasibleGearboxes += 1
                                             if (Actuator.planetaryGearbox.gearRatio() >= self.gearRatioIter):

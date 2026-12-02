@@ -96,7 +96,7 @@ def _branches_icpg(a):
 
 
 def _branches_isspg(a):
-    return {"carrier / ring hub: the ring hub reaches its 3 mm minimum": a.carrier_thickness_mid != 6,
+    return {"carrier / ring hub: the ring hub reaches its 3 mm minimum": a.carrier_thickness_mid != a.carrier_thickness_mid_min,
             "stator-height cap applies": a.torque_carried_fraction < 1.0}
 
 
@@ -154,7 +154,7 @@ GEARBOXES = {
         branches=_branches_cpg),
     "inwpg_dependent": Gearbox(
         "inwpg_dependent", "INWPG", "inwpg_dependent_equations", "inrunnerWolfromPlanetaryGearbox",
-        counts={"input": 21, "optimisation": 5, "fixed": 59, "dependent": 61}, code_only=27,
+        counts={"input": 21, "optimisation": 5, "fixed": 57, "dependent": 63}, code_only=36,
         set_gears=_set_wpg,
         from_opt=lambda p: (p[2], p[3], p[5], p[4], p[6], p[7], p[8], p[1]),   # [gr, n, Ns, Np_b, Nr_b, Np_s, Nr_s, m_b, m_s]
         extra=[("RI100", (28, 44, 28, 116, 100, 1.2, 1.2, 4))],     # module 1.2: the planet stack is under the cap
@@ -184,7 +184,7 @@ GEARBOXES = {
         config_file="motor_config.json"),
     "isspg_compact": Gearbox(
         "isspg_compact", "ISSPG", "isspg_compact_equations", "planetaryGearbox",
-        counts={"input": 24, "optimisation": 4, "fixed": 57, "dependent": 60}, code_only=33,
+        counts={"input": 24, "optimisation": 4, "fixed": 57, "dependent": 60}, code_only=41,
         set_gears=_set_sspg,
         from_opt=lambda p: (p[2], p[3], p[4], p[5], p[1]),           # [gr, n, Ns, Np, Nr, module, ...]
         extra=[("RO100", (24, 54, 132, 1.2, 3))],        # module 1.2: short gears (the ring hub hits its 3 mm minimum), no width cap
@@ -192,7 +192,7 @@ GEARBOXES = {
         params_name="isspg_params.json", has_plain=False),
     "isspg_inside": Gearbox(
         "isspg_inside", "ISSPG", "isspg_inside_equations", "planetaryGearbox",
-        counts={"input": 26, "optimisation": 4, "fixed": 54, "dependent": 63}, code_only=36,
+        counts={"input": 26, "optimisation": 4, "fixed": 54, "dependent": 63}, code_only=44,
         set_gears=_set_sspg,
         from_opt=lambda p: (p[2], p[3], p[4], p[5], p[1]),           # [gr, n, Ns, Np, Nr, module, ...]
         extra=[("RO100", (30, 60, 150, 1.2, 3))],        # module 1.2: short gears (the ring hub hits its 3 mm minimum), no width cap
@@ -200,7 +200,7 @@ GEARBOXES = {
         params_name="isspg_params.json", has_plain=False),
     "inwpg_independent": Gearbox(
         "inwpg_independent", "INWPG", "inwpg_independent_equations", "inrunnerWolfromPlanetaryGearbox",
-        counts={"input": 21, "optimisation": 5, "fixed": 62, "dependent": 62}, code_only=26,
+        counts={"input": 21, "optimisation": 5, "fixed": 60, "dependent": 64}, code_only=34,
         set_gears=_set_wpg,
         from_opt=lambda p: (p[2], p[3], p[5], p[4], p[6], p[7], p[8], p[1]),   # [gr, n, Ns, Np_b, Nr_b, Np_s, Nr_s, m_b, m_s]
         extra=[("RI100", (28, 44, 28, 116, 100, 1.2, 1.2, 4))],     # module 1.2: the planet stack is under the cap

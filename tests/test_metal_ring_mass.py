@@ -365,8 +365,15 @@ def test_wpg_metal_optimum_gets_lighter():
 # As WPG: ring gear 1 (fixed, in gearbox_casing_mass) and ring gear 2 (the output ring, small_ring_mass).
 # Golden metal designs (RI100, 20:1): Ns, Np big, Nr big, Np small, Nr small, module big, module small,
 # planets (the order of tests/test_fresh_design_state.py); the split does not change the optimum here.
-INWPG_METAL = {"inwpg_dependent": ((18, 36, 90, 21, 75, 0.8, 0.8, 3), 1.673),
-               "inwpg_independent": ((54, 30, 114, 24, 108, 0.6, 0.6, 6), 1.802)}
+# INWPG metal M1 (two MR105 per planet, 10 mm hole, rim check): dependent same set 1.673 -> 1.6615 kg; the
+# independent 54/30/24 m0.6 set fails the rim check, its new optimum 63/35/28 m0.5 n7 is 1.7835 kg.
+# M3 + M3b (3 mm hub and secondary carrier, 4 mm carrier): 1.5932 / 1.6886 kg.
+# M4 (2 mm case wall and plates): 1.4562 / 1.5882 kg.
+# M4b (2 mm gearbox housing wall): 1.4022 / 1.5392 kg.
+# M7 (ring walls from the rim rule, at least 3 mm): 1.3398 / 1.4537 kg.
+# T (lightest output bearing within 11 mm of the bore): 1.2661 / 1.3824 kg.
+INWPG_METAL = {"inwpg_dependent": ((18, 36, 90, 21, 75, 0.8, 0.8, 3), 1.2661),
+               "inwpg_independent": ((63, 35, 133, 28, 126, 0.5, 0.5, 7), 1.3824)}
 
 
 def build_inwpg(gb_type, material):
@@ -380,13 +387,15 @@ def build_inwpg(gb_type, material):
 
 
 def inwpg_ring_volumes_m3(a):
-    """The two steel rings: ring gear 1 from its PCD to + 2 x module + 2 x ringRadialWidthMMBig (the code's
-    ring_OD), fw_r_b long; ring gear 2 from its PCD to + 2 x module + 2 x ringRadialWidthMMSmall, fw_r_s long."""
+    """The two steel rings: ring gear 1 from its PCD out by getRingWallMM (3dp: module + ringRadialWidthMMBig;
+    metal: the rim rule, at least 3 mm), fw_r_b long; ring gear 2 the same with ringRadialWidthMMSmall, fw_r_s long."""
     gb = a.inrunnerWolfromPlanetaryGearbox
     m = gb.moduleBig
     pcd1, pcd2 = gb.NrBig * m, gb.NrSmall * m
-    ring1 = math.pi / 4 * ((pcd1 + 2 * m + 2 * a.ring1RadialWidthMM) ** 2 - pcd1 ** 2) * gb.fwRingBigMM
-    ring2 = math.pi / 4 * ((pcd2 + 2 * m + 2 * a.small_ring_radial_width) ** 2 - pcd2 ** 2) * gb.fwRingSmallMM
+    wall1 = gb.getRingWallMM(m, a.design_params["ringRadialWidthMMBig"])
+    wall2 = gb.getRingWallMM(gb.moduleSmall, a.design_params["ringRadialWidthMMSmall"])
+    ring1 = math.pi / 4 * ((pcd1 + 2 * wall1) ** 2 - pcd1 ** 2) * gb.fwRingBigMM
+    ring2 = math.pi / 4 * ((pcd2 + 2 * wall2) ** 2 - pcd2 ** 2) * gb.fwRingSmallMM
     return ring1 * 1e-9, ring2 * 1e-9
 
 
@@ -630,10 +639,16 @@ def test_indspg_metal_optimum_gets_lighter():
 
 
 # ---- ISSPG ---------------------------------------------------------------------------------------
-# The ring housing reaches the stator bore; only pitch -> pitch + 2 x module + 2 x ring_stator_case_thickness
-# (the ring maxRingGearOD() allows) is steel. Golden metal design (RO100, 6.5:1) for both types:
+# The ring housing reaches the stator bore; only pitch -> pitch + 2 x getRingWallMM() (3dp: module +
+# ring_stator_case_thickness, the ring maxRingGearOD() allows; metal: the rim rule, at least 3 mm) is steel. Golden metal design (RO100, 6.5:1) for both types:
 # Ns, Np, Nr, module, planets; the split keeps the optimum.
-ISSPG_METAL = {"isspg_compact": 1.702, "isspg_inside": 1.782}
+# ISSPG metal steps (docs/metal_isspg_mass.md), compact / inside: 1,702 / 1,782 g; M2 gap 2 mm 1,686 / 1,749 g;
+# M4 case 2 mm 1,634 / 1,697 g; M3 secondary carrier 3 mm 1,641 / 1,704 g (the ring hub is at its minimum, so
+# the 3.4 mm go into a thicker solid middle carrier plate); X5 carrier fill as a 3 mm tube 1,613 / 1,685 g;
+# X1 middle carrier minimum 4 mm 1,606 / 1,678 g; M1 one MR128 per planet 1,612 / 1,684 g (10 mm stress-set
+# planets lose one pocket); M7 ring walls from the rim rule 1,605 / 1,679 g;
+# X3 sun hub as a 3 mm web + rim 1,562 / 1,616 g; X4 (inside) input-bearing seat as a 3 mm ring 1,576 g
+ISSPG_METAL = {"isspg_compact": 1.5617, "isspg_inside": 1.5762}
 ISSPG_METAL_DESIGN = (24, 54, 132, 0.5, 3)
 
 
@@ -650,7 +665,7 @@ def build_isspg(gb_type, material):
 def isspg_ring_steel_volume_m3(a, gb_type):
     gb = a.planetaryGearbox
     pcd = gb.Nr * gb.module
-    od = pcd + 2 * gb.module + 2 * a.ring_stator_case_thickness
+    od = pcd + 2 * gb.getRingWallMM()                # 3dp: module + ring_stator_case_thickness; metal: the rim rule
     assert od <= a.stator_ID                         # maxRingGearOD() keeps it inside the bore
     length = gb.fwRingMM + (a.clearance_planet if gb_type == "isspg_compact" else 0)
     return math.pi / 4 * (od ** 2 - pcd ** 2) * length * 1e-9
