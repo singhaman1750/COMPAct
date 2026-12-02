@@ -21,7 +21,7 @@ import pytest
 from variable_helpers import CONFIG, GEARBOXES, REPO, SPECS, equation_lines, golden_design, write_design
 
 import gearbox_runner  # noqa: E402  (variable_helpers put the repo on sys.path)
-from CommonComponents import bearings_discrete, nuts_and_bolts_dimensions  # noqa: E402
+from CommonComponents import bearings_discrete, lightest_bearing_by_id, nuts_and_bolts_dimensions  # noqa: E402
 from tools.variables.render import CATEGORIES, load_rules, render  # noqa: E402
 
 CASES = [(gb, name) for gb in SPECS for name in GEARBOXES[gb].golden()] + \
@@ -232,6 +232,10 @@ def test_formulas_and_lookups_give_the_values(design):
             args = {k: (eval(v, env, dict(vals)) if k != "bolt_type" else v) for k, v in lk["args"].items()}
             if lk["function"] == "bearings_discrete":
                 got = getattr(bearings_discrete(**args), lk["method"])()
+            elif lk["function"] == "lightest_bearing_by_id":            # INWPG output bearing: no slack (3dp) is the plain lookup
+                bearing = (bearings_discrete(args["idRequiredMM"]) if args["slackMM"] is None
+                           else lightest_bearing_by_id(**args))
+                got = getattr(bearing, lk["method"])()
             else:
                 got = getattr(nuts_and_bolts_dimensions(**args), lk["field"])
         else:
