@@ -7,6 +7,7 @@ import math
 
 
 from CommonComponents import material, bearings_discrete, nuts_and_bolts_dimensions, motor_frameless_outrunner as motor
+from CommonComponents import lightest_bearing_by_id
 from CommonComponents import restores_stdout, cad_path
 
 
@@ -67,6 +68,8 @@ class internalcompoundPlanetaryGearbox:
         self.planetMinDistanceMM          = design_parameters["planetMinDistanceMM"]
         self.sCarrierExtrusionDiaMM       = design_parameters["sCarrierExtrusionDiaMM"]
         self.sCarrierExtrusionClearanceMM = design_parameters["sCarrierExtrusionClearanceMM"]
+        # Ring rim behind the teeth, in tooth heights; None: fixed ringRadialWidthMM (see getRingWallMM)
+        self.ring_min_rim_tooth_heights   = design_parameters.get("ring_min_rim_tooth_heights")
 
     # ── Constraint checks ──────────────────────────────────────────────────
     def geometricConstraint(self):
@@ -74,6 +77,15 @@ class internalcompoundPlanetaryGearbox:
 
     def meshingConstraint(self):
         return ((self.Ns % self.numPlanet == 0) and (self.Nr % self.numPlanet == 0))
+
+    # Ring wall from the pitch circle: the dedendum (1.25 x small module) plus a rim of
+    # ring_min_rim_tooth_heights tooth heights (AGMA backup ratio), at least ringRadialWidthMM, as in
+    # CPG. None (3dp): the fixed ringRadialWidthMM.
+    def getRingWallMM(self):
+        if self.ring_min_rim_tooth_heights is None:
+            return self.ringRadialWidthMM
+        min_wall = 1.25 * self.moduleSmall + self.ring_min_rim_tooth_heights * 2.25 * self.moduleSmall
+        return max(self.ringRadialWidthMM, min_wall)
 
     def noPlanetInterferenceConstraint_old(self):
         return 2*(self.Ns + self.NpBig)*self.moduleBig*np.sin(np.pi/self.numPlanet) >= 2*self.moduleBig*self.NpBig + self.planetMinDistanceMM
@@ -314,7 +326,7 @@ class internalcompoundPlanetaryGearbox:
 
     def getOuterRadiusRingM(self):
         ringPCRadiusMM = (self.Nr * self.moduleSmall) / 2
-        return (ringPCRadiusMM + self.ringRadialWidthMM) / 1000.0
+        return (ringPCRadiusMM + self.getRingWallMM()) / 1000.0
 
     def getCarrierRadiusM(self):
         return (((self.Ns + self.NpBig + self.NpBig/2) / 2) * self.moduleBig) / 1000.0
@@ -415,10 +427,21 @@ class internalcompoundPlanetaryActuator:
                          + self.internalcompoundPlanetaryGearbox.fwPlanetSmallMM)
         return massActuator - 2 * effActuator + 0.2 * widthActuator
 
+    # The ring, with its real wall (getRingWallMM), stays inside the stator bore: the max-diameter rule
+    # limits only the big-planet envelope, so the ring can reach past it (ISSUES.md, ICPG bug 1). Only
+    # checked when the wall grows with the module (metal); 3dp keeps today's designs.
+    def ringFitsConstraint(self):
+        gb = self.internalcompoundPlanetaryGearbox
+        if gb.ring_min_rim_tooth_heights is None:
+            return True
+        return gb.Nr * gb.moduleSmall + 2 * gb.getRingWallMM() <= self.motor.getStatorIDMM()
+
     # ══════════════════════════════════════════════════════════════════════
     # setVariables – pulls all parameters into self for downstream use
     # ══════════════════════════════════════════════════════════════════════
     def setVariables(self):
+        # Ring wall (mass): the fixed ringRadialWidthMM in 3dp; in metal it grows with the small module
+        self.ringRadialWidthMM = self.internalcompoundPlanetaryGearbox.getRingWallMM()
 
         # ── Optimisation: gear tooth counts ───────────────────────────────
         self.Ns         = self.internalcompoundPlanetaryGearbox.Ns
@@ -535,7 +558,14 @@ class internalcompoundPlanetaryActuator:
         sun_hub_dia_min = self.rotor_mount_hole_PCD + self.sun_gear_rotor_nut_wrench_size + self.standard_clearance_1_5mm * self.sun_hub_clearance_multiple
         
         sun_bottom_casing_bearing_ID_required  = sun_hub_dia_min #self.motor_rotor_base_ID
-        sun_bottom_casing_bearing              = bearings_discrete(sun_bottom_casing_bearing_ID_required)
+        # 3dp (slack null): the smallest bore that fits; metal: the lightest bearing whose bore is within
+        # input_bearing_bore_slack_MM of the request (a thin-section bearing instead of a heavy standard one)
+        self.input_bearing_bore_slack_MM = self.design_params.get("input_bearing_bore_slack_MM")
+        if self.input_bearing_bore_slack_MM is None:
+            sun_bottom_casing_bearing          = bearings_discrete(sun_bottom_casing_bearing_ID_required)
+        else:
+            sun_bottom_casing_bearing          = lightest_bearing_by_id(sun_bottom_casing_bearing_ID_required,
+                                                                        self.input_bearing_bore_slack_MM)
         
         # self.sun_bottom_casing_bearing_height   = self.motor.sun_bottom_casing_bearing_height
         # self.sun_bottom_casing_bearing_ID       = self.motor.sun_bottom_casing_bearing_ID
@@ -563,6 +593,8 @@ class internalcompoundPlanetaryActuator:
         self.carrier_trapezoidal_support_hole_PCD_offset_bearing_ID = self.design_params["carrier_trapezoidal_support_hole_PCD_offset_bearing_ID"]
         self.carrier_trapezoidal_support_hole_dia               = self.design_params["carrier_trapezoidal_support_hole_dia"]
         self.carrier_bearing_step_width                         = self.design_params["carrier_bearing_step_width"]
+        # Main carrier plate (mass only): null (3dp) = a solid disk as thick as the output bearing
+        self.carrier_plate_thickness                            = self.design_params.get("carrier_plate_thickness")
 
         carrier_trap_hole = nuts_and_bolts_dimensions(bolt_dia=self.carrier_trapezoidal_support_hole_dia, bolt_type="socket_head")
         self.carrier_trapezoidal_support_hole_socket_head_dia = carrier_trap_hole.bolt_head_dia
@@ -575,6 +607,8 @@ class internalcompoundPlanetaryActuator:
 
         # ── Casing thickness ───────────────────────────────────────────────
         self.Motor_case_thickness                = self.design_params["Motor_case_thickness"]
+        # Radial gap from the spinning outer rotor to the case wall (3dp 3 mm = 4 x 1.5 mm across the diameter; metal 2 mm)
+        self.clearance_rotor_and_case            = self.design_params.get("clearance_rotor_and_case", self.standard_clearance_1_5mm * 2)
         self.ring_gear_thickness_mounting_casing = self.design_params["ring_gear_thickness_mounting_casing"]
 
         # ── Driver mount (legacy – to be removed later) ────────────────────
@@ -1180,8 +1214,15 @@ class internalcompoundPlanetaryActuator:
         # Face width (same as combined planet lobe span)
         fw_carrier_total_m = fw_planet_big_m + fw_planet_small_m
 
-        # Volume sub-components
-        vol_carrier_disk      = math.pi * (self.bearing_height / 1000) * r_carrier_outer     ** 2
+        # Volume sub-components. 3dp (carrier_plate_thickness null): a solid disk as thick as the output bearing.
+        # Metal: a plate of carrier_plate_thickness plus a 2 mm bearing-seat ring over the bearing's width.
+        if self.carrier_plate_thickness is None:
+            vol_carrier_disk  = math.pi * (self.bearing_height / 1000) * r_carrier_outer     ** 2
+        else:
+            r_carrier_seat_inner = r_carrier_outer - 2.0 / 1000      # bearing-seat ring wall, 2 mm
+            fw_carrier_seat_m    = max(self.bearing_height - self.carrier_plate_thickness, 0) / 1000
+            vol_carrier_disk  = (math.pi * (self.carrier_plate_thickness / 1000) * r_carrier_outer ** 2
+                                 + math.pi * fw_carrier_seat_m * (r_carrier_outer ** 2 - r_carrier_seat_inner ** 2))
         vol_carrier_trapezoid = math.pi * fw_carrier_total_m           * r_carrier_trapezoid ** 2
 
         vol_carrier_net = vol_carrier_disk + 3 * vol_carrier_trapezoid   # 3 trapezoidal arms
@@ -1224,7 +1265,7 @@ class internalcompoundPlanetaryActuator:
         # 6. MOTOR CASING
         # ══════════════════════════════════════════════════════════════════
         # Radii
-        r_casing_inner          = ((self.Rotor_OD + self.standard_clearance_1_5mm * 4) / 2) / 1000
+        r_casing_inner          = ((self.Rotor_OD + self.clearance_rotor_and_case * 2) / 2) / 1000
         r_casing_outer          = r_casing_inner + (self.Motor_case_thickness / 1000)
         r_casing_bearing_recess = 10 / 1000   # fixed inner radius of central bearing recess
 
@@ -1644,7 +1685,8 @@ class optimizationInternalCompoundPlanetaryActuator:
 
                                             if (gb.geometricConstraint()
                                                     and gb.meshingConstraint()
-                                                    and gb.noPlanetInterferenceConstraint()):
+                                                    and gb.noPlanetInterferenceConstraint()
+                                                    and Actuator.ringFitsConstraint()):
                                                 self.totalFeasibleGearboxes += 1
 
                                                 if (gb.gearRatio() >= self.gearRatioIter - 1e-6
@@ -1795,7 +1837,8 @@ class optimizationInternalCompoundPlanetaryActuator:
 
                                             if (gb.geometricConstraint()
                                                     and gb.meshingConstraint()
-                                                    and gb.noPlanetInterferenceConstraint()):
+                                                    and gb.noPlanetInterferenceConstraint()
+                                                    and Actuator.ringFitsConstraint()):
                                                 self.totalFeasibleGearboxes += 1
 
                                                 if (gb.gearRatio() >= self.gearRatioIter

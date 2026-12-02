@@ -128,7 +128,9 @@ def test_planet_bearing_gap_comes_from_the_config(monkeypatch, tmp_path):
     assert base["fw_p_b"] + base["fw_r"] < 25.0 and base["fw_p_b"] < 12.5 < base["fw_r"]            # only the big planet is raised
     assert more["fw_p_b"] == 12.5 and more["fw_r"] == base["fw_r"] and more["fw_s_calc"] == base["fw_s_calc"]
     changed = {k for k in base if base[k] != more[k]}
-    assert {"fw_p_b", "fw_s_used"} <= changed <= downstream_of(GB, "planet_bearing_gap")
+    # (since metal M3 the sun of this design sits on the motor-height floor, so fw_s_used stays at the motor height)
+    assert {"fw_p_b"} <= changed <= downstream_of(GB, "planet_bearing_gap")
+    assert more["fw_s_used"] == base["fw_s_used"] == 36.2
 
 
 def test_sun_width_depends_on_the_planet_bearing_minimum_through_the_cap(monkeypatch, tmp_path):
