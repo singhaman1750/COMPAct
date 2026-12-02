@@ -119,7 +119,7 @@ Changes (each type's task goes through them; names differ per type, see
   wall = max(minimum, dedendum + rim of 1.2 tooth heights), so no module is rejected.
 - **M8 smallest module** for metal, only if realistic. **Not doing** (user, 2026-11-28).
 - **Shared by all types (once, not per type):** G1 friction coefficient for lubricated steel
-  (now 0.3 for both materials); G2 check the steel allowable stress (400 MPa).
+  (done 2026-12-03: 0.1, see below); G2 check the steel allowable stress (400 MPa).
 - **After all types:** metal sweep, map v4 (its 3dp part must equal v3).
 
 Per type:
@@ -233,7 +233,17 @@ Per type:
   1,312 → 1,281 g, 4 mm narrower); M7 done (each stage's ring wall max(3 mm, 3.95 × its module), stage-2
   ring-fits check; 1,281 → 1,276 g); stage-2 pin load over the 688 rating (noted); M2 not applicable,
   M5, M6, M8 not doing
-- [ ] G1 friction, G2 steel stress
+- [x] G1 friction — gear-mesh friction is now a property of the gear material (`Material_properties` in
+  `config.json`, read by `gearbox_runner.py` for every type): PLA 0.3 (as before, so 3dp unchanged), steel
+  **0.1** (greased steel gears at low speed: boundary / mixed lubrication). Sources: NASA TM 107279 (Rebbechi,
+  Oswald, Townsend 1996), oil-jet lubricated steel spur gears, measured maximum 0.063 at 800 rpm and 0.04 at
+  6,000 rpm, rising at low sliding speed, 0.067 for slowly turned lubricated gears; Engineering Toolbox,
+  steel on steel greased 0.16 (block sliding, likely static); a constant 0.1 is a common value for mixed /
+  boundary tooth contact. What-if over the 15 metal golden cases (0.3 / 0.1 / 0.05): same gear sets and
+  masses at 0.1 (IDSPG changes stage 1 at 0.05); efficiency single stage 0.957 -> 0.986, CPG 0.945 -> 0.981,
+  WPG 0.856 -> 0.948, DSPG 0.902 -> 0.966, INWPG independent 0.787 -> 0.919. The `coefficientOfFriction`
+  copies in the five configs' `Gear_standard_parameters` are removed (one value per material).
+- [ ] G2 steel stress
 - [ ] Metal sweep and map v4
 - [ ] Optimiser cost weights (after the weight reduction of all types; see below)
 
@@ -1113,6 +1123,14 @@ read. Up to +7 to +12 g in both modes; designs do not change.
 masses.
 
 **Status:** open (found 2026-11-30, ICPG metal plan bug 5; log only).
+
+### 29. INSSPG — the results CSV writes 0 for the actuator width
+
+`ActuatorandGearbox_INSSPG.py` prints `getattr(Actuator, 'actuator_width', 0)`, and the INSSPG actuators have no
+`actuator_width`, so the `Actuator_width` column is always 0 (both types, both materials). The actuator map
+computes the width itself (`tools/actuator_map/geometry.py`), so only the optimiser's CSV is affected.
+
+**Status:** open (found 2026-12-03 during the G1 friction what-if; log only).
 
 ## CAD issues
 
