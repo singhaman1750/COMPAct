@@ -597,13 +597,6 @@ class inrunnerCompoundPlanetaryActuator:
         #-----------------------------------------------------
         self.setVariables()
 
-    def cost(self):
-        massActuator = self.getMassKG_3DP()
-        effActuator  = self.inrunnerCompoundPlanetaryGearbox.getEfficiency()
-        widthActuator = self.inrunnerCompoundPlanetaryGearbox.fwPlanetBigMM + self.inrunnerCompoundPlanetaryGearbox.fwPlanetSmallMM
-        cost = massActuator - 2 * effActuator + 0.2 * widthActuator
-        return cost
-
     def noCarrierInterferenceConstraint(self):
         module    = self.inrunnerCompoundPlanetaryGearbox.moduleBig  # Module of the gear
         Ns        = self.inrunnerCompoundPlanetaryGearbox.Ns
@@ -2775,11 +2768,9 @@ class optimizationInrunnerCompoundPlanetaryActuator:
         return totalTime
 
     def cost(self, Actuator=inrunnerCompoundPlanetaryActuator):
-        K_gearRatio = 0
-        if self.gearRatioReq != 0:
-            K_gearRatio = 10
-        
-        gearRatio_err = np.sqrt((Actuator.inrunnerCompoundPlanetaryGearbox.gearRatio() - self.gearRatioReq)**2)
+        # ratio error relative to the request, weighted by K_gearRatio (cost.json); 0 with no request
+        K_gearRatio   = self.K_gearRatio if self.gearRatioReq != 0 else 0
+        gearRatio_err = abs(Actuator.inrunnerCompoundPlanetaryGearbox.gearRatio() - self.gearRatioReq) / self.gearRatioReq if self.gearRatioReq != 0 else 0
 
         mass = Actuator.getMassKG_3DP()
         eff = Actuator.inrunnerCompoundPlanetaryGearbox.getEfficiency()

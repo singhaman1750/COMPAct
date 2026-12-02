@@ -105,7 +105,7 @@ def test_planet_bearing_gap_comes_from_the_config(monkeypatch, tmp_path):
     10.0, leaves stage 2 and the sun widths alone and changes nothing outside the downstream chain."""
     def run(gap, folder):
         folder.mkdir()
-        actuator, _, _, onshape = design(monkeypatch, folder, f"{GB}__RO100__20__metal")
+        actuator, _, _, onshape = design(monkeypatch, folder, f"pinned/{GB}__RO100__20__metal")
         if gap is not None:
             onshape = rerun(actuator, folder, planet_bearing_gap=gap).items()
         return {n: float(x) for n, x in onshape}

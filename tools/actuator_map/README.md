@@ -66,7 +66,7 @@ cases without a design). Units are SI; speeds are also in rpm.
 | `no_load_speed_out_*`, `rated_speed_out_*` | motor speed ÷ ratio (rad/s and rpm) |
 | `reflected_inertia_kgm2` | ratio² × motor rotor inertia (the gears' own inertia not yet included); `rotor_inertia_basis` says datasheet or estimate |
 | `heat_coefficient_W_per_Nm2` | copper loss ÷ output torque²: 0.75 × R ÷ (Kt × ratio × efficiency)², R line-to-line, Kt = 8.27 ÷ KV (`map.py`'s `heat_coefficient`) |
-| `real_width_score` | **the map's rule:** K_Mass·mass + K_Eff·efficiency + K_Width_real·(width with driver, mm) + ratio error + K_torque_shortfall·(1 − fraction), gains from `cost.json` (K_Width_real 0.05) |
+| `real_width_score` | **the map's rule:** K_Mass·mass + K_Eff·efficiency + K_Width_real·(width with driver, mm) + ratio error + K_torque_shortfall·(1 − fraction), gains from `cost.json` (K_Width_real 0.01 since 2026-12-03; released maps keep their own gains) |
 | `compact_cost` | the optimiser's own cost (width = planet face widths), kept as a second rule |
 | `best_by_real_width`, `best_by_compact_cost` | the lowest-score type of that motor, ratio and material, by each rule |
 | `near_best_real_width`, `near_best_compact` | every type within 2 % of the best score (near-ties: the winner may flip between neighbouring ratios) |

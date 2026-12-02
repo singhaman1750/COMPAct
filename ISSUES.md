@@ -256,7 +256,17 @@ Per type:
   1,830; INCPG indep 1,468 / 1,424 / 1,411 / 1,245; INWPG dep 1,413 / 1,348 / 1,266 / 1,217; INDSPG 1,480 /
   1,359 / 1,276 / 1,269; below 400 most types change gear sets. Contact stress is not checked: bug 30.
 - [ ] Metal sweep and map v4
-- [ ] Optimiser cost weights (after the weight reduction of all types; see below)
+- [x] Optimiser cost weights (2026-12-03, both 3dp and metal; user's pick: option C, face-width proxy now,
+  real width later): `cost.json` K_Width 0.2 -> **0.01** per mm, new **K_gearRatio 1** on the relative ratio
+  error |ratio - requested| / requested in every type (was 10 or 1 on the absolute error, hard-coded),
+  K_Width_real 0.05 -> **0.01** (map, same 1 mm ~ 10 g). The width term counts only planet widths that add to
+  the actuator's length: IDSPG stage 2 only, ISSPG none (the gearbox sits inside the motor); the rest as before.
+  The unused actuator-level `cost()` functions are deleted (WPG and INWPG printed theirs in the CSV). 31 of the
+  58 golden cases change (23 3dp, 8 metal): e.g. SSPG MAD 6.5:1 622 -> 524 g, IDSPG RO100 3dp
+  1,805 -> 1,641 g, INCPG indep RI100 metal 1,411 -> 1,172 g, WPG U8_Lite 3dp eff 0.787 -> 0.871; ratios may now
+  be a few % off the request (INCPG indep RI100 3dp 9.51, ICPG 9.67, WPG 20.44). Tests that were written for a
+  particular design (Onshape geometry, four planet-bearing-gap tests) now read frozen copies in
+  `tests/pinned_designs/`.
 
 SSPG analysis of both tasks (2026-10-29): [docs/metal_sspg_mass.md](docs/metal_sspg_mass.md).
 Mass breakdown for U8_Lite 6.5:1 and MN8014 6:1, the saving and confidence of each candidate
@@ -357,7 +367,9 @@ to Onshape) into each gearbox type's cost; make the CAD variables they need avai
 search; re-tune `K_Width` (per mm of whole actuator, not of gear); re-record every golden baseline
 (every result changes). Overlaps with bug 15 (`actuator_width` vs the CAD). About 1–2 sessions.
 
-**Status:** future — decided 2026-10-29 to use the map's second score for now.
+**Status:** future — decided 2026-10-29 to use the map's second score for now; on 2026-12-03 the cost weights
+were set with the face-width proxy (option C: `K_Width` 0.01 per mm of the planet widths that add to the length),
+this item stays as the exact follow-up.
 
 ### Co-design integration — use COMPAct from the co-design repo
 

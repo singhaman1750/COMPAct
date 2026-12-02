@@ -294,6 +294,7 @@ def build(gb_type, motor_name, material="3dp"):
         K_Mass=gains["K_Mass"], K_Eff=gains["K_Eff"], K_Width=gains["K_Width"],
         **{kw: opt[key] for kw, key in OPTIMIZER_LIMITS[spec.optimizer_kind].items()},
         **{key: opt[key] for key in GEAR_RATIO_LIMITS})
+    optimizer.K_gearRatio = gains["K_gearRatio"]   # weight of the relative ratio error, every type
     return actuator, optimizer
 
 

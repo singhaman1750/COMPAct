@@ -91,7 +91,8 @@ ONSHAPE_MM = {
 
 @pytest.mark.parametrize("case_name", sorted(ONSHAPE_MM))
 def test_geometry_matches_onshape(case_name):
-    b = baseline(case_name)
+    # the designs measured in Onshape, frozen in tests/pinned_designs/ (golden baselines can move on)
+    b = json.loads((Path(__file__).resolve().parent / "pinned_designs" / f"{case_name}.json").read_text(encoding="utf-8"))
     code_width = baseline_csv_values(b).get("Actuator_width")
     g = geometry(b["gb_type"], baseline_cad_vars(b), code_width and float(code_width))
     keys = ("width_body_mm", "width_with_driver_mm", "dia_body_mm", "dia_widest_mm")

@@ -553,13 +553,6 @@ class internalsingleStagePlanetaryActuator:
     # Generate Equation file for 3DP Actuators
     #---------------------------------------------
 
-    def cost(self):
-        mass = self.getMassKG_3DP()
-        eff = self.planetaryGearbox.getEfficiency()
-        width = self.planetaryGearbox.fwPlanetMM
-        cost = mass - 2 * eff + 0.2 * width
-        return cost
-
     def setVariables(self):
         #------------------------------------------------------
         # Optimization Variables
@@ -2268,15 +2261,14 @@ class optimizationInternalSingleStageActuator:
             return totalTime
 
     def cost(self, Actuator=internalsingleStagePlanetaryActuator):
-        K_gearRatio = 0
-        if self.gearRatioReq != 0:
-            K_gearRatio = 10
-        
-        gearRatio_err = np.sqrt((Actuator.planetaryGearbox.gearRatio() - self.gearRatioReq)**2)
+        # ratio error relative to the request, weighted by K_gearRatio (cost.json); 0 with no request
+        K_gearRatio   = self.K_gearRatio if self.gearRatioReq != 0 else 0
+        gearRatio_err = abs(Actuator.planetaryGearbox.gearRatio() - self.gearRatioReq) / self.gearRatioReq if self.gearRatioReq != 0 else 0
 
         mass = Actuator.getMassKG_3DP()
         eff = Actuator.planetaryGearbox.getEfficiency()
-        width = Actuator.planetaryGearbox.fwPlanetMM
+        # the planets sit inside the motor: their width does not change the actuator's length (geometry.py)
+        width = 0
         torque_shortfall = 1 - Actuator.torque_carried_fraction  # 0 unless the face width was capped
         cost = (self.K_Mass    * mass 
                 + self.K_Eff   * eff 

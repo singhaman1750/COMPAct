@@ -281,9 +281,15 @@ def write_design(monkeypatch, folder, gb, motor, material, gears):
     return actuator, optimizer, plain, onshape
 
 
+PINNED_DIR = Path(__file__).resolve().parent / "pinned_designs"
+
+
 def golden_design(name):
-    """(gearbox, motor, material, gear set, the baseline's Onshape file text) of a golden case."""
-    b = json.loads((BASELINE_DIR / f"{name}.json").read_text(encoding="utf-8"))
+    """(gearbox, motor, material, gear set, the baseline's Onshape file text) of a golden case.
+    "pinned/<case>" reads a frozen copy from tests/pinned_designs/ instead: the design a test was
+    written for, which stays fixed when the golden baselines are re-recorded (e.g. new cost weights)."""
+    path = PINNED_DIR / f"{name[len('pinned/'):]}.json" if name.startswith("pinned/") else BASELINE_DIR / f"{name}.json"
+    b = json.loads(path.read_text(encoding="utf-8"))
     gb = b["gb_type"]
     (text,) = [t for p, t in b["cad_files"].items() if p.endswith(f"{GEARBOXES[gb].cad_file}_onshape.txt")]
     return gb, b["motor"], b.get("material", "3dp"), GEARBOXES[gb].from_opt(b["opt_parameters"]), text

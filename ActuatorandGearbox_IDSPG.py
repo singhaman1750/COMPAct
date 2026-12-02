@@ -228,13 +228,6 @@ class internaldoubleStagePlanetaryActuator:
         self.gearbox_width_Stg2 = 0
         self.actuator_width     = 0
 
-    def cost(self):
-        mass = self.getMassKG_3DP()
-        eff = self.internaldoubleStagePlanetaryGearbox.getEfficiency()
-        width = self.internaldoubleStagePlanetaryGearbox.Stage1.fwPlanetMM + self.internaldoubleStagePlanetaryGearbox.Stage2.fwPlanetMM    #TODO : MAKE IT TO ACTUAL GEARBOX WIDTH
-        cost = mass - 2 * eff + 0.5 * width     #TODO : bring it back to cost = mass - 2 * eff + 0.5 * width
-        return cost 
-
     def setVariables_stg1(self):
         ## --------------------------------------------------------------------
         ## Stage 1 - Input Parameters & Constants
@@ -2842,15 +2835,14 @@ class optimizationinternalDoubleStagePlanetaryActuator:
             print(iter,",", gearRatio,",", module1,",", module2,",", Ns1,",", Np1,",", Nr1,",", numPlanet1,",", Ns2,",", Np2,",", Nr2,",", numPlanet2,",", fwSun1MM,",", fwPlanet1MM,",", fwRing1MM,",", fwSun2MM,",", fwPlanet2MM,",", fwRing2MM,"," , mass, ",", eff, ",", peakTorque, ",", Cost,",", Torque_Density,",", Outer_Bearing_mass_stg1,",", Outer_Bearing_mass_stg2,",",Actuator_width)
 
     def cost(self, Actuator=internaldoubleStagePlanetaryActuator):
-        K_gearRatio = 0
-        if self.gearRatioReq != 0:
-            K_gearRatio = 1
-        
-        gearRatio_err = np.sqrt((Actuator.internaldoubleStagePlanetaryGearbox.gearRatio() - self.gearRatioReq)**2)
+        # ratio error relative to the request, weighted by K_gearRatio (cost.json); 0 with no request
+        K_gearRatio   = self.K_gearRatio if self.gearRatioReq != 0 else 0
+        gearRatio_err = abs(Actuator.internaldoubleStagePlanetaryGearbox.gearRatio() - self.gearRatioReq) / self.gearRatioReq if self.gearRatioReq != 0 else 0
 
         mass = Actuator.getMassKG_3DP()
         eff = Actuator.internaldoubleStagePlanetaryGearbox.getEfficiency()
-        width = Actuator.internaldoubleStagePlanetaryGearbox.Stage1.fwPlanetMM + Actuator.internaldoubleStagePlanetaryGearbox.Stage2.fwPlanetMM
+        # only stage 2 adds to the actuator's length: stage 1 sits inside the motor (geometry.py)
+        width = Actuator.internaldoubleStagePlanetaryGearbox.Stage2.fwPlanetMM
         cost = (self.K_Mass    * mass 
                 + self.K_Eff   * eff 
                 + self.K_Width * width 
