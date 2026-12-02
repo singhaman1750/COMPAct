@@ -173,7 +173,14 @@ Per type:
   2 × planets at full planet width (likely double, ~2.5 g 3dp at RO100); B3 the 8 mm pin hole is not cut from
   the planet outside the bearing pockets (~1 g per planet); B6 ring length differs: inside `ringFwMM`,
   compact `ringFwMM + clearance_planet`; also where the RO80 output bearing sits (B1)
-- [ ] IDSPG
+- [x] IDSPG — [docs/metal_idspg_mass.md](docs/metal_idspg_mass.md): fixes in both modes first (bug 20 stage-2
+  bearing step, bug 7 bearings counted once; 3dp golden 1,825.6 → 1,804.8 g); M1 done (one 688 per stage-2 planet,
+  two MR128 with a 12 mm hole in stage 1, rim check on both; 2,413 → 2,408 g at RO100 20:1, 3 mm narrower); M2 done
+  (rotor-to-case gap 2 mm, stage-2 ring must fit the case; → 2,390 g); M3 done (secondary carriers and sun hub
+  3 mm; → 2,304 g, 3 mm narrower); M4 done (case wall 2 mm, base plate 2.5 mm with a 36 mm boss; → 2,139 g); X1
+  done (plate over the motor 3 mm, stage-2 flange kept 4 mm; → 2,098 g, 2 mm narrower); M7 done (per-stage ring
+  walls max(3 mm, 3.95 × module), ring-fits checks; → 2,046 g); X2 done (hollow stage-2 sun, no CAD; → 1,924 g);
+  pin loads over the bearing ratings (noted); M5, M6, M8 not doing
 - [x] INSSPG type 1 and type 2 — [docs/metal_insspg_mass.md](docs/metal_insspg_mass.md): M1 done (one 688 per
   planet, 16 mm hole, rim check; planets 8 → 5 mm; 1,499 → 1,404 g type 1, 1,274 → 1,199 g type 2 at RI100
   6.5:1); M3 done (secondary carrier 3 mm, sun hub kept 4 mm; → 1,374 / 1,172 g); M4 done (case wall and
@@ -657,8 +664,10 @@ Related, not part of this fix:
 - the sun-shaft (4 g) and planet (1 g) bearing masses are fixed numbers that don't follow the
   bearing actually chosen.
 
-**Status:** open — planned as Phase 1 fix 2.2; unblocked now that the IDSPG Onshape link is in
-the README (bug 3).
+**Status:** fixed 2026-11-30 (both modes): the duplicate lines are deleted; `bearing_mass_stg1/2` count each
+bearing once. IDSPG golden re-recorded, same gears: 3dp RO100 20:1 1,828.8 -> 1,804.8 g (-24 g), metal
+2,435.1 -> 2,413.1 g (-22 g). The `2*0.006` now has a comment (probably the two 20 x 27 x 4 sun bearings);
+the fixed 4 g / 1 g values stay (metal sets the planet bearing mass per stage from M1 on).
 
 ### 8. RO100 rotor screw size — M4 or M5 differs between gearbox types
 
@@ -958,8 +967,9 @@ the volume is negative and the mass model subtracts it. Both golden designs (RO1
 between the smaller and the larger of the two diameters, or zero when the ring is outside the support
 (check the IDSPG Onshape model for which). Changes IDSPG masses slightly (both golden cases).
 
-**Status:** open (found 2026-10-31 during the IDSPG metal-mode review; not changed by the metal split,
-which weighs the step as aluminium).
+**Status:** fixed 2026-11-30 (both modes): the step is clamped at 0 when the bearing support is inside
+the ring (as INDSPG's step above the rotor). IDSPG golden re-recorded, same gears: 3dp RO100 20:1
+1,825.6 -> 1,828.8 g, metal 2,431.4 -> 2,435.1 g (RO100 30:1 metal +6.0 g, RO80 20:1 3dp +0.2 g).
 
 ### 21. INDSPG — negative volumes in the stage-1 ring housing; unused stage-2 volumes
 

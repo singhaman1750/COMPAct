@@ -169,7 +169,7 @@ GEARBOXES = {
         extra=[], branches=_branches_indspg, config_file="indspg_motor_config.json"),
     "idspg": Gearbox(
         "idspg", "IDSPG", "idspg_equations", "internaldoubleStagePlanetaryGearbox",
-        counts={"input": 20, "optimisation": 15, "fixed": 79, "dependent": 84}, code_only=51,
+        counts={"input": 20, "optimisation": 15, "fixed": 77, "dependent": 86}, code_only=61,
         set_gears=_set_dspg,
         # [gr, n1, n2, Ns1, Np1, Nr1, Ns2, Np2, Nr2, module1, module2]
         from_opt=lambda p: (p[3], p[4], p[5], p[9], p[1], p[6], p[7], p[8], p[10], p[2]),

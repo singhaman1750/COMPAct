@@ -467,10 +467,10 @@ def idspg_steel_volumes_m3(a):
     gb = a.internaldoubleStagePlanetaryGearbox
     s1, s2 = gb.Stage1, gb.Stage2
     pcd1, pcd2 = s1.Nr * s1.module, s2.Nr * s2.module
-    od1 = pcd1 + 2 * a.ring1RadialWidthMM
+    od1 = pcd1 + 2 * a.getRingWallMM(1)               # stage-1 wall: ring1RadialWidthMM, metal the rim rule
     assert od1 <= a.Stator_ID                       # inside the stator bore, as the search guarantees
     ring1 = math.pi / 4 * (od1 ** 2 - pcd1 ** 2) * (s1.fwRingMM + 0.5 * a.clearance_planet + a.standard_clearance_1_5mm)
-    ring2 = math.pi / 4 * ((pcd2 + 2 * a.ring_radial_thickness) ** 2 - pcd2 ** 2) \
+    ring2 = math.pi / 4 * ((pcd2 + 2 * a.getRingWallMM(2)) ** 2 - pcd2 ** 2) \
         * (s2.fwRingMM + a.clearance_planet + a.standard_clearance_1_5mm)
     return ring1 * 1e-9, ring2 * 1e-9
 
@@ -548,8 +548,16 @@ def test_idspg_3dp_stage1_sun_is_unchanged():
 
 def test_idspg_metal_optimum_gets_lighter():
     """The re-recorded metal golden design (same gear sets): 3,003 -> 2,429 g (rings 2,543 g, plus the
-    stage-1 sun hub as aluminium), then 2,431 g once the mass code weighs the CAD's wider sun hub."""
-    assert build_idspg("metal").getMassKG_3DP() == pytest.approx(2.431, abs=0.001)
+    stage-1 sun hub as aluminium), then 2,431 g once the mass code weighs the CAD's wider sun hub; 2,435 g
+    once the stage-2 bearing step can no longer be negative (it was -3.7 g); 2,413 g once the sun-shaft and
+    planet bearings are counted once (ISSUES bug 7, -22 g); 2,355 g with one 688 per stage-2 planet and a
+    12 mm stage-1 hole (M1). M1's golden optimum is another, narrower set (29/46/121 m0.5 + 30/28/86 m1.3,
+    2,408 g, 2.3 mm narrower): the cost's width term outweighs 53 g. 2,337 g with a 2 mm rotor-to-case gap (M2);
+    2,269 g with 3 mm secondary carriers and sun hub (M3); 2,178 g with a 2 mm case wall (M4a; this set's
+    stage-2 ring no longer fits the smaller case, the metal golden optimum is another set); 2,093 g with a
+    2.5 mm base plate (M4b); 2,051 g with a 3 mm plate over the motor (X1); 1,985 g with 3 mm ring walls (M7);
+    1,921 g with a hollow stage-2 sun (X2)."""
+    assert build_idspg("metal").getMassKG_3DP() == pytest.approx(1.921, abs=0.001)
 
 
 # ---- INDSPG --------------------------------------------------------------------------------------

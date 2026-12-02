@@ -139,6 +139,35 @@
         "a1_sun_gear_rotor_nut_depth"                            : 3,
         "a1_sun_gear_rotor_nut_wrench_size"                      : 7,
         "ring1RadialWidthMM"                                     : 5,
-        "ring2RadialWidthMM"                                     : 5
+        "ring2RadialWidthMM"                                     : 5,
+        "planet_bearings_per_planet1"                            : 2,
+        "planet_bearings_per_planet2"                            : 2,
+        "planet_bearing_mass_kg1"                                : 0.001,
+        "planet_bearing_mass_kg2"                                : 0.001,
+        "planet_min_rim_tooth_heights"                           : null,
+        "clearance_rotor_and_case"                               : 3,
+        "case_base_plate_thickness"                              : null,
+        "ring_min_rim_tooth_heights"                             : null,
+        "sun2_rim_tooth_heights"                                 : null
+    },
+    "idspg_metal_design_parameters":{
+        "planet_bore1"                 : 12,
+        "planet_bearings_per_planet2"  : 1,
+        "planet_bearing_width2"        : 5,
+        "planet_bearing_OD2"           : 16,
+        "planet_bore2"                 : 16,
+        "planet_bearing_mass_kg2"      : 0.00402,
+        "planet_min_rim_tooth_heights" : 1.2,
+        "clearance_rotor_and_case"     : 2,
+        "sec_carrier_thickness1"       : 3,
+        "sec_carrier_thickness2"       : 3,
+        "sun_coupler_hub_thickness1"   : 3,
+        "motor_casing_thickness"       : 2,
+        "case_base_plate_thickness"    : 2.5,
+        "a1_ring_gear_thickness_mounting_casing" : 3,
+        "ring1RadialWidthMM"           : 3,
+        "ring2RadialWidthMM"           : 3,
+        "ring_min_rim_tooth_heights"   : 1.2,
+        "sun2_rim_tooth_heights"       : 1.2
     }
 }
