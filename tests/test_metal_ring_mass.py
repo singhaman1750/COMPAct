@@ -735,9 +735,9 @@ def test_isspg_metal_optimum_gets_lighter(gb_type):
 
 # ---- INCPG ---------------------------------------------------------------------------------------
 # The ring piece runs out to the bearing holder / case mounting; only pitch -> the code's ring_OD
-# (pitch + module + 2 x ringRadialWidthMM) is steel. The sun hub (and the magnet-carrying journal / shaft)
-# is aluminium. Golden metal design (RI100, 10:1) for both: Ns, Np big, Np small, Nr, modules, planets.
-INCPG_METAL = {"incpg_dependent": 1.320, "incpg_independent": 1.423}
+# (3dp: pitch + module + 2 x ringRadialWidthMM; metal: pitch + 2 x getRingWallMM()) is steel. The sun hub (and the magnet-carrying journal / shaft)
+# is aluminium. The old golden metal design (RI100, 10:1) for both: Ns, Np big, Np small, Nr, modules, planets.
+INCPG_METAL = {"incpg_dependent": 1.173, "incpg_independent": 1.259}
 
 
 def build_incpg(gb_type, material):
@@ -769,7 +769,9 @@ def test_incpg_metal_ring_and_sun_split(gb_type):
     gb = a.inrunnerCompoundPlanetaryGearbox
     assert (gb.densityGears, gb.densityStructure) == (7850, 2700)
     pcd = gb.Nr * gb.moduleSmall
-    ring = math.pi / 4 * ((pcd + gb.moduleSmall + 2 * a.ringRadialWidthMM) ** 2 - pcd ** 2) * (gb.fwRingMM + a.standard_clearance_1_5mm) * 1e-9
+    # metal ring wall from the pitch circle (M7): max(3 mm, 1.25 m + 1.2 x 2.25 m) = 3 mm at module 0.6
+    assert gb.getRingWallMM() == 3.0
+    ring = math.pi / 4 * ((pcd + 2 * gb.getRingWallMM()) ** 2 - pcd ** 2) * (gb.fwRingMM + a.standard_clearance_1_5mm) * 1e-9
     casing, sun = incpg_whole_volumes_m3(a)
     assert 0 < ring < casing
     assert a.ring_gear_mass == pytest.approx(ring * 7850, rel=1e-9)
@@ -793,7 +795,11 @@ def test_incpg_3dp_is_unchanged(gb_type):
 
 @pytest.mark.parametrize("gb_type", INCPG_METAL)
 def test_incpg_metal_optimum_gets_lighter(gb_type):
-    """The re-recorded metal golden designs (same gear set): dependent 1,776 -> 1,320 g, independent 1,848 -> 1,423 g."""
+    """The old metal golden gear set (dependent 1,776 -> 1,320 g, independent 1,848 -> 1,423 g with the steel ring and
+    aluminium hub); since the metal steps (docs/metal_incpg_mass.md) the optimum is another set:
+    M1 (12 mm planet hole, 4 mm per-gear floor) 1,323 / 1,426 g, M3 (plates) 1,291 / 1,393 g,
+    M4 (case) 1,192 / 1,318 g, M7 (ring wall) 1,190 / 1,315 g,
+    X2 (2 mm gearbox casing) 1,173 / 1,290 g, X1 (independent: 2.5 mm rotor-top-bearing holder plate) 1,259 g."""
     assert build_incpg(gb_type, "metal").getMassKG_3DP() == pytest.approx(INCPG_METAL[gb_type], abs=0.001)
 
 

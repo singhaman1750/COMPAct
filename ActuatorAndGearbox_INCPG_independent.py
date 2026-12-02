@@ -56,6 +56,32 @@ class inrunnerCompoundPlanetaryGearbox:
         self.sCarrierExtrusionDiaMM       = design_parameters["sCarrierExtrusionDiaMM"]       # 8.0 # mm
         self.sCarrierExtrusionClearanceMM = design_parameters["sCarrierExtrusionClearanceMM"] # 1.0 # mm
 
+        # Planet rim round its bearings, in tooth heights (2.25 x module); None: not checked (3dp)
+        self.planet_min_rim_tooth_heights = design_parameters.get("planet_min_rim_tooth_heights")
+        self.planet_bearing_OD            = design_parameters.get("planet_bearing_OD")
+        # Ring rim behind the teeth, in tooth heights; None: today's fixed ring (see getRingWallMM)
+        self.ring_min_rim_tooth_heights   = design_parameters.get("ring_min_rim_tooth_heights")
+
+    # Each planet gear (big and small) holds one bearing: its root circle must hold the bearing with a
+    # rim of planet_min_rim_tooth_heights tooth heights (AGMA backup ratio, as in CPG); None (3dp): not checked
+    def planetHoldsBearingConstraint(self):
+        if self.planet_min_rim_tooth_heights is None:
+            return True
+        for Np, module in ((self.NpBig, self.moduleBig), (self.NpSmall, self.moduleSmall)):
+            min_rim = self.planet_min_rim_tooth_heights * 2.25 * module
+            if module * (Np - 2.5) < self.planet_bearing_OD + 2 * min_rim:
+                return False
+        return True
+
+    # Ring wall from the pitch circle: ringRadialWidthMM, or (metal) at least the dedendum plus a rim of
+    # ring_min_rim_tooth_heights tooth heights, with the ring's (small) module, as in CPG. 3dp (None): the mass
+    # model keeps today's ring, pitch + module + 2 x ringRadialWidthMM across.
+    def getRingWallMM(self):
+        if self.ring_min_rim_tooth_heights is None:
+            return self.ringRadialWidthMM
+        min_wall = 1.25 * self.moduleSmall + self.ring_min_rim_tooth_heights * 2.25 * self.moduleSmall
+        return max(self.ringRadialWidthMM, min_wall)
+
     def geometricConstraint(self):
         return ((self.Ns + self.NpBig) * self.moduleBig == (self.Nr - self.NpSmall) * self.moduleSmall)
         
@@ -440,7 +466,7 @@ class inrunnerCompoundPlanetaryGearbox:
     def getOuterRadiusRingM(self):
         ringPCDiameterMM = self.Nr * self.moduleSmall 
         ringPCRadiusMM = ringPCDiameterMM / 2
-        return (ringPCRadiusMM + self.ringRadialWidthMM) / 1000.0
+        return (ringPCRadiusMM + self.getRingWallMM()) / 1000.0
 
     def getCarrierRadiusM(self):
         return (((self.Ns + self.NpBig + self.NpBig/2)/2)*self.moduleBig) / 1000.0
@@ -704,6 +730,8 @@ class inrunnerCompoundPlanetaryActuator:
         self.planet_bearing_OD        = self.design_params["planet_bearing_OD"] # 12 
         self.planet_bearing_width     = self.design_params["planet_bearing_width"] # 3.5
         self.planet_bearing_ID        = self.design_params["planet_bearing_ID"] # 8
+        self.planet_bore              = self.design_params["planet_bore"] # hole in each planet gear (mass); 3dp 9.5 = planet_bearing_ID + 1.5
+        self.planet_width_floor_per_gear = self.design_params["planet_width_floor_per_gear"] # 3dp false: see mitStressAnalysisMinFacewidth
 
         # --- Sun coupler and sun central bolt ---
         self.sun_coupler_hub_thickness = self.design_params["sun_coupler_hub_thickness"] # 4
@@ -724,6 +752,9 @@ class inrunnerCompoundPlanetaryActuator:
         self.case_mounting_hole_dia       = self.design_params["case_mounting_hole_dia"] # 3
 
         self.motor_case_thickness = self.design_params["motor_case_thickness"] # 2.5
+        self.base_plate_thickness          = self.design_params["base_plate_thickness"]          # motor case end plate (3dp = motor_case_thickness)
+        self.case_mounting_plate_thickness = self.design_params["case_mounting_plate_thickness"] # plate from the motor case top to the gearbox casing (3dp = motor_case_thickness)
+        self.rotor_top_bearing_holder_plate_thickness = self.design_params["rotor_top_bearing_holder_plate_thickness"] # None (3dp): rotor_top_bearing_holder_thickness
 
         self.output_mount_hole_dia  = self.design_params["output_mount_hole_dia"]  # 4
 
@@ -860,7 +891,7 @@ class inrunnerCompoundPlanetaryActuator:
                           + self.standard_clearance_1_5mm + self.sec_carrier_thickness + self.clearance_planet + self.fw_p_b + self.fw_p_s)
 
         #-----
-        self.actuator_width =  (self.motor_case_thickness
+        self.actuator_width =  (self.base_plate_thickness
                                 + self.standard_clearance_1_5mm/2
                                 + self.motor_height
                                 + self.standard_clearance_1_5mm/2
@@ -1628,7 +1659,15 @@ class inrunnerCompoundPlanetaryActuator:
         bMin_ring_mit        = (self.FOS * Ft_rp * qe2 * qk2 / (self.inrunnerCompoundPlanetaryGearbox.maxGearAllowableStressPa * moduleSmall * 0.001))
 
         #------------- Contraint in planet to accomodate its bearings------------------------------------------
-        if ((bMin_planetBig_mit + bMin_planetSmall_mit) * 1000 < (self.planet_bearing_width*2 + self.planet_bearing_gap)) : 
+        if self.planet_width_floor_per_gear:
+            # Each planet gear holds one bearing: each is at least the bearing width + half the gap,
+            # whatever the other gear's width (metal; 3dp keeps the rule below: only when the two are
+            # together under two bearings + gap)
+            bearing_floor_mit    = (self.planet_bearing_width + self.planet_bearing_gap / 2) / 1000
+            bMin_planetBig_mit   = max(bMin_planetBig_mit, bearing_floor_mit)
+            bMin_planetSmall_mit = max(bMin_planetSmall_mit, bearing_floor_mit)
+            bMin_ring_mit        = bMin_planetSmall_mit # FT on both are same
+        elif ((bMin_planetBig_mit + bMin_planetSmall_mit) * 1000 < (self.planet_bearing_width*2 + self.planet_bearing_gap)) : 
             if ((bMin_planetBig_mit) * 1000 < (self.planet_bearing_width + self.planet_bearing_gap / 2)): 
                 bMin_planetBig_mit = (self.planet_bearing_width + self.planet_bearing_gap / 2) / 1000
             if ((bMin_planetSmall_mit) * 1000 < (self.planet_bearing_width + self.planet_bearing_gap / 2)): 
@@ -1819,8 +1858,6 @@ class inrunnerCompoundPlanetaryActuator:
         RadiusPlanet2MM = DiaPlanet2MM * 0.5
         RadiusRingMM    = DiaRingMM    * 0.5
 
-        RingOuterRadiusMM = RadiusRingMM + 1.25*module2 + self.inrunnerCompoundPlanetaryGearbox.ringRadialWidthMM
-
         #-----------------------------------------
         # Bearing Selection
         #-----------------------------------------
@@ -1841,6 +1878,8 @@ class inrunnerCompoundPlanetaryActuator:
         case_mounting_surface_height   = self.case_mounting_surface_height
         standard_clearance_1_5mm       = self.standard_clearance_1_5mm    
         motor_case_thickness           = self.motor_case_thickness        
+        base_plate_thickness           = self.base_plate_thickness
+        case_mounting_plate_thickness  = self.case_mounting_plate_thickness
         clearance_planet               = self.clearance_planet            
         output_mount_hole_dia          = self.output_mount_hole_dia    
         sec_carrier_thickness          = self.sec_carrier_thickness       
@@ -1863,7 +1902,10 @@ class inrunnerCompoundPlanetaryActuator:
         # Mass: incpg_motor_casing
         #--------------------------------------
         ring_radial_thickness = self.ringRadialWidthMM
-        ring_OD  = Nr * module2 + module2 + ring_radial_thickness*2
+        if self.inrunnerCompoundPlanetaryGearbox.ring_min_rim_tooth_heights is None:
+            ring_OD  = Nr * module2 + module2 + ring_radial_thickness*2   # 3dp: today's ring, kept bit for bit
+        else:
+            ring_OD  = Nr * module2 + 2 * self.inrunnerCompoundPlanetaryGearbox.getRingWallMM()   # metal: wall from the pitch circle
 
         motor_OD          = self.motorDiaMM
         motor_case_ID     = motor_OD
@@ -1877,7 +1919,7 @@ class inrunnerCompoundPlanetaryActuator:
         motor_case_bearing_structure_height = self.rotor_bottom_bearing_width + self.stator_bottom_height
         motor_case_bearing_structure_OD     = self.rotor_bottom_bearing_ID 
 
-        motor_case_volume = (  np.pi * (((motor_case_OD * 0.5)**2)-(motor_case_base_ID * 0.5)**2) * motor_case_thickness 
+        motor_case_volume = (  np.pi * (((motor_case_OD * 0.5)**2)-(motor_case_base_ID * 0.5)**2) * base_plate_thickness 
                             + np.pi * ((motor_case_OD * 0.5)**2 - (motor_case_ID * 0.5)**2) * motor_case_height
                             + np.pi * ((motor_case_bearing_structure_OD * 0.5)**2 - (motor_case_base_ID * 0.5)**2) * motor_case_bearing_structure_height
         ) * 1e-9
@@ -1891,11 +1933,17 @@ class inrunnerCompoundPlanetaryActuator:
         rotor_top_bearing_holder_thickness = (bearing_step_width + self.rotor_top_bearing_width - 
                                                     (standard_clearance_1_5mm/2 + self.stator_top_height + self.stator_mid_height - self.rotor_height - bearing_step_width))
         rotor_top_bearing_holder_ID        = self.stator_ID
+        # The plate across the stator top: as thick as the bearing seat (3dp), or thinner (metal), with the
+        # bearing boss below (rotor_top_bearing_holder_extrude) still seating the bearing. The bearing's
+        # position, so the actuator width and the CAD values, keep the formula thickness.
+        rotor_top_bearing_holder_plate_thickness = self.rotor_top_bearing_holder_plate_thickness
+        if rotor_top_bearing_holder_plate_thickness is None:
+            rotor_top_bearing_holder_plate_thickness = rotor_top_bearing_holder_thickness
 
         rotor_top_bearing_holder_extrude_ID = self.rotor_top_bearing_OD
         rotor_top_bearing_holder_extrude_thickness = self.rotor_top_bearing_width + bearing_step_width
 
-        rotor_top_bearing_holder_volume= (np.pi * (((motor_case_OD) * 0.5)**2 - (rotor_top_bearing_holder_ID * 0.5)**2) * rotor_top_bearing_holder_thickness 
+        rotor_top_bearing_holder_volume= (np.pi * (((motor_case_OD) * 0.5)**2 - (rotor_top_bearing_holder_ID * 0.5)**2) * rotor_top_bearing_holder_plate_thickness 
                                         + np.pi * (((motor_case_OD) * 0.5)**2 - (motor_case_ID * 0.5)**2) * rotor_top_bearing_holder_height 
                                         + np.pi * (((rotor_top_bearing_holder_ID) * 0.5)**2 - (rotor_top_bearing_holder_extrude_ID * 0.5)**2) * rotor_top_bearing_holder_extrude_thickness
                                         )* 1e-9
@@ -1925,7 +1973,7 @@ class inrunnerCompoundPlanetaryActuator:
         case_mounting_structure_OD     = (Ns+2*Np1)*module1 + 2*standard_clearance_1_5mm + 2*ring_gearbox_casing_thickness
         case_mounting_structure_ID     = case_mounting_structure_OD - 2*ring_gearbox_casing_thickness
         case_mounting_structure_height = (standard_clearance_1_5mm + planet1FwMM + clearance_planet 
-                                        + sec_carrier_thickness + standard_clearance_1_5mm - motor_case_thickness)           
+                                        + sec_carrier_thickness + standard_clearance_1_5mm - case_mounting_plate_thickness)           
         
         if bearing_holding_structure_OD > case_mounting_structure_OD:
             ring_OD_used = bearing_holding_structure_OD
@@ -1936,6 +1984,10 @@ class inrunnerCompoundPlanetaryActuator:
             ring_casing_chamfer_OD = case_mounting_structure_OD
             ring_casing_chamfer_ID = bearing_holding_structure_OD
 
+        # Ring fits: the housing round the ring reaches at least the steel ring's outside (never binds in 3dp,
+        # where the 5 mm casing round the big planets is always larger)
+        ring_OD_used = max(ring_OD_used, ring_OD)
+
         ring_casing_chamfer_height = ringFwUsedMM - ring_gearbox_casing_thickness/2
 
         ring_volume                      = np.pi * (((ring_OD_used*0.5)**2) - ((ring_ID)*0.5)**2) * ringFwUsedMM * 1e-9
@@ -1944,7 +1996,7 @@ class inrunnerCompoundPlanetaryActuator:
         case_mounting_structure_volume   = np.pi * (((case_mounting_structure_OD*0.5)**2) - 
                                                     ((case_mounting_structure_ID*0.5)**2)) * case_mounting_structure_height * 1e-9
         case_mounting_plate_volume       = np.pi * (((motor_case_OD*0.5)**2) - 
-                                                    ((case_mounting_structure_ID*0.5)**2)) * motor_case_thickness * 1e-9
+                                                    ((case_mounting_structure_ID*0.5)**2)) * case_mounting_plate_thickness * 1e-9
         ring_casing_chamfer_volume       = 0.5* np.pi * (((ring_casing_chamfer_OD*0.5)**2) -
                                                     ((ring_casing_chamfer_ID*0.5)**2)) * ring_casing_chamfer_height * 1e-9
         
@@ -1961,10 +2013,10 @@ class inrunnerCompoundPlanetaryActuator:
     
         gearbox_casing_volume = ring_volume + bearing_holding_structure_volume + case_mounting_structure_volume + case_mounting_plate_volume  - ring_casing_chamfer_volume + large_fillet_volume
 
-        # Only the ring gear itself (ring PCD to ring_OD = PCD + module + 2 x ringRadialWidthMM, ringFwUsedMM long; inside
+        # Only the ring gear itself (ring PCD to ring_OD, ringFwUsedMM long; inside
         # ring_volume, which runs out to the bearing holder / case mounting) is gear material; the rest of the casing is
         # structure: steel ring, aluminium housing in metal mode.
-        ring_gear_volume = np.pi * (((min(ring_OD, ring_OD_used)*0.5)**2) - ((ring_ID)*0.5)**2) * ringFwUsedMM * 1e-9
+        ring_gear_volume = np.pi * (((ring_OD*0.5)**2) - ((ring_ID)*0.5)**2) * ringFwUsedMM * 1e-9
         ring_gear_mass   = ring_gear_volume * density_gears
         if density_gears == density_structure:  # one material (3D printed): the original sum, bit-identical
             gearbox_casing_mass = gearbox_casing_volume * density_gears
@@ -2042,7 +2094,7 @@ class inrunnerCompoundPlanetaryActuator:
         #--------------------------------------
         # Mass: incpg_planet
         #--------------------------------------
-        planet_bore = planet_bearing_ID + standard_clearance_1_5mm 
+        planet_bore = self.planet_bore # 3dp 9.5 (= planet_bearing_ID + 1.5, smaller than the 12 mm bearing), metal 12
         planet1_volume = (np.pi * ((DiaPlanet1MM*0.5)**2 - (planet_bore*0.5)**2) * planet1FwMM) * 1e-9
         planet2_volume = (np.pi * ((DiaPlanet2MM*0.5)**2 - (planet_bore*0.5)**2) * planet2FwMM) * 1e-9
         planet_mass   = (planet1_volume + planet2_volume) * density_gears
@@ -2467,7 +2519,8 @@ class optimizationInrunnerCompoundPlanetaryActuator:
                                                 Actuator.inrunnerCompoundPlanetaryGearbox.noPlanetInterferenceConstraint() and
                                                 Actuator.noCarrierInterferenceConstraint() and
                                                 Actuator.sunPCDConstraint() and
-                                                Actuator.planetPCDConstraint() 
+                                                Actuator.planetPCDConstraint() and
+                                                Actuator.inrunnerCompoundPlanetaryGearbox.planetHoldsBearingConstraint()
                                                 ):
                                                 self.totalFeasibleGearboxes += 1
                                                 # Fiter for the Gear Ratio
@@ -2628,7 +2681,8 @@ class optimizationInrunnerCompoundPlanetaryActuator:
                                         while Actuator.inrunnerCompoundPlanetaryGearbox.numPlanet <= self.NUM_PLANET_MAX:
                                             if (Actuator.inrunnerCompoundPlanetaryGearbox.geometricConstraint() and 
                                                 Actuator.inrunnerCompoundPlanetaryGearbox.meshingConstraint() and 
-                                                Actuator.inrunnerCompoundPlanetaryGearbox.noPlanetInterferenceConstraint()):
+                                                Actuator.inrunnerCompoundPlanetaryGearbox.noPlanetInterferenceConstraint() and
+                                                Actuator.inrunnerCompoundPlanetaryGearbox.planetHoldsBearingConstraint()):
                                                 self.totalFeasibleGearboxes += 1
                                                 # Fiter for the Gear Ratio
                                                 if (Actuator.inrunnerCompoundPlanetaryGearbox.gearRatio() >= self.gearRatioIter and 
