@@ -31,6 +31,19 @@ with changed values (see [Reproduce](#reproduce)).
     (MN8014), against the bearing's static rating of 710 N.
   - At 3:1 the only design (30-tooth planets, 15 mm) can't hold the bearing, so SSPG metal has no
     3:1 design any more. 8:1 had none before either.
+  - **Replaced 2026-12-03 (user's choice): one MR128** (8 × 12 × 3.5 mm, about 1 g, static rating
+    C0r about 270 N) instead of the 688; planet hole 12 mm (`planet_bearing_C0r_N` 270 in
+    `sspg_metal_design_parameters`). The 16 mm bearing needed Np ≥ 40 at module 0.5, which made
+    SSPG's ring (and output bearing, carrier, case) bigger than CPG's, whose planets hold 12 mm
+    bearings. Now Np ≥ 32 at module 0.5.
+    - The planet and ring are 3.5 mm wide (5 before): U8_Lite 6.5:1 (same gears) 749 → **717 g**,
+      55.55 → 54.05 mm. In a scratch re-run of all SSPG metal cases every case keeps a design and
+      gets 22–166 g lighter (median 51 g); MAD_5008 5:1 467 → 358 g (CPG: 403 g).
+    - **The bearing is under-rated for many designs.** The optimiser does not reject them; it warns
+      (`PlanetBearingOverloadWarning`) when the peak pin load, 2 × T_motor,peak / (planets × sun
+      pitch radius), is above 270 N: 69 of the 123 cases (all ratios of the 80 and 100 mm motors;
+      the U8_Lite golden design carries about 291 N). The load check is an open task (ISSUES.md,
+      "Planet bearing load check").
 - **Change #3 done for SSPG (M2, 2026-11-28):** metal motor-to-case gap
   (`clearance_motor_and_case_min`) 5 → **2 mm**, since a machined case bore is concentric with the
   motor mount. Assumes the motor's wires leave from its base, not to the side. 3dp keeps 5 mm.
