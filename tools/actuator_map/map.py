@@ -437,6 +437,9 @@ class ActuatorMap:
             "near_best": near,
             "cad_issues": tf.get("cad_issues", []),
             "geometry_approx": any(abs(r - ratio) <= self.meta.get("grid_step", 1.0) for r in tf.get("geometry_approx_ratios", [])),
+            # a design within one grid step has a planet bearing below its peak pin load (SSPG metal; not in maps before v5)
+            "planet_bearing_overloaded": any(abs(r - ratio) <= self.meta.get("grid_step", 1.0)
+                                             for r in tf.get("planet_bearing_overloaded_ratios", [])),
             "rotor_inertia_basis": m.get("rotor_inertia_basis"),
             "fit_error_high": self._fit_error_high(tf) if method == "fit" else [],
             "method": method, "rule": rule, "best": gb_type == best,

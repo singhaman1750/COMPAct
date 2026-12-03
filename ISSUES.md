@@ -265,6 +265,13 @@ Per type:
   they have none either; one checked case per type first goes at its metal PR (#139, #140, #141). New coverage gaps:
   MAD_5008, MAD_5010, MN5008 metal at 12 and 13:1, RI80 metal at 13:1 (no type has a design). Released as
   `maps/v4/`.
+- [x] Map v5 (2026-12-03): metal SSPG re-swept with one MR128 planet bearing (#153; run `sspg_metal_v5`,
+  756 cases, 4 s) and every other case file reused from `full_v4` (3dp and the other types give identical
+  results at the new commit: all 58 golden cases match), assembled as run `full_v5`. SSPG metal: same
+  123 designs, median mass -5.9 % (-2.3 to -29.2 %), 1.5 mm shorter (0.8-3.5); 69 over the MR128's 270 N.
+  Best metal type (real-width rule) changes in 68 of 850 motor/ratio cells, all CPG -> SSPG at 4-7:1; SSPG is
+  now best in 109, 61 of them overloaded. New: table columns `planet_pin_load_N`, `planet_bearing_overloaded`
+  and the map flag `planet_bearing_overloaded`. Released as `maps/v5/`.
 - [x] Optimiser cost weights (2026-12-03, both 3dp and metal; user's pick: option C, face-width proxy now,
   real width later): `cost.json` K_Width 0.2 -> **0.01** per mm, new **K_gearRatio 1** on the relative ratio
   error |ratio - requested| / requested in every type (was 10 or 1 on the absolute error, hard-coded),

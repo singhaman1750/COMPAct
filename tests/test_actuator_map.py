@@ -60,6 +60,16 @@ def test_sweep_case_equals_the_plain_optimiser(case_name):
         assert values_match(float(csv["Torque_carried_fraction"]), r["torque_carried_fraction"])
 
 
+def test_sweep_records_the_planet_bearing_load():
+    # SSPG metal (one MR128, C0r 270 N): the U8_Lite 6.5:1 design's pin load is about 300 N, so it is
+    # recorded as overloaded (no warning is printed in a sweep); 3dp is not checked
+    metal = run_case("sspg", "U8_Lite", 6.5, "metal")
+    assert 280 < metal["planet_pin_load_N"] < 320 and metal["planet_bearing_C0r_N"] == 270
+    assert metal["planet_bearing_overloaded"] is True
+    pla = run_case("sspg", "U8_Lite", 6.5, "3dp")
+    assert (pla["planet_pin_load_N"], pla["planet_bearing_C0r_N"], pla["planet_bearing_overloaded"]) == (None, None, None)
+
+
 def test_no_design_is_reported_not_raised():
     # ISSPG finds no design with RO60 (golden baseline has none either)
     r = run_case("isspg_inside", "RO60", 6.5)
@@ -307,6 +317,24 @@ def test_interface_best_type_80_percent_rule_and_limits(small_map):
         amap.actuator("M", 13.5, "3dp")                          # outside the swept range
     with pytest.raises(ValueError):
         amap.actuator("M", 10.0, "3dp", gb_type="isspg_inside")  # that type stops at 7
+
+
+def test_planet_bearing_overload_reaches_the_table_and_the_map_flags(tmp_path):
+    cases = [{**fake_case("icpg", float(r), cost=1.0), "planet_pin_load_N": 100.0 * r, "planet_bearing_C0r_N": 500,
+              "planet_bearing_overloaded": 100.0 * r > 500} for r in range(4, 11)]
+    cases.append(fake_case("idspg", 8.0, cost=2.0))                  # old case files have no such keys
+    rows = build_rows(cases, {"M": MOTOR}, GAINS_FOR_TABLE)
+    by = {(r["gb_type"], r["ratio_requested"]): r for r in rows}
+    assert by[("icpg", 6.0)]["planet_pin_load_N"] == 600 and by[("icpg", 6.0)]["planet_bearing_overloaded"]
+    assert by[("icpg", 5.0)]["planet_bearing_overloaded"] is False
+    assert by[("idspg", 8.0)]["planet_pin_load_N"] is None and by[("idspg", 8.0)]["planet_bearing_overloaded"] is None
+    fits = build_fits(rows, 1.0, GAINS_FOR_TABLE)
+    assert fits["M"]["3dp"]["types"]["icpg"]["planet_bearing_overloaded_ratios"] == [6.0, 7.0, 8.0, 9.0, 10.0]
+    meta = make_meta("test", "abc", GAINS_FOR_TABLE, 1.0, ["M"], motors={"M": MOTOR})
+    (tmp_path / "fits.json").write_text(json.dumps({"meta": meta, "motors": fits}))
+    amap = ActuatorMap(tmp_path)
+    assert amap.actuator("M", 7.5, "3dp", gb_type="icpg").flags["planet_bearing_overloaded"]
+    assert not amap.actuator("M", 4.2, "3dp", gb_type="icpg").flags["planet_bearing_overloaded"]
 
 
 def test_interface_derivatives_match_finite_differences(small_map):

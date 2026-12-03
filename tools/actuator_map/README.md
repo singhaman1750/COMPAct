@@ -72,6 +72,7 @@ cases without a design). Units are SI; speeds are also in rpm.
 | `near_best_real_width`, `near_best_compact` | every type within 2 % of the best score (near-ties: the winner may flip between neighbouring ratios) |
 | `no_full_torque_design` | no type at this motor, ratio and material carries 80 % of the peak torque |
 | `torque_capped`, `geometry_approx`, `cad_issues` | gears carry < 100 % of peak torque; width approximate; open CAD issues of the type (ISSUES.md) |
+| `planet_pin_load_N`, `planet_bearing_overloaded` | peak load on one planet pin, 2 × peak motor torque ÷ (planets × sun pitch radius), and whether it is above the planet bearing's static rating; SSPG metal only so far, blank elsewhere (ISSUES.md, planet bearing load check). `map.py`: `a.flags["planet_bearing_overloaded"]` (a design within one grid step is overloaded) |
 
 **Rules for "best"** (pilot review, 2026-10-29): a capped design can be best only if its gears carry
 at least 80 % of the peak torque (`MIN_CARRIED_FRACTION_FOR_BEST`); if no design does, the best of
@@ -239,4 +240,6 @@ metal fixes for every type, the WPG motor case and the IDSPG sun hub; metal mass
 and `maps/v3/` (v2's fits and designs, with the motors' resistance, torque constants, mass and size,
 and the heat coefficient; built by re-running `table.py` and `fit.py` on the `full_v2` run) and `maps/v4/`
 (the same grid, re-swept after the metal values for every type, steel friction 0.1 and the new optimiser cost
-weights, which apply to 3dp too; see its README for the known issues).
+weights, which apply to 3dp too; see its README for the known issues) and `maps/v5/` (v4 with metal SSPG
+re-swept with one MR128 planet bearing, and the planet pin load in the table and the map's flags; every other
+case file is v4's, unchanged at the new commit).

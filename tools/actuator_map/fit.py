@@ -162,6 +162,7 @@ def fit_type(rows, grid_step):
            "valid_intervals": valid_intervals([(r["ratio_requested"], r["ratio"]) for r in rows], grid_step),
            "cad_issues": OPEN_CAD_ISSUES.get(rows[0]["gb_type"], []),
            "geometry_approx_ratios": sorted(r["ratio"] for r in rows if r["geometry_approx"]),
+           "planet_bearing_overloaded_ratios": sorted(r["ratio"] for r in rows if r.get("planet_bearing_overloaded")),
            "quantities": {}}
     for q in QUANTITIES:
         pts = [(r["ratio"], r[q]) for r in rows if r[q] is not None]

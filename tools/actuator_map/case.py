@@ -16,6 +16,7 @@ import shutil
 import sys
 import tempfile
 import time
+import warnings
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -46,6 +47,16 @@ def _num(x):
         return x
 
 
+def planet_bearing_load(actuator):
+    """Peak planet pin load and the planet bearing's static rating, where the type checks them (SSPG metal,
+    ISSUES.md "Planet bearing load check"); None where it doesn't."""
+    rating = getattr(actuator, "planet_bearing_C0r_N", None)
+    if rating is None or not hasattr(actuator, "planetPinLoadN"):
+        return {"planet_pin_load_N": None, "planet_bearing_C0r_N": None, "planet_bearing_overloaded": None}
+    load = _num(actuator.planetPinLoadN())
+    return {"planet_pin_load_N": load, "planet_bearing_C0r_N": _num(rating), "planet_bearing_overloaded": load > rating}
+
+
 def run_case(gb_type, motor, ratio, material="3dp", cad_out=None):
     """Optimise one case and return a JSON-ready dict. Infeasible cases and optimiser errors are
     returned too (feasible False, with `error` set when the optimiser raised). With `cad_out`, the
@@ -68,7 +79,9 @@ def run_case(gb_type, motor, ratio, material="3dp", cad_out=None):
 
         optimizer.printOptimizationResults = keep_best
         try:
-            with contextlib.redirect_stdout(io.StringIO()):
+            # the overload warning (SSPG metal) is recorded below as planet_bearing_overloaded instead
+            with contextlib.redirect_stdout(io.StringIO()), warnings.catch_warnings():
+                warnings.filterwarnings("ignore", message=".*planet bearing's static rating")
                 _, params = optimizer.optimizeActuator(actuator, UsePSCasVariable=0, log=0, csv=1,
                                                        printOptParams=1, gearRatioReq=ratio)
         except Exception as e:  # e.g. bug 13: INDSPG raises when no design exists
@@ -104,6 +117,7 @@ def run_case(gb_type, motor, ratio, material="3dp", cad_out=None):
                 # share of the motor's peak torque the gears carry (< 1 only when the face width
                 # was capped: ISSPG, ICPG, INWPG with 3D-printed gears)
                 "torque_carried_fraction": _num(getattr(best_actuator, "torque_carried_fraction", 1.0)),
+                **planet_bearing_load(best_actuator),
                 **{k: _num(v) for k, v in geo.items()},
                 "code_actuator_width_mm": _num(code_width),
                 "opt_parameters": _num(list(params)),
