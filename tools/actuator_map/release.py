@@ -31,10 +31,15 @@ KNOWN_ISSUES = [
              "Steel gears are assumed carburised, case-hardened (allowable bending 400 MPa, mesh friction 0.1 greased). "
              "There is no metal CAD model: metal sizes come from the mass model only. The bearing-hole rim checks remove "
              "small-planet designs: 160 metal CPG, DSPG and WPG cases that had a design in v2 have none (re-run at "
-             "34d0256, after the metal PRs and before G1/G2/cost weights, they have none either)."},
+             "34d0256, after the metal PRs and before G1/G2/cost weights, they have none either). Metal SSPG planets "
+             "hold one MR128 (8 x 12 x 3.5 mm, about 270 N static rating) since map v5 (one 688 before)."},
     {"id": "pin-load", "materials": ["metal"],
-     "text": "Planet pin loads exceed the planet bearings' static rating in some metal designs (e.g. stage 2 of DSPG and "
-             "INDSPG); noted per type in docs/metal_<type>_mass.md, not checked."},
+     "text": "Planet pin loads exceed the planet bearings' static rating in many metal designs; no type rejects them "
+             "(ISSUES.md, planet bearing load check). SSPG metal records it: table columns planet_pin_load_N and "
+             "planet_bearing_overloaded, map flag flags['planet_bearing_overloaded']; 69 of its 123 designs are over "
+             "the MR128's 270 N (every ratio of the 80 and 100 mm motors), and SSPG is the best metal type at 4-7:1 for "
+             "most framed motors. Other types (CPG's two MR128 per planet, DSPG / INDSPG stage 2, ...) are not "
+             "recorded; see docs/metal_<type>_mass.md."},
     {"id": "bug30", "text": "No contact (pitting) stress check in any type (ISSUES.md bug 30): for hardened steel this "
                             "can set the face width before bending does, so metal face widths may be too narrow."},
     {"id": "cost-weights", "text": "Optimiser cost from 2026-12-03 (K_Width 0.01 per mm, relative ratio error): a design's "
@@ -113,6 +118,8 @@ def readme(version, meta, run, counts, warnings):
              "type with one motor (`tools/actuator_map/plot_fit.py` draws these and single types) |", "",
              "## Source", "",
              f"- sweep run `{map_json_source(run)['run']}`, COMPAct commit `{run['commit']}`",
+             *[f"  - from run `{name}` (commit `{part['commit'][:7]}`): {part['note']}"
+               for name, part in run.get("assembled_from", {}).items()],
              f"- {len(run['motors'])} motors, ratios {run['ratios'][0]:g}-{run['ratios'][-1]:g} "
              f"(step {run['ratios'][1] - run['ratios'][0]:g}), materials {', '.join(run['materials'])}",
              f"- {sum(counts.values())} cases: {counts['feasible']} with a design, {counts['no design']} without, "
@@ -145,7 +152,10 @@ def write_plots(out, materials):
 
 
 def map_json_source(run):
-    return {"run": run["name"], "commit": run["commit"], "started": run.get("started")}
+    src = {"run": run["name"], "commit": run["commit"], "started": run.get("started")}
+    if run.get("assembled_from"):   # a run put together from the case files of earlier runs (map v5)
+        src["assembled_from"] = run["assembled_from"]
+    return src
 
 
 def main(argv=None):
