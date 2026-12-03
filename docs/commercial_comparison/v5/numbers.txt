@@ -1,0 +1,26 @@
+usable 92 skipped 13 ['EC-A13720-P1-11.4', 'CEM-25', 'CEM-45', 'RH-14', 'RH-17', 'RH-20', 'RH-25', 'RH-32', 'X10-100', 'X10-40', 'X6-40', 'X6-7', 'X8-25']
+unique 90
+
+== metal: matched 83/90 unique; unmatched: ['X12-320 (320Nm,13rad/s)', 'X15-450 (450Nm,11rad/s)', 'AKE90-8 KV35 (170Nm,22rad/s)', 'J100-116P (315Nm,19rad/s)', 'J100-64P (180Nm,18rad/s)', 'EC-A10020-P2-24 (310Nm,13rad/s)', 'EC-A13715-P1-12.67 (320Nm,14rad/s)']
+ lightest match: mass ratio median 1.19 IQR 1.00-1.49 min 0.68 max 2.39; lighter 22
+ lightest match: length(w/driver) ratio median 1.35; body-only 1.17; dia ratio median 1.16
+ shortest match: length ratio median 1.09, shorter 27/80; its mass ratio median 2.28
+ lighter AND shorter (w/ driver): 7 [('X8-120', 'RI100', 'indspg'), ('AKA10-9 KV60', 'MAD_1005_KV90', 'cpg'), ('J80-27P', 'U8_Lite_L', 'wpg'), ('MG4010E-i10B-V3', 'MAD_5010_KV200', 'sspg'), ('MG4010E-i36B-V3', 'MAD_M6C10_KV150', 'cpg'), ('MA-p-100-IP66 KV100', 'U8_Lite_L', 'cpg'), ('MA-p-100-IP66 KV60', 'MAD_M6C08_KV180', 'wpg')]
+ fits in commercial diameter: 26/80
+ by maker: {'CubeMars': (28, 1.21), 'DEEP Robotics': (3, 1.2), 'ENCOS': (4, 1.27), 'LKMTECH': (12, 1.0), 'MAB Robotics': (9, 1.16), 'MyActuator': (11, 1.05), 'RobStride': (9, 1.4), 'SteadyWin': (1, 2.39), 'Unitree': (4, 1.17), 'Xiaomi': (1, 1.64), 'mjbots': (1, 1.12)}
+  τ 0-10: n=21 mass ratio median 1.60, lighter 5; length ratio median 1.46
+  τ 10-25: n=22 mass ratio median 1.29, lighter 1; length ratio median 1.42
+  τ 25-60: n=22 mass ratio median 1.15, lighter 9; length ratio median 1.24
+  τ 60-1000: n=18 mass ratio median 1.04, lighter 7; length ratio median 1.27
+
+== 3dp: matched 82/90 unique; unmatched: ['X12-320 (320Nm,13rad/s)', 'X15-450 (450Nm,11rad/s)', 'AKE90-8 KV35 (170Nm,22rad/s)', 'J100-116P (315Nm,19rad/s)', 'J100-64P (180Nm,18rad/s)', 'EC-A10020-P2-24 (310Nm,13rad/s)', 'EC-A13715-P1-12.67 (320Nm,14rad/s)', 'B1-16 (140Nm,23rad/s)']
+ lightest match: mass ratio median 1.11 IQR 0.88-1.33 min 0.64 max 1.87; lighter 30
+ lightest match: length(w/driver) ratio median 1.82; body-only 1.67; dia ratio median 1.20
+ shortest match: length ratio median 1.34, shorter 8/79; its mass ratio median 2.07
+ lighter AND shorter (w/ driver): 5 [('J80-27P', 'RI100', 'indspg'), ('MG4010E-i36B-V3', 'MAD_M6C10_KV150', 'sspg'), ('MA-p-100-IP66 KV100', 'RO80', 'idspg'), ('MA-p-100-IP66 KV60', 'RO80', 'idspg'), ('MA-p-80-IP66 6:1', 'MAD_M6C06_KV140', 'cpg')]
+ fits in commercial diameter: 11/79
+ by maker: {'CubeMars': (28, 1.11), 'DEEP Robotics': (3, 1.05), 'ENCOS': (4, 1.31), 'LKMTECH': (12, 0.88), 'MAB Robotics': (9, 1.0), 'MyActuator': (11, 1.07), 'RobStride': (9, 1.24), 'SteadyWin': (1, 1.87), 'Unitree': (3, 1.11), 'Xiaomi': (1, 1.21), 'mjbots': (1, 0.86)}
+  τ 0-10: n=21 mass ratio median 1.29, lighter 9; length ratio median 1.69
+  τ 10-25: n=22 mass ratio median 1.11, lighter 6; length ratio median 2.03
+  τ 25-60: n=22 mass ratio median 1.06, lighter 9; length ratio median 1.94
+  τ 60-1000: n=17 mass ratio median 1.11, lighter 6; length ratio median 1.80

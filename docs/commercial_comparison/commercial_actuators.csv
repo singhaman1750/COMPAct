@@ -1,0 +1,106 @@
+id,catalogue_status,manufacturer,actuator,length_m,diameter_m,mass_kg,gear_ratio,peak_torque_Nm,no_load_speed_rad_s
+cubemars-ak10-9-v2-0-24-v,verified,CubeMars,AK10-9 V2.0 @ 24 V,0.0617,0.098,0.96,9,48,16.7552
+cubemars-ak10-9-v2-0-48-v,verified,CubeMars,AK10-9 V2.0 @ 48 V,0.0617,0.098,0.96,9,48,33.5103
+cubemars-ak60-6-v3-0-24-v,verified,CubeMars,AK60-6 V3.0 @ 24 V,0.043,0.079,0.38,6,9,33.5103
+cubemars-ak60-6-v3-0-48-v,verified,CubeMars,AK60-6 V3.0 @ 48 V,0.043,0.079,0.38,6,9,67.0206
+cubemars-ak10-9-v3-0,consistent,CubeMars,AK10-9 V3.0,0.0617,0.098,0.94,9,53,33.5103
+cubemars-ak45-10,consistent,CubeMars,AK45-10,0.043,0.053,0.26,10,7,18.8496
+cubemars-ak60-39-v3-0,consistent,CubeMars,AK60-39 V3.0,0.067,0.079,0.75,39,72,10.2625
+cubemars-ak60-6-v1-1,consistent,CubeMars,AK60-6 V1.1,0.0395,0.079,0.368,6,9,58.6431
+cubemars-ak70-9-v3-0,consistent,CubeMars,AK70-9 V3.0,0.049,0.089,0.54,9,29.2,33.5103
+cubemars-ak80-6,consistent,CubeMars,AK80-6,0.0385,0.098,0.485,6,12,83.7758
+cubemars-ak80-8,consistent,CubeMars,AK80-8,0.0439,0.098,0.57,8,25,37.6991
+cubemars-ak80-9-v3-0,consistent,CubeMars,AK80-9 V3.0,0.0385,0.098,0.49,9,22,59.6903
+cubemars-ake60-8-kv80,consistent,CubeMars,AKE60-8 KV80,0.025,0.069,0.26,8,12.5,25.1327
+cubemars-akh70-16-v1-0-kv41,consistent,CubeMars,AKH70-16 V1.0 KV41,0.0605,0.09,0.879,16,78,10.9956
+cubemars-akh70-48-v1-0-kv41,consistent,CubeMars,AKH70-48 V1.0 KV41,0.0815,0.09,1.396,48,222,3.66519
+lkmtech-mg10015e-i36-v3,consistent,LKMTECH,MG10015E-i36-V3,0.0852,0.12,2.42,36,200,5.75959
+lkmtech-mg4005e-i10-v3,consistent,LKMTECH,MG4005E-i10-V3,0.036,0.053,0.183,10,2.5,33.5103
+lkmtech-mg5010e-i10-v3,consistent,LKMTECH,MG5010E-i10-V3,0.0415,0.068,0.42,10,7,33.5103
+lkmtech-mg5010e-i36-v3,consistent,LKMTECH,MG5010E-i36-V3,0.0545,0.068,0.46,36,25,7.74926
+lkmtech-mg6012e-i8-v2,consistent,LKMTECH,MG6012E-i8-V2,0.0445,0.08,0.43,8,16,32.4631
+lkmtech-mg8015e-i9-v3,consistent,LKMTECH,MG8015E-i9-V3,0.0465,0.098,0.705,9,28,22.6195
+lkmtech-mg8016e-i6-v2,consistent,LKMTECH,MG8016E-i6-V2,0.0505,0.099,0.759,6,37,31.4159
+myactuator-x12-320,consistent,MyActuator,X12-320,0.085,0.124,2.4,20,320,13.09
+myactuator-x15-450,consistent,MyActuator,X15-450,0.069,0.166,3.5,20.25,450,11.3097
+myactuator-x2-7,consistent,MyActuator,X2-7,0.0635,0.044,0.25,28.17,7,18.6401
+myactuator-x4-10,consistent,MyActuator,X4-10,0.0555,0.055,0.33,12.6,10,33.1962
+myactuator-x4-10-l,consistent,MyActuator,X4-10-L,0.0555,0.055,0.33,12.5,10,33.1962
+myactuator-x4-36,consistent,MyActuator,X4-36,0.061,0.055,0.36,36,34,11.6239
+myactuator-x6-60,consistent,MyActuator,X6-60,0.0675,0.08,0.82,19.612,60,18.4307
+myactuator-x6-8,consistent,MyActuator,X6-8,0.0445,0.079,0.49,8,8,40.5265
+myactuator-x8-120,consistent,MyActuator,X8-120,0.076,0.096,1.4,19.612,120,16.5457
+myactuator-x8-32,consistent,MyActuator,X8-32,0.0412,0.096,0.55,9,32,29.0074
+unitree-a1-joint-motor,incomplete,Unitree,A1 joint motor,0.04,0.092,0.605,9.1,33.5,21.0487
+unitree-go-m8010-6,incomplete,Unitree,GO-M8010-6,0.0423,0.0965,0.53,6.33,23.7,29.9498
+cubemars-ak40-10,not_in_catalogue,CubeMars,AK40-10,0.037,0.053,0.185,10,4.1,45.5531
+cubemars-ak40-10-v3-0,not_in_catalogue,CubeMars,AK40-10 V3.0,0.0402,0.053,0.19,10,4.1,45.5531
+cubemars-ak45-10-v3-0,not_in_catalogue,CubeMars,AK45-10 V3.0,0.0452,0.053,0.262,10,7,18.8496
+cubemars-ak45-36,not_in_catalogue,CubeMars,AK45-36,0.054,0.055,0.34,36,24,5.44543
+cubemars-ak45-36-v3-0,not_in_catalogue,CubeMars,AK45-36 V3.0,0.0565,0.055,0.349,36,24,5.44543
+cubemars-ak70-10-24-v,not_in_catalogue,CubeMars,AK70-10 @ 24 V,0.05025,0.089,0.621,10,24.8,25.1327
+cubemars-ak70-10-48-v,not_in_catalogue,CubeMars,AK70-10 @ 48 V,0.05025,0.089,0.621,10,24.8,50.2655
+cubemars-ak80-64-24-v,not_in_catalogue,CubeMars,AK80-64 @ 24 V,0.0619,0.098,0.85,64,120,3.87463
+cubemars-ak80-64-48-v,not_in_catalogue,CubeMars,AK80-64 @ 48 V,0.0619,0.098,0.85,64,120,7.85398
+cubemars-aka10-9-kv60,not_in_catalogue,CubeMars,AKA10-9 KV60,0.07,0.1,1.06,9,53,29.3215
+cubemars-aka60-6-kv80-24-v,not_in_catalogue,CubeMars,AKA60-6 KV80 @ 24 V,0.0512,0.08,0.46,6,9,33.5103
+cubemars-aka60-6-kv80-48-v,not_in_catalogue,CubeMars,AKA60-6 KV80 @ 48 V,0.0512,0.08,0.46,6,9,67.0206
+cubemars-ake80-8-kv30,not_in_catalogue,CubeMars,AKE80-8 KV30,0.032,0.087,0.57,8,30,20.4204
+cubemars-ake90-8-kv35,not_in_catalogue,CubeMars,AKE90-8 KV35,0.0435,0.1075,1.4,8,170,21.9911
+deep-robotics-j100-116p,not_in_catalogue,DEEP Robotics,J100-116P,0.105,0.126,2.93,,315,19.3732
+deep-robotics-j100-64p,not_in_catalogue,DEEP Robotics,J100-64P,0.088,0.126,2.72,,180,18.0118
+deep-robotics-j60-10,not_in_catalogue,DEEP Robotics,J60-10,0.0725,0.0765,0.54,10,30.5,15.4985
+deep-robotics-j60-6,not_in_catalogue,DEEP Robotics,J60-6,0.063,0.0765,0.48,6,19.94,24.1903
+deep-robotics-j80-27p,not_in_catalogue,DEEP Robotics,J80-27P,0.0855,0.105,1.48,,84,16.9646
+encos-ec-a10020-p1-12-6-12-1,not_in_catalogue,ENCOS,EC-A10020-P1-12/6 @ 12:1,0.06,0.124,1.373,12,150,14.6608
+encos-ec-a10020-p1-12-6-6-1,not_in_catalogue,ENCOS,EC-A10020-P1-12/6 @ 6:1,0.06,0.124,1.373,6,150,14.6608
+encos-ec-a10020-p2-24,not_in_catalogue,ENCOS,EC-A10020-P2-24,0.085,0.124,2.1915,24,310,12.8805
+encos-ec-a13715-p1-12-67,not_in_catalogue,ENCOS,EC-A13715-P1-12.67,0.073,0.17,2.695,12.67,320,14.1372
+encos-ec-a13720-p1-11-4,not_in_catalogue,ENCOS,EC-A13720-P1-11.4,,,,11.4,380,
+encos-ec-a4310-p2-36,not_in_catalogue,ENCOS,EC-A4310-P2-36,0.0605,0.056,0.382,36,36,17.4882
+encos-ec-a6408-p2-25,not_in_catalogue,ENCOS,EC-A6408-P2-25,0.0595,0.088,0.625,25,60,15.6032
+encos-ec-a8112-p1-18,not_in_catalogue,ENCOS,EC-A8112-P1-18,0.053,0.105,0.868,18,90,15.708
+lkmtech-mg4010e-i10-v3,not_in_catalogue,LKMTECH,MG4010E-i10-V3,0.041,0.053,0.25,10,4.5,33.5103
+lkmtech-mg4010e-i10b-v3,not_in_catalogue,LKMTECH,MG4010E-i10B-V3,0.059,0.053,0.392,10,4.5,33.5103
+lkmtech-mg4010e-i36-v3,not_in_catalogue,LKMTECH,MG4010E-i36-V3,0.0545,0.053,0.378,36,13,9.42478
+lkmtech-mg4010e-i36b-v3,not_in_catalogue,LKMTECH,MG4010E-i36B-V3,0.0735,0.053,0.5425,36,13,9.42478
+lkmtech-mg8010-i36-v2,not_in_catalogue,LKMTECH,MG8010-i36-V2,0.0535,0.099,0.86,36,45,8.37758
+mab-robotics-ma-p-100-30,not_in_catalogue,MAB Robotics,MA-p-100-30,0.067,0.098,1.1,30,150,10.0531
+mab-robotics-ma-p-100-ip66-kv100,not_in_catalogue,MAB Robotics,MA-p-100-IP66 KV100,0.0796,0.103,1.1,9,38,44.087
+mab-robotics-ma-p-100-ip66-kv60,not_in_catalogue,MAB Robotics,MA-p-100-IP66 KV60,0.0796,0.103,1.1,9,48,23.8761
+mab-robotics-ma-p-40-10,not_in_catalogue,MAB Robotics,MA-p-40-10,0.0359,0.053,0.17,10,4.1,73.3038
+mab-robotics-ma-p-45-10,not_in_catalogue,MAB Robotics,MA-p-45-10,0.0419,0.053,0.25,10,7,31.4159
+mab-robotics-ma-p-45-36,not_in_catalogue,MAB Robotics,MA-p-45-36,0.0544,0.055,0.34,36,24,8.37758
+mab-robotics-ma-p-60-ip66,not_in_catalogue,MAB Robotics,MA-p-60-IP66,0.057,0.08,0.43,6,9,41.8879
+mab-robotics-ma-p-80-ip66-6-1,not_in_catalogue,MAB Robotics,MA-p-80-IP66 6:1,0.075,0.103,0.5,6,12,63.146
+mab-robotics-ma-p-80-ip66-9-1,not_in_catalogue,MAB Robotics,MA-p-80-IP66 9:1,0.075,0.103,0.5,9,18,40.8407
+myactuator-cem-25,not_in_catalogue,MyActuator,CEM-25,,,,,,
+myactuator-cem-45,not_in_catalogue,MyActuator,CEM-45,,,,,,
+myactuator-rh-14,not_in_catalogue,MyActuator,RH-14,,,,100,,
+myactuator-rh-17,not_in_catalogue,MyActuator,RH-17,,,,100,,
+myactuator-rh-20,not_in_catalogue,MyActuator,RH-20,,,,100,,
+myactuator-rh-25,not_in_catalogue,MyActuator,RH-25,,,,100,,
+myactuator-rh-32,not_in_catalogue,MyActuator,RH-32,,,,100,,
+myactuator-x10-100,not_in_catalogue,MyActuator,X10-100,0.074,0.122,1.7,35,100,
+myactuator-x10-200,not_in_catalogue,MyActuator,X10-200,,,1.64,20,170,8.37758
+myactuator-x10-40,not_in_catalogue,MyActuator,X10-40,0.053,0.122,1.15,7,40,
+myactuator-x4-36-l,not_in_catalogue,MyActuator,X4-36-L,0.061,0.055,0.36,36,30,11.6239
+myactuator-x6-40,not_in_catalogue,MyActuator,X6-40,0.0605,0.076,0.59,36,40,
+myactuator-x6-50-l,not_in_catalogue,MyActuator,X6-50-L,0.0635,0.08,0.78,20,50,18.4307
+myactuator-x6-7,not_in_catalogue,MyActuator,X6-7,0.038,0.076,0.35,6,7,
+myactuator-x8-150,not_in_catalogue,MyActuator,X8-150,,,1.33,20,120,15.708
+myactuator-x8-25,not_in_catalogue,MyActuator,X8-25,0.051,0.098,0.71,9,25,
+robstride-edulite-05,not_in_catalogue,RobStride,EduLite 05,0.044,0.046,0.242,9,6,45.0295
+robstride-robstride-00,not_in_catalogue,RobStride,RobStride 00,0.051,0.057,0.31,10,14,32.9867
+robstride-robstride-01,not_in_catalogue,RobStride,RobStride 01,0.04,0.0785,0.38,7.75,17,32.9867
+robstride-robstride-02,not_in_catalogue,RobStride,RobStride 02,0.0455,0.0785,0.405,7.75,17,42.9351
+robstride-robstride-02-ip67,not_in_catalogue,RobStride,RobStride 02 IP67,0.027,0.06,0.49,7.75,17,42.9351
+robstride-robstride-03,not_in_catalogue,RobStride,RobStride 03,0.056,0.106,0.88,9,60,20.4204
+robstride-robstride-04,not_in_catalogue,RobStride,RobStride 04,,,1.42,9,120,20.944
+robstride-robstride-05,not_in_catalogue,RobStride,RobStride 05,0.044,0.046,0.191,7.75,5.5,50.2655
+robstride-robstride-06,not_in_catalogue,RobStride,RobStride 06,0.049,0.088,0.621,9,36,50.2655
+steadywin-gim4305-10,not_in_catalogue,SteadyWin,GIM4305-10,0.032,0.053,0.15,10,3.47,38.3274
+unitree-b1-16,not_in_catalogue,Unitree,B1-16,0.054,0.17,1.74,,140,23.3525
+unitree-im6014-n6014b-12-6,not_in_catalogue,Unitree,IM6014 / N6014B-12.6,0.06,0.065,0.535,3.38,34.4,54.1998
+xiaomi-cybergear,not_in_catalogue,Xiaomi,CyberGear,0.0365,0.0805,0.317,7.75,12,30.997
+mjbots-qdd100-beta-3,not_in_catalogue,mjbots,qdd100 beta 3,0.044,0.1,0.507,,16,62.8319
