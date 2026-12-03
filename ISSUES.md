@@ -120,7 +120,8 @@ Changes (each type's task goes through them; names differ per type, see
 - **M8 smallest module** for metal, only if realistic. **Not doing** (user, 2026-11-28).
 - **Shared by all types (once, not per type):** G1 friction coefficient for lubricated steel
   (done 2026-12-03: 0.1, see below); G2 check the steel allowable stress (done 2026-12-03: 400 MPa kept).
-- **After all types:** metal sweep, map v4 (its 3dp part must equal v3).
+- **After all types:** metal sweep, map v4 (its 3dp part was to equal v3, but the new cost weights apply to
+  3dp too, so 3dp changes as well).
 
 Per type:
 - [x] M0 setup (branch `metal-m0-setup`, 2026-11-27): no results change, all 58 golden cases match
@@ -255,7 +256,15 @@ Per type:
   ISSPG inside 1,682 / 1,635 / 1,576 / 1,541; ICPG 1,972 / 1,972 / 1,925 / 1,864; IDSPG 2,089 / 2,013 / 1,924 /
   1,830; INCPG indep 1,468 / 1,424 / 1,411 / 1,245; INWPG dep 1,413 / 1,348 / 1,266 / 1,217; INDSPG 1,480 /
   1,359 / 1,276 / 1,269; below 400 most types change gear sets. Contact stress is not checked: bug 30.
-- [ ] Metal sweep and map v4
+- [x] Metal sweep and map v4 (2026-12-03, run `full_v4` at 28bc426, same grid as v2: 33 motors, ratios
+  4–30, 3dp and metal; 7,452 cases in 6,784 s on 19 workers). 3,801 with a design (v2: 3,930), 30 errors, all
+  bug 13 (v2: 28). 3dp: no design lost, 8 gained; median mass -1 to -7 % per type (cost weights), WPG
+  efficiency +3.9 points. Metal: median mass -10 to -24 % per type, efficiency +3 to +14 points, mostly
+  narrower. Metal lost 160 designs and gained 23: CPG, DSPG and WPG with small planets (m0.5, 28-30 teeth)
+  that can't hold the bearing hole with its rim; re-run at 34d0256 (metal PRs merged, before G1/G2/cost)
+  they have none either; one checked case per type first goes at its metal PR (#139, #140, #141). New coverage gaps:
+  MAD_5008, MAD_5010, MN5008 metal at 12 and 13:1, RI80 metal at 13:1 (no type has a design). Released as
+  `maps/v4/`.
 - [x] Optimiser cost weights (2026-12-03, both 3dp and metal; user's pick: option C, face-width proxy now,
   real width later): `cost.json` K_Width 0.2 -> **0.01** per mm, new **K_gearRatio 1** on the relative ratio
   error |ratio - requested| / requested in every type (was 10 or 1 on the absolute error, hard-coded),

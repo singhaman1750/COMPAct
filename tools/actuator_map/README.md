@@ -237,4 +237,6 @@ ratios without designs) and a README. Released maps: `maps/v1/` (33 motors, rati
 metal; metal masses are overestimated, see its README) and `maps/v2/` (the same grid, after the steel-ring
 metal fixes for every type, the WPG motor case and the IDSPG sun hub; metal masses are still high, see its README)
 and `maps/v3/` (v2's fits and designs, with the motors' resistance, torque constants, mass and size,
-and the heat coefficient; built by re-running `table.py` and `fit.py` on the `full_v2` run).
+and the heat coefficient; built by re-running `table.py` and `fit.py` on the `full_v2` run) and `maps/v4/`
+(the same grid, re-swept after the metal values for every type, steel friction 0.1 and the new optimiser cost
+weights, which apply to 3dp too; see its README for the known issues).

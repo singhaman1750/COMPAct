@@ -25,10 +25,22 @@ FILES = ("fits.json", "fits.md", "summary.md")   # plus every table_<material>.c
 
 # Known issues that affect what the map says (ISSUES.md), as of this release.
 KNOWN_ISSUES = [
-    {"id": "metal-overestimate", "materials": ["metal"],
-     "text": "Metal masses are still high: only the ring gears (and some suns) are steel and the housings aluminium, "
-             "but the metal mode reuses the 3D-printed shapes (walls, clearances), and planets are as wide as two "
-             "planet bearings need. See docs/metal_sspg_mass.md and ISSUES.md 'Material modes'."},
+    {"id": "metal-model", "materials": ["metal"],
+     "text": "Metal values were set type by type (2026-11/12: one bearing per planet or the real bearing hole with a rim "
+             "check, 2 mm walls and plates, 3 mm carriers, ring walls from a rim rule; docs/metal_<type>_mass.md). "
+             "Steel gears are assumed carburised, case-hardened (allowable bending 400 MPa, mesh friction 0.1 greased). "
+             "There is no metal CAD model: metal sizes come from the mass model only. The bearing-hole rim checks remove "
+             "small-planet designs: 160 metal CPG, DSPG and WPG cases that had a design in v2 have none (re-run at "
+             "34d0256, after the metal PRs and before G1/G2/cost weights, they have none either)."},
+    {"id": "pin-load", "materials": ["metal"],
+     "text": "Planet pin loads exceed the planet bearings' static rating in some metal designs (e.g. stage 2 of DSPG and "
+             "INDSPG); noted per type in docs/metal_<type>_mass.md, not checked."},
+    {"id": "bug30", "text": "No contact (pitting) stress check in any type (ISSUES.md bug 30): for hardened steel this "
+                            "can set the face width before bending does, so metal face widths may be too narrow."},
+    {"id": "cost-weights", "text": "Optimiser cost from 2026-12-03 (K_Width 0.01 per mm, relative ratio error): a design's "
+                                   "ratio can be off the requested one (median under 2 % in most types; up to ~10 % in ICPG and ~7 % in "
+                                   "DSPG at some ratios); the optimiser's width term "
+                                   "is the planet face widths that add to the length, not the real actuator width."},
     {"id": "bug13", "types": ["indspg"],
      "text": "INDSPG raises instead of reporting 'no design' where it has none (ISSUES.md bug 13); those cases count "
              "as no design."},
