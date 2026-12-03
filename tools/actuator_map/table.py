@@ -88,7 +88,7 @@ COLUMNS = (
     "rotor_inertia_kgm2", "reflected_inertia_kgm2", "rotor_inertia_basis", "heat_coefficient_W_per_Nm2",
     "real_width_score", "compact_cost", "best_by_real_width", "best_by_compact_cost",
     "near_best_real_width", "near_best_compact", "no_full_torque_design",
-    "torque_capped", "geometry_approx", "cad_issues", "commit",
+    "torque_capped", "planet_pin_load_N", "planet_bearing_overloaded", "geometry_approx", "cad_issues", "commit",
 )
 
 
@@ -148,6 +148,10 @@ def make_row(case, motor_entry, gains):
         "near_best_compact": "",
         "no_full_torque_design": False,
         "torque_capped": frac < 1,
+        # SSPG metal only so far (blank where not checked): peak planet pin load, and whether it is above the
+        # planet bearing's static rating (ISSUES.md "Planet bearing load check")
+        "planet_pin_load_N": case.get("planet_pin_load_N"),
+        "planet_bearing_overloaded": case.get("planet_bearing_overloaded"),
         "geometry_approx": bool(case.get("geometry_notes")),
         "cad_issues": " ".join(OPEN_CAD_ISSUES.get(gb, [])),
         "commit": case.get("commit"),
