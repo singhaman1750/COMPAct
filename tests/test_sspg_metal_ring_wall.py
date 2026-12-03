@@ -72,5 +72,6 @@ def test_3dp_ring_fit_is_not_checked():
 
 
 def test_metal_is_lighter_with_the_thinner_ring():
-    # before M7 (5 mm wall): 766 g; steel ring wall becomes aluminium housing
-    assert build("metal").getMassKG_3DP() * 1000 == pytest.approx(749.4, abs=1)
+    # before M7 (5 mm wall): 766 g; steel ring wall becomes aluminium housing (749 g); 717 g with the
+    # MR128 planet bearing
+    assert build("metal").getMassKG_3DP() * 1000 == pytest.approx(716.8, abs=1)

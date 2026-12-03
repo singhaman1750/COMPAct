@@ -42,5 +42,5 @@ def test_metal_actuator_is_narrower_by_the_plates():
     # before M3 (5 mm carrier, 4 mm hub): 62.05 mm, 850 g; M4's 2.5 mm base plate takes 1.5 mm more
     a = build("metal")
     assert a.case_dist == pytest.approx(3.5)
-    assert a.actuator_width == pytest.approx(62.05 - (5 - 3) - (4 - 3) - 1.5)
-    assert a.getMassKG_3DP() * 1000 == pytest.approx(749.4, abs=1)   # after M4 and M7
+    assert a.actuator_width == pytest.approx(62.05 - (5 - 3) - (4 - 3) - 1.5 - 1.5)   # MR128: planet 5 -> 3.5 mm
+    assert a.getMassKG_3DP() * 1000 == pytest.approx(716.8, abs=1)   # after M4, M7 and the MR128 planet bearing

@@ -311,6 +311,34 @@ What-if (SSPG, U8_Lite and MN8014, 4–7:1, cost function patched only):
 To decide then: the same weights for 3dp (changes the 3dp golden cases and the map: a new map
 version) or metal only. Also align the map's second score (`K_Width_real` 0.05 per mm).
 
+#### Planet bearing load check (planned 2026-12-03, not started)
+
+No type checks the planet bearings against their load. The peak load on one planet pin is about
+2 × T_motor,peak / (planets × sun pitch radius) (sun and ring each push the planet tangentially with
+the same force; the radial parts roughly cancel). Compared with the static rating C0r:
+- **SSPG metal** (from 2026-12-03: one MR128, 8 × 12 × 3.5 mm, C0r about 270 N, chosen by the user
+  with a warning for now): the optimiser warns (`PlanetBearingOverloadWarning`) but keeps the design.
+  In a scratch re-run of all 123 SSPG metal cases (29 motors, 4–10:1) the pin load was 72–679 N
+  (median 303 N); 69 of 123 are over 270 N, among them every ratio of the 80 and 100 mm motors.
+  The NSK 688 used before (8 × 16 × 5 mm, C0r 710 N) carried all 123 but forced Np ≥ 40 at
+  module 0.5, a larger ring and about 50 g more (median; up to 166 g).
+- **CPG metal:** two MR128 per planet (about 540 N together) against 290–1,000 N
+  (docs/metal_cpg_mass.md); not warned.
+- **Other types:** stage-2 / INDSPG / IDSPG / INSSPG pin loads over the bearing ratings are noted
+  in their docs/metal_<type>_mass.md; not warned.
+
+To do:
+- [ ] A pin-load constraint in every type (metal at least): reject designs whose peak pin load is
+      above the planet bearing's C0r (with a margin to decide), instead of SSPG's warning.
+- [ ] Planet bearing choice per design: a short list per type (e.g. MR128 12 mm about 270 N, 688
+      16 mm 710 N, a larger one for the 80/100 mm motors), the optimiser taking the lightest that
+      carries the load and that the planet can hold (rim check).
+- [ ] The same rule in CPG, so the SSPG / CPG comparison is fair (CPG is lighter partly because
+      its bearings are under-rated).
+- [ ] Check the C0r values against catalogue pages (MR128's 270 N is half the CPG doc's "about
+      540 N together"), and whether dynamic rating / life also matters at the duty cycle.
+- [ ] Record the pin load in the actuator map's table (a column) once the check exists.
+
 ### Unify per-gearbox settings (important — most items change results)
 
 Found while building the common runner (Phase 3a). The runner keeps every one of these

@@ -40,5 +40,5 @@ def test_metal_case_is_smaller_narrower_and_lighter():
     # before M4 (2.5 mm wall, 4 mm base plate): case 96.1 mm, 59.05 mm wide, 812 g
     a = build("metal")
     assert a.motor_case_OD_base == pytest.approx(96.1 - 2 * 0.5)
-    assert a.actuator_width == pytest.approx(59.05 - 1.5)
-    assert a.getMassKG_3DP() * 1000 == pytest.approx(766.2 - 16.7, abs=1)   # M7: 3 mm ring wall
+    assert a.actuator_width == pytest.approx(59.05 - 1.5 - 1.5)   # MR128 planet bearing: planet 5 -> 3.5 mm
+    assert a.getMassKG_3DP() * 1000 == pytest.approx(766.2 - 16.7 - 32.6, abs=1)   # M7: 3 mm ring wall; MR128

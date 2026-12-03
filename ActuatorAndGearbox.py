@@ -3,10 +3,15 @@ import numpy as np
 import os
 import sys
 import time
+import warnings
 
 from CommonComponents import material, bearings_discrete, nuts_and_bolts_dimensions, motor_driver, motor_framed_outrunner as motor
 from CommonComponents import restores_stdout, cad_path
 from two_stage_search import stage_designs, pair_counts, pairs_in_ratio_bin, set_stage
+
+
+class PlanetBearingOverloadWarning(UserWarning):
+    """A chosen design's peak planet pin load is above its planet bearing's static rating."""
 
 
 class bearings_continuous:
@@ -2152,6 +2157,24 @@ class singleStagePlanetaryActuator:
             return True
         return gb.Nr * gb.module + 2 * gb.getRingWallMM() <= self.maxGearboxDiameter + 2 * gb.ringRadialWidthMM
 
+    # Peak load on one planet pin: the sun and ring push each planet tangentially with the same force
+    # Ft = T_motor,peak / (planets x sun pitch radius), so the pin carries 2 x Ft (their radial parts
+    # roughly cancel).
+    def planetPinLoadN(self):
+        gb = self.planetaryGearbox
+        return 2 * self.motor.maxMotorTorque / (gb.numPlanet * gb.getPCRadiusSunMM() * 1e-3)
+
+    # Not a constraint yet (ISSUES.md, planet bearing load check): only a warning when the peak pin
+    # load is above the planet bearing's static rating. None (3dp): not checked.
+    def warnIfPlanetBearingOverloaded(self):
+        if self.planet_bearing_C0r_N is None:
+            return
+        load = self.planetPinLoadN()
+        if load > self.planet_bearing_C0r_N:
+            warnings.warn(f"SSPG {self.motor.motorName} ratio {self.planetaryGearbox.gearRatio():.2f}: peak planet pin "
+                          f"load {load:.0f} N is above the planet bearing's static rating "
+                          f"({self.planet_bearing_C0r_N:.0f} N)", PlanetBearingOverloadWarning, stacklevel=2)
+
     def setVariables(self):
         #------------------------------------------------------
         # Optimization Variables
@@ -2242,6 +2265,7 @@ class singleStagePlanetaryActuator:
         self.planet_bearing_gap       = self.design_params["planet_bearing_gap"] # 1.0
         self.planet_bearings_per_planet = self.design_params["planet_bearings_per_planet"] # 2
         self.planet_bearing_mass_kg   = self.design_params["planet_bearing_mass_kg"] # 0.001
+        self.planet_bearing_C0r_N     = self.design_params["planet_bearing_C0r_N"] # None: not checked
         self.sun_hub_clearance_multiple = self.design_params["sun_hub_clearance_multiple"] # 4
         self.planet_bore              = self.design_params["planet_bore"] # 10
 
@@ -9682,6 +9706,7 @@ class optimizationSingleStageActuator:
                         Actuator.planetaryGearbox.setNs(Actuator.planetaryGearbox.Ns + 1)
                     Actuator.planetaryGearbox.setModule(round(Actuator.planetaryGearbox.module + 0.100, 1))
                 if (opt_done == 1):
+                    opt_actuator.warnIfPlanetBearingOverloaded()
                     self.printOptimizationResults(opt_actuator, log, csv)
                 self.gearRatioIter += self.GEAR_RATIO_STEP
 

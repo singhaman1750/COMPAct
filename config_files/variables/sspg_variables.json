@@ -1763,7 +1763,20 @@
     "key": "planet_bearing_mass_kg"
    },
    "confidence": "high",
-   "reason": "mass of one planet bearing (3dp 1 g as before; metal: NSK 688ADD, 4.02 g)"
+   "reason": "mass of one planet bearing (3dp 1 g as before; metal: one MR128, 8 x 12 x 3.5 mm, about 1 g)"
+  },
+  {
+   "name": "planet_bearing_C0r_N",
+   "attr": "planet_bearing_C0r_N",
+   "category": "fixed",
+   "subtype": "bearing (chosen part)",
+   "source": {
+    "file": "sspg_params.json",
+    "block": "sspg_3DP_design_parameters",
+    "key": "planet_bearing_C0r_N"
+   },
+   "confidence": "medium",
+   "reason": "static load rating of one planet bearing; the optimiser warns (does not reject) when the peak planet pin load is above it. null: not checked (3dp); metal MR128 about 270 N"
   },
   {
    "name": "planet_min_rim_tooth_heights",
