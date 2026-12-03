@@ -2,7 +2,7 @@
 gearbox design at the end. This is the only module another project needs to import.
 
     from compact_api import ActuatorMap, final_design, nearest_design
-    amap = ActuatorMap()                                    # the latest released map (maps/v3)
+    amap = ActuatorMap()                                    # the latest released map (maps/v4)
     a = amap.actuator("U8_Lite", 9.3, "3dp")                # in the loop: milliseconds, SI units
     a.gb_type, a.mass, a.width, a.dia, a.peak_torque, a.no_load_speed, a.reflected_inertia
     a.heat_coefficient, a.motor_mass, a.gearbox_mass        # copper loss = heat_coefficient x torque^2

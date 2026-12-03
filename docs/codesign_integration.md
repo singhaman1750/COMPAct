@@ -15,7 +15,7 @@ Two calls do the work:
 | once per chosen actuator, at the end | `final_design(motor, ratio, material, gb_type, cad_dir)` | 0.1 s to ~75 s | the real design: gearbox type, teeth counts, modules, planets, face widths, exact ratio, CAD equation files |
 
 The map is a set of smooth fits to the optimiser's best designs over a grid of motors and ratios
-(map v3: 32 motors, ratios 4–30, 3D-printed and metal; RO60 has no design, ISSUES.md bug 16), so it is fast enough for the loop. Teeth
+(map v4: 32 motors, ratios 4–30, 3D-printed and metal; RO60 has no design, ISSUES.md bug 16), so it is fast enough for the loop. Teeth
 counts are whole numbers and can't come from a fit, so the final design runs the optimiser once.
 
 ## Setup
@@ -24,7 +24,7 @@ In the co-design repo, with its Python environment active:
 
 ```bash
 git submodule add https://github.com/singhaman1750/COMPAct external/COMPAct
-git -C external/COMPAct checkout map-v3      # pin the COMPAct version that built the map
+git -C external/COMPAct checkout map-v4      # pin the COMPAct version that built the map
 pip install -e external/COMPAct
 python -c "import compact_api; print(compact_api.ActuatorMap().path)"
 ```
