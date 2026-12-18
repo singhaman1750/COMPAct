@@ -19,3 +19,7 @@ Onshape_extension/onshape_models.json
 
 # Actuator-map sweep output; regenerate with tools/actuator_map/sweep.py
 tools/actuator_map/runs/
+
+# STEP CAD files
+*.[sS][tT][eE][pP]
+*.[sS][tT][pP]
