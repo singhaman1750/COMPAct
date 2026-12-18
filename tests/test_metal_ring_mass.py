@@ -52,8 +52,12 @@ def test_metal_ring_is_steel_and_the_housing_aluminium():
     assert a.ring_mass == pytest.approx(ring_volume_m3(a) * 7850, rel=1e-9)
     assert a.gearbox_housing_mass == pytest.approx(housing_volume_m3(a) * 2700, rel=1e-9)
     assert a.gearbox_casing_mass == pytest.approx(a.ring_mass + a.gearbox_housing_mass, rel=1e-12)
-    # docs/metal_sspg_mass.md: weighing the housing as aluminium instead of steel saves ~236 g here
-    assert housing_volume_m3(a) * (7850 - 2700) * 1000 == pytest.approx(236, abs=2)
+    # docs/metal_sspg_mass.md: weighing the housing as aluminium instead of steel saved ~236 g here;
+    # with one planet bearing (M1: planet and ring 8 -> 5 mm wide), a 2 mm motor-to-case gap (M2,
+    # 5 mm before), thinner plates (M3: case_dist 6.5 -> 3.5 mm) and a 2 mm case wall (M4) the housing
+    # is smaller; the 3 mm ring wall (M7, 5 mm before) gives the housing back some of the ring's space, ~164 g;
+    # one MR128 planet bearing (planet and ring 5 -> 3.5 mm) makes the fillet narrower, ~157 g
+    assert housing_volume_m3(a) * (7850 - 2700) * 1000 == pytest.approx(157, abs=2)
 
 
 def test_3dp_casing_is_unchanged():
@@ -66,10 +70,12 @@ def test_3dp_casing_is_unchanged():
 
 
 def test_metal_optimum_gets_lighter():
-    """The re-recorded metal golden design: the optimiser now picks module 0.5 (25/56/137) at 979 g,
-    against 1,224 g before the split."""
+    """The metal golden design: the optimiser now picks module 0.5 (25/56/137), 979 g after the split
+    (1,224 g before), 886 g with one planet bearing (M1), 850 g with a 2 mm motor-to-case gap (M2) and
+    812 g with 3 mm secondary carrier and sun hub (M3), 766 g with a 2 mm case wall and 2.5 mm base
+    plate (M4), 749 g with a 3 mm ring wall (M7) and 717 g with one MR128 planet bearing (3.5 mm planet)."""
     a = build("metal", (25, 56, 137, 0.5, 3))
-    assert a.getMassKG_3DP() == pytest.approx(0.979, abs=0.001)
+    assert a.getMassKG_3DP() == pytest.approx(0.717, abs=0.001)
 
 
 # ---- CPG -----------------------------------------------------------------------------------------
@@ -90,7 +96,8 @@ def build_cpg(material, design=OLD_CPG_METAL_DESIGN):
 
 
 def cpg_ring_od(a):
-    """The mass model's ring OD: ring pitch circle + 2 x ringRadialWidthMM (5 mm). The CAD's
+    """The mass model's ring OD: ring pitch circle + 2 x ringRadialWidthMM (3dp 5 mm; metal 3 mm, the
+    wall up to module 0.76). The CAD's
     ring_OD can be larger (ring grown to the output bearing; ISSUES.md bug 17)."""
     return a.Nr * a.compoundPlanetaryGearbox.moduleSmall + 2 * a.ringRadialWidthMM
 
@@ -114,7 +121,8 @@ def test_cpg_metal_ring_is_steel_and_the_housing_aluminium():
     assert a.ring_mass == pytest.approx(ring * 7850, rel=1e-9)
     assert a.gearbox_housing_mass == pytest.approx(housing * 2700, rel=1e-9)
     assert a.gearbox_casing_mass == pytest.approx(a.ring_mass + a.gearbox_housing_mass, rel=1e-12)
-    assert housing * (7850 - 2700) * 1000 == pytest.approx(226, abs=2)   # the saving on this gear set
+    assert housing * (7850 - 2700) * 1000 == pytest.approx(190, abs=2)   # the saving on this gear set (226 g before M2's smaller case, 210 g before M3's
+    # shorter housing, 186 g before the 3 mm ring wall gave the housing some of the ring's space)
 
 
 def test_cpg_3dp_casing_is_unchanged():
@@ -126,14 +134,16 @@ def test_cpg_3dp_casing_is_unchanged():
 
 
 def test_cpg_metal_optimum_gets_lighter():
-    """The re-recorded metal golden design: 21/54/30/105, module 0.5, at 802 g (1,032 g before)."""
-    assert build_cpg("metal", (21, 54, 30, 105, 0.5, 3)).getMassKG_3DP() == pytest.approx(0.802, abs=0.001)
+    """The re-recorded metal golden design: 21/58/35/114, module 0.5, at 788 g (1,032 g before the steel
+    ring split; 802 g with 21/54/30/105 before the planet rim check, test_cpg_metal_planet_bearing.py;
+    811 g before the 2 mm motor-to-case gap, 788 g before the thinner plates, 762 g before the thinner case, 717 g before the 3 mm ring wall)."""
+    assert build_cpg("metal", (21, 58, 35, 114, 0.5, 3)).getMassKG_3DP() == pytest.approx(0.701, abs=0.001)
 
 
 # ---- DSPG ----------------------------------------------------------------------------------------
-# The metal golden design (U8_Lite, 20:1), per stage: Ns, Np, Nr, module, planets. The split does not
-# change the optimum here, only its mass.
-DSPG_METAL_DESIGN = ((33, 45, 123, 0.5, 3), (27, 30, 87, 0.6, 3))
+# The metal golden design (U8_Lite, 20:1), per stage: Ns, Np, Nr, module, planets (since the one-bearing
+# planets, test_dspg_metal_planet_bearing.py; 33/45/123 m0.5 and 27/30/87 m0.6 before).
+DSPG_METAL_DESIGN = ((25, 32, 89, 0.7, 3), (26, 31, 88, 0.7, 3))
 
 
 def build_dspg(material, design=DSPG_METAL_DESIGN):
@@ -147,10 +157,10 @@ def build_dspg(material, design=DSPG_METAL_DESIGN):
 
 
 def dspg_ring_volume_m3(a, stage):
-    """The steel ring of one stage: ring PCD (Nr x module) to + 2 x ring_radial_thickness, fw_r + clearance_planet long."""
+    """The steel ring of one stage: ring PCD (Nr x module) to + 2 x the stage's ring wall, fw_r + clearance_planet long."""
     s = getattr(a.doubleStagePlanetaryGearbox, f"Stage{stage}")
     ring_id = s.Nr * s.module
-    ring_od = ring_id + 2 * a.ring_radial_thickness
+    ring_od = ring_id + 2 * a.getRingWallMM(stage)
     return math.pi / 4 * (ring_od ** 2 - ring_id ** 2) * (s.fwRingMM + a.clearance_planet) * 1e-9
 
 
@@ -190,8 +200,10 @@ def test_dspg_3dp_casing_is_unchanged(stage):
 
 
 def test_dspg_metal_optimum_gets_lighter():
-    """The re-recorded metal golden design (same gear sets) at 1,241 g, against 1,743 g before the split."""
-    assert build_dspg("metal").getMassKG_3DP() == pytest.approx(1.241, abs=0.001)
+    """The re-recorded metal golden design (1,743 g before the split; 1,241 g with the 33/45/123 +
+    27/30/87 sets before the one-bearing planets; the later steps in dspg_metal_design.GOLDEN_G)."""
+    from dspg_metal_design import GOLDEN_G
+    assert build_dspg("metal").getMassKG_3DP() * 1000 == pytest.approx(GOLDEN_G, abs=1)
 
 
 # ---- INSSPG --------------------------------------------------------------------------------------
@@ -199,8 +211,12 @@ def test_dspg_metal_optimum_gets_lighter():
 # the optimum here, only its mass. "ring_mass" is the whole ring housing in INSSPG; its steel part is
 # ring_gear_mass. Type 2 still uses the older ring-housing formula (ISSUES bug 4); the split is the
 # same either way.
-INSSPG_METAL_DESIGNS = {"insspg_type_1": ((24, 54, 132, 0.6, 3), 1.499),
-                        "insspg_type_2": ((25, 56, 137, 0.5, 3), 1.274)}
+# Masses after INSSPG metal M1 (one 688 per planet, 5 mm planets): 1.499 -> 1.404, 1.274 -> 1.199 kg;
+# M3 (3 mm secondary carrier): 1.374, 1.172 kg; M4 (2 mm case wall and plates): 1.262, 1.065 kg;
+# M7 (ring walls from the rim rule, at least 3 mm): 1.254, 1.055 kg; the clearance-rounding fix (ISSUES
+# bug 24) makes 24/54/132 m0.5 the optimum for both: 1.095, 0.980 kg.
+INSSPG_METAL_DESIGNS = {"insspg_type_1": ((24, 54, 132, 0.5, 3), 1.0947),
+                        "insspg_type_2": ((24, 54, 132, 0.5, 3), 0.9798)}
 
 
 def build_insspg(gb_type, material):
@@ -281,12 +297,18 @@ def build_wpg(material, design=WPG_OLD_METAL_DESIGN):
 
 
 def wpg_ring_volumes_m3(a):
-    """The two steel rings: ring gear 1 from its PCD to bearing_ID + 6 (the mass model's ring_gear1_OD),
-    fw_r_b long; ring gear 2 from its PCD to + 2 x module + 2 x small_ring_case_thickness, fw_r_s long."""
+    """The two steel rings: ring gear 1 from its PCD to bearing_ID + 6 (the mass model's ring_gear1_OD;
+    metal: at least PCD + 2 x getRingWallBigMM()), fw_r_b long; ring gear 2 from its PCD to + 2 x module
+    + 2 x small_ring_case_thickness (metal: + 2 x getRingWallSmallMM()), fw_r_s long."""
     gb = a.wolfromPlanetaryGearbox
     pcd1, pcd2 = gb.NrBig * gb.moduleBig, gb.NrSmall * gb.moduleSmall
-    ring1 = math.pi / 4 * ((a.bearing_ID + 4 * a.standard_clearance_1_5mm) ** 2 - pcd1 ** 2) * gb.fwRingBigMM
-    od2 = pcd2 + 2 * gb.moduleSmall + 2 * a.small_ring_case_thickness
+    od1 = a.bearing_ID + 4 * a.standard_clearance_1_5mm
+    if gb.ring_min_rim_tooth_heights is None:
+        od2 = pcd2 + 2 * gb.moduleSmall + 2 * a.small_ring_case_thickness
+    else:
+        od1 = max(od1, pcd1 + 2 * gb.getRingWallBigMM())
+        od2 = pcd2 + 2 * gb.getRingWallSmallMM()
+    ring1 = math.pi / 4 * (od1 ** 2 - pcd1 ** 2) * gb.fwRingBigMM
     ring2 = math.pi / 4 * (od2 ** 2 - pcd2 ** 2) * gb.fwRingSmallMM
     return ring1 * 1e-9, ring2 * 1e-9
 
@@ -330,18 +352,29 @@ def test_wpg_3dp_rings_are_unchanged():
 
 
 def test_wpg_metal_optimum_gets_lighter():
-    """The old metal golden gear set drops from 1,748 g to 1,167 g; the re-recorded optimum
-    (56/48/36/152/140) is 1,238 g."""
-    assert build_wpg("metal").getMassKG_3DP() == pytest.approx(1.167, abs=0.001)
-    assert build_wpg("metal", WPG_NEW_METAL_DESIGN).getMassKG_3DP() == pytest.approx(1.238, abs=0.001)
+    """The old metal golden gear set drops from 1,748 g to 1,167 g with the steel ring split; the
+    re-recorded optimum (56/48/36/152/140) is 1,238 g. The 12 mm planet holes (M1,
+    test_wpg_metal_planet_bearing.py) take 10 and 9 g off, the 2 mm motor-to-case gap (M2) 17 and 18 g,
+    the 3 mm plates (M3) 45 and 51 g, the 4 mm carrier (M3b) 24 and 28 g,
+    the thinner case (M4) 44 g, the 2 mm gearbox housing wall (M4b) 28 and 29 g, the 3 mm ring walls
+    (M7: smaller output bearings) 58 and 157 g."""
+    assert build_wpg("metal").getMassKG_3DP() == pytest.approx(0.941, abs=0.001)
+    assert build_wpg("metal", WPG_NEW_METAL_DESIGN).getMassKG_3DP() == pytest.approx(0.902, abs=0.001)
 
 
 # ---- INWPG ---------------------------------------------------------------------------------------
 # As WPG: ring gear 1 (fixed, in gearbox_casing_mass) and ring gear 2 (the output ring, small_ring_mass).
 # Golden metal designs (RI100, 20:1): Ns, Np big, Nr big, Np small, Nr small, module big, module small,
 # planets (the order of tests/test_fresh_design_state.py); the split does not change the optimum here.
-INWPG_METAL = {"inwpg_dependent": ((18, 36, 90, 21, 75, 0.8, 0.8, 3), 1.673),
-               "inwpg_independent": ((54, 30, 114, 24, 108, 0.6, 0.6, 6), 1.802)}
+# INWPG metal M1 (two MR105 per planet, 10 mm hole, rim check): dependent same set 1.673 -> 1.6615 kg; the
+# independent 54/30/24 m0.6 set fails the rim check, its new optimum 63/35/28 m0.5 n7 is 1.7835 kg.
+# M3 + M3b (3 mm hub and secondary carrier, 4 mm carrier): 1.5932 / 1.6886 kg.
+# M4 (2 mm case wall and plates): 1.4562 / 1.5882 kg.
+# M4b (2 mm gearbox housing wall): 1.4022 / 1.5392 kg.
+# M7 (ring walls from the rim rule, at least 3 mm): 1.3398 / 1.4537 kg.
+# T (lightest output bearing within 11 mm of the bore): 1.2661 / 1.3824 kg.
+INWPG_METAL = {"inwpg_dependent": ((18, 36, 90, 21, 75, 0.8, 0.8, 3), 1.2661),
+               "inwpg_independent": ((63, 35, 133, 28, 126, 0.5, 0.5, 7), 1.3824)}
 
 
 def build_inwpg(gb_type, material):
@@ -355,13 +388,15 @@ def build_inwpg(gb_type, material):
 
 
 def inwpg_ring_volumes_m3(a):
-    """The two steel rings: ring gear 1 from its PCD to + 2 x module + 2 x ringRadialWidthMMBig (the code's
-    ring_OD), fw_r_b long; ring gear 2 from its PCD to + 2 x module + 2 x ringRadialWidthMMSmall, fw_r_s long."""
+    """The two steel rings: ring gear 1 from its PCD out by getRingWallMM (3dp: module + ringRadialWidthMMBig;
+    metal: the rim rule, at least 3 mm), fw_r_b long; ring gear 2 the same with ringRadialWidthMMSmall, fw_r_s long."""
     gb = a.inrunnerWolfromPlanetaryGearbox
     m = gb.moduleBig
     pcd1, pcd2 = gb.NrBig * m, gb.NrSmall * m
-    ring1 = math.pi / 4 * ((pcd1 + 2 * m + 2 * a.ring1RadialWidthMM) ** 2 - pcd1 ** 2) * gb.fwRingBigMM
-    ring2 = math.pi / 4 * ((pcd2 + 2 * m + 2 * a.small_ring_radial_width) ** 2 - pcd2 ** 2) * gb.fwRingSmallMM
+    wall1 = gb.getRingWallMM(m, a.design_params["ringRadialWidthMMBig"])
+    wall2 = gb.getRingWallMM(gb.moduleSmall, a.design_params["ringRadialWidthMMSmall"])
+    ring1 = math.pi / 4 * ((pcd1 + 2 * wall1) ** 2 - pcd1 ** 2) * gb.fwRingBigMM
+    ring2 = math.pi / 4 * ((pcd2 + 2 * wall2) ** 2 - pcd2 ** 2) * gb.fwRingSmallMM
     return ring1 * 1e-9, ring2 * 1e-9
 
 
@@ -433,10 +468,10 @@ def idspg_steel_volumes_m3(a):
     gb = a.internaldoubleStagePlanetaryGearbox
     s1, s2 = gb.Stage1, gb.Stage2
     pcd1, pcd2 = s1.Nr * s1.module, s2.Nr * s2.module
-    od1 = pcd1 + 2 * a.ring1RadialWidthMM
+    od1 = pcd1 + 2 * a.getRingWallMM(1)               # stage-1 wall: ring1RadialWidthMM, metal the rim rule
     assert od1 <= a.Stator_ID                       # inside the stator bore, as the search guarantees
     ring1 = math.pi / 4 * (od1 ** 2 - pcd1 ** 2) * (s1.fwRingMM + 0.5 * a.clearance_planet + a.standard_clearance_1_5mm)
-    ring2 = math.pi / 4 * ((pcd2 + 2 * a.ring_radial_thickness) ** 2 - pcd2 ** 2) \
+    ring2 = math.pi / 4 * ((pcd2 + 2 * a.getRingWallMM(2)) ** 2 - pcd2 ** 2) \
         * (s2.fwRingMM + a.clearance_planet + a.standard_clearance_1_5mm)
     return ring1 * 1e-9, ring2 * 1e-9
 
@@ -514,8 +549,16 @@ def test_idspg_3dp_stage1_sun_is_unchanged():
 
 def test_idspg_metal_optimum_gets_lighter():
     """The re-recorded metal golden design (same gear sets): 3,003 -> 2,429 g (rings 2,543 g, plus the
-    stage-1 sun hub as aluminium), then 2,431 g once the mass code weighs the CAD's wider sun hub."""
-    assert build_idspg("metal").getMassKG_3DP() == pytest.approx(2.431, abs=0.001)
+    stage-1 sun hub as aluminium), then 2,431 g once the mass code weighs the CAD's wider sun hub; 2,435 g
+    once the stage-2 bearing step can no longer be negative (it was -3.7 g); 2,413 g once the sun-shaft and
+    planet bearings are counted once (ISSUES bug 7, -22 g); 2,355 g with one 688 per stage-2 planet and a
+    12 mm stage-1 hole (M1). M1's golden optimum is another, narrower set (29/46/121 m0.5 + 30/28/86 m1.3,
+    2,408 g, 2.3 mm narrower): the cost's width term outweighs 53 g. 2,337 g with a 2 mm rotor-to-case gap (M2);
+    2,269 g with 3 mm secondary carriers and sun hub (M3); 2,178 g with a 2 mm case wall (M4a; this set's
+    stage-2 ring no longer fits the smaller case, the metal golden optimum is another set); 2,093 g with a
+    2.5 mm base plate (M4b); 2,051 g with a 3 mm plate over the motor (X1); 1,985 g with 3 mm ring walls (M7);
+    1,921 g with a hollow stage-2 sun (X2)."""
+    assert build_idspg("metal").getMassKG_3DP() == pytest.approx(1.921, abs=0.001)
 
 
 # ---- INDSPG --------------------------------------------------------------------------------------
@@ -595,15 +638,26 @@ def test_indspg_3dp_is_unchanged():
 
 
 def test_indspg_metal_optimum_gets_lighter():
-    """The re-recorded metal golden design (same gear sets): 2,032 -> 1,445 g."""
-    assert build_indspg("metal").getMassKG_3DP() == pytest.approx(1.445, abs=0.001)
+    """The re-recorded metal golden design (same gear sets): 2,032 -> 1,445 g; 1,447 g once the
+    stage-1 ring housing's step above the rotor can no longer be negative (it was -0.4 mm, -1.9 g);
+    1,417 g with one 688 per stage-2 planet (M1). M1's golden optimum is another, narrower set
+    (20/28/76 m0.5 + 24/26/76 m0.9, 4 planets, 1,437 g): the cost's width term outweighs 20 g.
+    Then 1,288 g with a 2 mm case wall and plates (M4),
+    1,262 g with 3 mm secondary carriers and sun hub (M3), 1,239 g with ring walls from the rim rule (M7)"""
+    assert build_indspg("metal").getMassKG_3DP() == pytest.approx(1.239, abs=0.001)
 
 
 # ---- ISSPG ---------------------------------------------------------------------------------------
-# The ring housing reaches the stator bore; only pitch -> pitch + 2 x module + 2 x ring_stator_case_thickness
-# (the ring maxRingGearOD() allows) is steel. Golden metal design (RO100, 6.5:1) for both types:
+# The ring housing reaches the stator bore; only pitch -> pitch + 2 x getRingWallMM() (3dp: module +
+# ring_stator_case_thickness, the ring maxRingGearOD() allows; metal: the rim rule, at least 3 mm) is steel. Golden metal design (RO100, 6.5:1) for both types:
 # Ns, Np, Nr, module, planets; the split keeps the optimum.
-ISSPG_METAL = {"isspg_compact": 1.702, "isspg_inside": 1.782}
+# ISSPG metal steps (docs/metal_isspg_mass.md), compact / inside: 1,702 / 1,782 g; M2 gap 2 mm 1,686 / 1,749 g;
+# M4 case 2 mm 1,634 / 1,697 g; M3 secondary carrier 3 mm 1,641 / 1,704 g (the ring hub is at its minimum, so
+# the 3.4 mm go into a thicker solid middle carrier plate); X5 carrier fill as a 3 mm tube 1,613 / 1,685 g;
+# X1 middle carrier minimum 4 mm 1,606 / 1,678 g; M1 one MR128 per planet 1,612 / 1,684 g (10 mm stress-set
+# planets lose one pocket); M7 ring walls from the rim rule 1,605 / 1,679 g;
+# X3 sun hub as a 3 mm web + rim 1,562 / 1,616 g; X4 (inside) input-bearing seat as a 3 mm ring 1,576 g
+ISSPG_METAL = {"isspg_compact": 1.5617, "isspg_inside": 1.5762}
 ISSPG_METAL_DESIGN = (24, 54, 132, 0.5, 3)
 
 
@@ -620,7 +674,7 @@ def build_isspg(gb_type, material):
 def isspg_ring_steel_volume_m3(a, gb_type):
     gb = a.planetaryGearbox
     pcd = gb.Nr * gb.module
-    od = pcd + 2 * gb.module + 2 * a.ring_stator_case_thickness
+    od = pcd + 2 * gb.getRingWallMM()                # 3dp: module + ring_stator_case_thickness; metal: the rim rule
     assert od <= a.stator_ID                         # maxRingGearOD() keeps it inside the bore
     length = gb.fwRingMM + (a.clearance_planet if gb_type == "isspg_compact" else 0)
     return math.pi / 4 * (od ** 2 - pcd ** 2) * length * 1e-9
@@ -705,9 +759,9 @@ def test_isspg_metal_optimum_gets_lighter(gb_type):
 
 # ---- INCPG ---------------------------------------------------------------------------------------
 # The ring piece runs out to the bearing holder / case mounting; only pitch -> the code's ring_OD
-# (pitch + module + 2 x ringRadialWidthMM) is steel. The sun hub (and the magnet-carrying journal / shaft)
-# is aluminium. Golden metal design (RI100, 10:1) for both: Ns, Np big, Np small, Nr, modules, planets.
-INCPG_METAL = {"incpg_dependent": 1.320, "incpg_independent": 1.423}
+# (3dp: pitch + module + 2 x ringRadialWidthMM; metal: pitch + 2 x getRingWallMM()) is steel. The sun hub (and the magnet-carrying journal / shaft)
+# is aluminium. The old golden metal design (RI100, 10:1) for both: Ns, Np big, Np small, Nr, modules, planets.
+INCPG_METAL = {"incpg_dependent": 1.173, "incpg_independent": 1.259}
 
 
 def build_incpg(gb_type, material):
@@ -739,7 +793,9 @@ def test_incpg_metal_ring_and_sun_split(gb_type):
     gb = a.inrunnerCompoundPlanetaryGearbox
     assert (gb.densityGears, gb.densityStructure) == (7850, 2700)
     pcd = gb.Nr * gb.moduleSmall
-    ring = math.pi / 4 * ((pcd + gb.moduleSmall + 2 * a.ringRadialWidthMM) ** 2 - pcd ** 2) * (gb.fwRingMM + a.standard_clearance_1_5mm) * 1e-9
+    # metal ring wall from the pitch circle (M7): max(3 mm, 1.25 m + 1.2 x 2.25 m) = 3 mm at module 0.6
+    assert gb.getRingWallMM() == 3.0
+    ring = math.pi / 4 * ((pcd + 2 * gb.getRingWallMM()) ** 2 - pcd ** 2) * (gb.fwRingMM + a.standard_clearance_1_5mm) * 1e-9
     casing, sun = incpg_whole_volumes_m3(a)
     assert 0 < ring < casing
     assert a.ring_gear_mass == pytest.approx(ring * 7850, rel=1e-9)
@@ -763,7 +819,11 @@ def test_incpg_3dp_is_unchanged(gb_type):
 
 @pytest.mark.parametrize("gb_type", INCPG_METAL)
 def test_incpg_metal_optimum_gets_lighter(gb_type):
-    """The re-recorded metal golden designs (same gear set): dependent 1,776 -> 1,320 g, independent 1,848 -> 1,423 g."""
+    """The old metal golden gear set (dependent 1,776 -> 1,320 g, independent 1,848 -> 1,423 g with the steel ring and
+    aluminium hub); since the metal steps (docs/metal_incpg_mass.md) the optimum is another set:
+    M1 (12 mm planet hole, 4 mm per-gear floor) 1,323 / 1,426 g, M3 (plates) 1,291 / 1,393 g,
+    M4 (case) 1,192 / 1,318 g, M7 (ring wall) 1,190 / 1,315 g,
+    X2 (2 mm gearbox casing) 1,173 / 1,290 g, X1 (independent: 2.5 mm rotor-top-bearing holder plate) 1,259 g."""
     assert build_incpg(gb_type, "metal").getMassKG_3DP() == pytest.approx(INCPG_METAL[gb_type], abs=0.001)
 
 
@@ -825,8 +885,10 @@ def test_icpg_3dp_is_unchanged():
 
 
 def test_icpg_metal_optimum_gets_lighter():
-    """The re-recorded metal golden design (same gear set): 2,714 -> 2,125 g."""
-    assert build_icpg("metal").getMassKG_3DP() == pytest.approx(2.125, abs=0.001)
+    """The re-recorded metal golden design (same gear set): 2,714 -> 2,125 g; metal M2 (2 mm rotor-to-case gap) 2,112 g;
+    M3 (3 mm secondary carrier, 4 mm sun hub) 2,077 g; M4 (2 mm case) 1,992 g; M7 (ring wall from the rim rule,
+    at least 3 mm) 1,953 g; E4 (4 mm main carrier plate and a bearing seat) 1,925 g."""
+    assert build_icpg("metal").getMassKG_3DP() == pytest.approx(1.9250, abs=0.001)
 
 
 # ---- Sun hubs: INSSPG and INWPG ------------------------------------------------------------------

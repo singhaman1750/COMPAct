@@ -62,9 +62,10 @@ def test_sweep_ran_every_case_cleanly(run_dir, cases):
     assert not [c for c in cases if c.get("error")]
     assert all(c["same_cad_file"] for c in cases if c["feasible"])
     feasible = {(c["gb_type"], c["ratio_requested"]) for c in cases if c["feasible"]}
-    # single-stage stops at 7 (ring-gear size), the compound type reaches 9
+    # single-stage stops at 8 (ring-gear size; 7 before the clearance-rounding fix, ISSUES bug 24),
+    # the compound type reaches 9
     assert {r for gb, r in feasible if gb == "icpg"} == {4.0, 5.0, 6.0, 7.0, 8.0, 9.0}
-    assert {r for gb, r in feasible if gb == "isspg_inside"} == {4.0, 5.0, 6.0, 7.0}
+    assert {r for gb, r in feasible if gb == "isspg_inside"} == {4.0, 5.0, 6.0, 7.0, 8.0}
     for name in ("table_3dp.csv", "summary.md", "fits.json", "fits.md"):
         assert (run_dir / name).is_file(), name
 

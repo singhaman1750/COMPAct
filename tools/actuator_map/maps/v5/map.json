@@ -1,0 +1,222 @@
+{
+ "version": "v5",
+ "released": "2026-12-03",
+ "released_from_commit": "373ddb7cd5a22260562e4179cb301b8e1c414fcd-dirty",
+ "source": {
+  "run": "full_v5",
+  "commit": "373ddb7cd5a22260562e4179cb301b8e1c414fcd",
+  "started": "2026-12-03T10:26:04+00:00",
+  "assembled_from": {
+   "full_v4": {
+    "commit": "28bc4266fe2e7b1a10f285e3d174a2239177f330",
+    "note": "every case except metal SSPG; 3dp and other types are bit-identical at the new commit (golden check)"
+   },
+   "sspg_metal_v5": {
+    "commit": "373ddb7cd5a22260562e4179cb301b8e1c414fcd",
+    "note": "metal SSPG re-run with one MR128 planet bearing (PR #153)"
+   }
+  }
+ },
+ "motor_data_commit": "373ddb7cd5a22260562e4179cb301b8e1c414fcd",
+ "grid": {
+  "motors": [
+   "U8_Lite",
+   "U8_Lite_L",
+   "U8_II",
+   "U8_II_Lite",
+   "U8_II_PRO",
+   "U10_Plus_KV80",
+   "U10_II",
+   "MN5008_KV170",
+   "MN6007_II_KV160",
+   "MN7005_KV115",
+   "MN8012",
+   "MN8014",
+   "MN8017",
+   "MN1005_V2_KV90",
+   "MAD_M6C12_KV170",
+   "MAD_M6C10_KV150",
+   "MAD_M6C08_KV180",
+   "MAD_M6C06_KV140",
+   "MAD_M6C06_V3_KV160",
+   "MAD_1005_KV90",
+   "MAD_7005_KV115",
+   "MAD_8118_KV100",
+   "MAD_5008_KV170",
+   "MAD_5010_KV200",
+   "VT8008_SL_KV90",
+   "VT8015_SL",
+   "VT10005_SL",
+   "VT8020_PRO",
+   "RO100",
+   "RO80",
+   "RO60",
+   "RI100",
+   "RI80"
+  ],
+  "ratios": [
+   4.0,
+   5.0,
+   6.0,
+   7.0,
+   8.0,
+   9.0,
+   10.0,
+   11.0,
+   12.0,
+   13.0,
+   14.0,
+   15.0,
+   16.0,
+   17.0,
+   18.0,
+   19.0,
+   20.0,
+   21.0,
+   22.0,
+   23.0,
+   24.0,
+   25.0,
+   26.0,
+   27.0,
+   28.0,
+   29.0,
+   30.0
+  ],
+  "materials": [
+   "3dp",
+   "metal"
+  ]
+ },
+ "cases": {
+  "feasible": 3801,
+  "no design": 3621,
+  "error": 30
+ },
+ "settings": {
+  "format": 1,
+  "gains": {
+   "K_Mass": 1,
+   "K_Eff": -2,
+   "K_Width": 0.01,
+   "K_gearRatio": 1,
+   "K_torque_shortfall": 10,
+   "K_Width_real": 0.01
+  },
+  "grid_step": 1.0,
+  "min_carried_fraction_for_best": 0.8,
+  "near_best_rel": 0.02,
+  "min_best_interval": 0.5,
+  "fit_error_flag_rel": 0.05
+ },
+ "known_issues": [
+  {
+   "id": "metal-model",
+   "materials": [
+    "metal"
+   ],
+   "text": "Metal values were set type by type (2026-11/12: one bearing per planet or the real bearing hole with a rim check, 2 mm walls and plates, 3 mm carriers, ring walls from a rim rule; docs/metal_<type>_mass.md). Steel gears are assumed carburised, case-hardened (allowable bending 400 MPa, mesh friction 0.1 greased). There is no metal CAD model: metal sizes come from the mass model only. The bearing-hole rim checks remove small-planet designs: 160 metal CPG, DSPG and WPG cases that had a design in v2 have none (re-run at 34d0256, after the metal PRs and before G1/G2/cost weights, they have none either). Metal SSPG planets hold one MR128 (8 x 12 x 3.5 mm, about 270 N static rating) since map v5 (one 688 before)."
+  },
+  {
+   "id": "pin-load",
+   "materials": [
+    "metal"
+   ],
+   "text": "Planet pin loads exceed the planet bearings' static rating in many metal designs; no type rejects them (ISSUES.md, planet bearing load check). SSPG metal records it: table columns planet_pin_load_N and planet_bearing_overloaded, map flag flags['planet_bearing_overloaded']; 69 of its 123 designs are over the MR128's 270 N (every ratio of the 80 and 100 mm motors), and SSPG is the best metal type at 4-7:1 for most framed motors. Other types (CPG's two MR128 per planet, DSPG / INDSPG stage 2, ...) are not recorded; see docs/metal_<type>_mass.md."
+  },
+  {
+   "id": "bug30",
+   "text": "No contact (pitting) stress check in any type (ISSUES.md bug 30): for hardened steel this can set the face width before bending does, so metal face widths may be too narrow."
+  },
+  {
+   "id": "cost-weights",
+   "text": "Optimiser cost from 2026-12-03 (K_Width 0.01 per mm, relative ratio error): a design's ratio can be off the requested one (median under 2 % in most types; up to ~10 % in ICPG and ~7 % in DSPG at some ratios); the optimiser's width term is the planet face widths that add to the length, not the real actuator width."
+  },
+  {
+   "id": "bug13",
+   "types": [
+    "indspg"
+   ],
+   "text": "INDSPG raises instead of reporting 'no design' where it has none (ISSUES.md bug 13); those cases count as no design."
+  },
+  {
+   "id": "CAD6",
+   "types": [
+    "idspg"
+   ],
+   "text": "IDSPG stage-2 parts don't move in the CAD with smaller motors (RO80)."
+  },
+  {
+   "id": "CAD7",
+   "types": [
+    "inwpg_dependent"
+   ],
+   "text": "INWPG dependent output ring gear and bearing don't move in the CAD (RI80)."
+  },
+  {
+   "id": "reflected-inertia",
+   "text": "Reflected inertia is ratio^2 x rotor inertia only; the gears' inertia is not included. Framed motors' rotor inertias are estimates (+-30 %)."
+  },
+  {
+   "id": "heat-model",
+   "text": "heat_coefficient (from v3) is the winding's copper loss only (no iron or friction loss), with the cold (~25 C) line-to-line resistance and Kt from KV. T-Motor and MAD do not state their resistance convention (taken as line-to-line), and no maker states whether its peak current is phase amplitude, RMS or battery current."
+  }
+ ],
+ "warnings": [
+  {
+   "motor": "RO60",
+   "material": "3dp",
+   "text": "no design in any gearbox type at any swept ratio; not in the map"
+  },
+  {
+   "motor": "RO60",
+   "material": "metal",
+   "text": "no design in any gearbox type at any swept ratio; not in the map"
+  },
+  {
+   "motor": "MAD_5008_KV170",
+   "material": "metal",
+   "text": "no design at ratios 12, 13"
+  },
+  {
+   "motor": "MAD_5010_KV200",
+   "material": "metal",
+   "text": "no design at ratios 12, 13"
+  },
+  {
+   "motor": "MN5008_KV170",
+   "material": "metal",
+   "text": "no design at ratios 12, 13"
+  },
+  {
+   "motor": "RI80",
+   "material": "3dp",
+   "text": "no design at ratios 12"
+  },
+  {
+   "motor": "RI80",
+   "material": "metal",
+   "text": "no design at ratios 12, 13"
+  },
+  {
+   "motor": "RO80",
+   "material": "3dp",
+   "text": "no design at ratios 9, 10, 26, 27, 28, 29, 30"
+  },
+  {
+   "motor": "RO80",
+   "material": "metal",
+   "text": "no design at ratios 9, 10, 27, 28, 29, 30"
+  },
+  {
+   "motor": "RO100",
+   "material": "3dp",
+   "text": "the best type is torque-capped (< 80 % of peak) somewhere in the range; check flags['torque_capped'] / ['no_full_torque_design']"
+  },
+  {
+   "motor": "RO80",
+   "material": "3dp",
+   "text": "the best type is torque-capped (< 80 % of peak) somewhere in the range; check flags['torque_capped'] / ['no_full_torque_design']"
+  }
+ ]
+}

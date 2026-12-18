@@ -24,7 +24,15 @@
         "tight_clearance_3DP"           : 0.4,
         "loose_clearance_3DP"           : 0.8,
         "planet_bearing_gap": 1.0,
+        "planet_bearings_per_planet": 2,
+        "planet_bearing_mass_kg": 0.001,
+        "planet_min_rim_tooth_heights": null,
+        "ring_min_rim_tooth_heights": null,
         "carrier_thickness_mid_min": 6,
+        "carrier_fill_wall_mm": null,
+        "input_bearing_bore_slack_mm": null,
+        "sun_hub_web_thickness": null,
+        "input_bearing_seat_wall_mm": null,
         "ring_hub_thickness_min": 3,
         "sun_coupler_hub_extra_thickness": 3,
         "output_bearing_ID_clearance": 20,
@@ -85,5 +93,32 @@
         "motor_case_thickness"  : 2.5,
         "actuactor_mount_hole_dia": 4,
         "gear_axial_margin_mm": 10.0
+    },
+
+    "isspg_inside_metal_design_parameters": {
+        "clearance_motor_and_case": 2,
+        "motor_case_thickness": 2,
+        "sec_carrier_thickness": 3.0,
+        "carrier_fill_wall_mm": 3.0,
+        "carrier_thickness_mid_min": 4,
+        "input_bearing_bore_slack_mm": 3.0,
+        "planet_bearings_per_planet": 1,
+        "planet_bearing_mass_kg": 0.001,
+        "planet_min_rim_tooth_heights": 1.2,
+        "ring_min_rim_tooth_heights": 1.2,
+        "sun_hub_web_thickness": 3.0,
+        "input_bearing_seat_wall_mm": 3.0
+    },
+    "isspg_compact_metal_design_parameters": {
+        "clearance_motor_and_case": 2,
+        "motor_case_thickness": 2,
+        "sec_carrier_thickness": 3.0,
+        "carrier_fill_wall_mm": 3.0,
+        "carrier_thickness_mid_min": 4,
+        "planet_bearings_per_planet": 1,
+        "planet_bearing_mass_kg": 0.001,
+        "planet_min_rim_tooth_heights": 1.2,
+        "ring_min_rim_tooth_heights": 1.2,
+        "sun_hub_web_thickness": 3.0
     }
 }

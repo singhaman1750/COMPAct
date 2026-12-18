@@ -21,7 +21,7 @@ import pytest
 from variable_helpers import CONFIG, GEARBOXES, REPO, SPECS, equation_lines, golden_design, write_design
 
 import gearbox_runner  # noqa: E402  (variable_helpers put the repo on sys.path)
-from CommonComponents import bearings_discrete, nuts_and_bolts_dimensions  # noqa: E402
+from CommonComponents import bearings_discrete, lightest_bearing_by_id, nuts_and_bolts_dimensions  # noqa: E402
 from tools.variables.render import CATEGORIES, load_rules, render  # noqa: E402
 
 CASES = [(gb, name) for gb in SPECS for name in GEARBOXES[gb].golden()] + \
@@ -126,7 +126,10 @@ def test_every_config_key_is_accounted_for(gb):
     used = {(s["block"], s["key"]) for e in cad + code
             for s in (e.get("source", {}), e.get("otherwise", {})) if s.get("file") == pfile}
     unused = {b["block"] for b in SPECS[gb]["unused_config_blocks"]}
-    assert set(params) == unused | {b for b, _ in used}
+    metal = {key.format(gb_type=g) for g in GEARBOXES if GEARBOXES[g].params_file == pfile    # INSSPG: both types
+             for key in (gearbox_runner.METAL_DESIGN_KEY, gearbox_runner.METAL_OPTIMIZATION_KEY)}  # share one file
+    assert set(params) - metal == unused | {b for b, _ in used}   # metal sections: override keys only (build() checks them)
+    params = {b: keys for b, keys in params.items() if b not in metal}
     for block, keys in params.items():
         if block not in unused:
             assert {(block, k) for k in keys} <= used, sorted(set(keys) - {k for b, k in used if b == block})
@@ -150,6 +153,8 @@ def values(gb, actuator, onshape):
         if "attr" not in e:
             s = e["source"]
             vals[e["name"]] = params[s["block"]][s["key"]]
+            if actuator.results_suffix:                  # metal sections override (a value not kept on the actuator)
+                vals[e["name"]] = metal_section(gb, params, s["block"]).get(s["key"], vals[e["name"]])
             if s.get("per_motor"):                       # one value per motor in the params file
                 vals[e["name"]] = vals[e["name"]][actuator.motor.motorName]
         elif hasattr(actuator, e["attr"]):
@@ -164,6 +169,13 @@ def test_attr_matches_the_file(design):
     cad, _ = entries(gb)
     for (name, v), e in zip(onshape, cad):
         assert getattr(actuator, e["attr"]) == pytest.approx(float(v), rel=1e-9), name
+
+
+def metal_section(gb, params, block):
+    """The metal section that overrides `block` of a params file ({} if there is none)."""
+    spec = gearbox_runner.GEARBOXES[gb]
+    key = gearbox_runner.METAL_OPTIMIZATION_KEY if block == spec.optimization_key else gearbox_runner.METAL_DESIGN_KEY
+    return params.get(key.format(gb_type=gb), {})
 
 
 def test_sources_give_the_values(design):
@@ -186,6 +198,8 @@ def test_sources_give_the_values(design):
             s = e["otherwise"]
         if s.get("file") == GEARBOXES[gb].params_file:
             expected = params[s["block"]][s["key"]]
+            if material == "metal":                                       # metal sections override
+                expected = metal_section(gb, params, s["block"]).get(s["key"], expected)
             if s.get("per_motor"):
                 expected = expected[actuator.motor.motorName]
         elif "constant" in s:                                           # a number fixed in the code
@@ -197,7 +211,7 @@ def test_sources_give_the_values(design):
             expected = lookup(json.loads((CONFIG / s["file"]).read_text(encoding="utf-8")), s["block"])[s["key"]]
         else:
             continue
-        if isinstance(expected, str):                                   # a setting such as "lookup" / "config"
+        if expected is None or isinstance(expected, str):              # null (a check that is off) or a setting such as "lookup"
             assert vals[e["name"]] == expected, e["name"]
         else:
             assert vals[e["name"]] == pytest.approx(expected, rel=1e-9), e["name"]
@@ -218,6 +232,10 @@ def test_formulas_and_lookups_give_the_values(design):
             args = {k: (eval(v, env, dict(vals)) if k != "bolt_type" else v) for k, v in lk["args"].items()}
             if lk["function"] == "bearings_discrete":
                 got = getattr(bearings_discrete(**args), lk["method"])()
+            elif lk["function"] == "lightest_bearing_by_id":            # INWPG output bearing: no slack (3dp) is the plain lookup
+                bearing = (bearings_discrete(args["idRequiredMM"]) if args["slackMM"] is None
+                           else lightest_bearing_by_id(**args))
+                got = getattr(bearing, lk["method"])()
             else:
                 got = getattr(nuts_and_bolts_dimensions(**args), lk["field"])
         else:

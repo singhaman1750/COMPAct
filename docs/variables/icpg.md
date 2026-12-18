@@ -23,9 +23,9 @@ Confidence:
 |---|---|---|
 | Input | 25 | 2 |
 | Optimisation | 5 | 1 |
-| Fixed | 48 | 24 |
+| Fixed | 48 | 28 |
 | Dependent | 39 | 4 |
-| **Total** | **117** | **31** |
+| **Total** | **117** | **35** |
 
 CAD variables by confidence: high 117, medium 0, low 0
 
@@ -83,8 +83,8 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 |---|---|---|---|---|---|---|
 | 1 | `pressure_angle` | gear standard | motor_config.json → Gear_standard_parameters → `pressureAngleDEG` |  | high | gear standard, the same for every gearbox type |
 | 2 | `clearance_planet` | clearance | icpg_params.json → cpg_3DP_design_parameters → `clearance_planet` |  | high | constant from the ICPG 3DP design parameters |
-| 3 | `sec_carrier_thickness` | wall thickness | icpg_params.json → cpg_3DP_design_parameters → `sec_carrier_thickness` |  | high | constant from the ICPG 3DP design parameters |
-| 4 | `sun_coupler_hub_thickness` | wall thickness | icpg_params.json → cpg_3DP_design_parameters → `sun_coupler_hub_thickness` |  | high | constant from the ICPG 3DP design parameters |
+| 3 | `sec_carrier_thickness` | wall thickness | icpg_params.json → cpg_3DP_design_parameters → `sec_carrier_thickness` |  | high | secondary carrier plate (3dp 7 mm; metal 3 mm: machined aluminium, planet pin load shared by the two carrier plates); sets the sun length, the actuator width and the carrier mass |
+| 4 | `sun_coupler_hub_thickness` | wall thickness | icpg_params.json → cpg_3DP_design_parameters → `sun_coupler_hub_thickness` |  | high | sun hub plate inside the rotor's bottom bore (3dp 5 mm; metal 4 mm: aluminium, keeps the thread length of the rotor screws, as INCPG/INSSPG); sets the sun length, the actuator width and the hub mass |
 | 5 | `planet_pin_bolt_dia` | fastener size | icpg_params.json → cpg_3DP_design_parameters → `planet_pin_bolt_dia` |  | high | constant from the ICPG 3DP design parameters |
 | 6 | `planet_shaft_dia` | planet part | icpg_params.json → cpg_3DP_design_parameters → `planet_shaft_dia` |  | high | constant from the ICPG 3DP design parameters |
 | 7 | `planet_shaft_step_offset` | planet part | icpg_params.json → cpg_3DP_design_parameters → `planet_shaft_step_offset` |  | high | constant from the ICPG 3DP design parameters |
@@ -111,7 +111,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 28 | `bearing_retainer_hole_dia` | fastener size | icpg_params.json → cpg_3DP_design_parameters → `bearing_retainer_hole_dia` |  | high | constant from the ICPG 3DP design parameters |
 | 29 | `bearing_retainer_hole_num` | fastener size | icpg_params.json → cpg_3DP_design_parameters → `bearing_retainer_hole_num` |  | high | constant from the ICPG 3DP design parameters |
 | 30 | `ring_gear_thickness_mounting_casing` | wall thickness | icpg_params.json → cpg_3DP_design_parameters → `ring_gear_thickness_mounting_casing` |  | high | constant from the ICPG 3DP design parameters |
-| 31 | `motor_casing_thickness` | wall thickness | icpg_params.json → cpg_3DP_design_parameters → `Motor_case_thickness` |  | high | constant from the ICPG 3DP design parameters |
+| 31 | `motor_casing_thickness` | wall thickness | icpg_params.json → cpg_3DP_design_parameters → `Motor_case_thickness` |  | high | motor case wall, bottom plate and the ring's lid flange, one value (3dp 3 mm; metal 2 mm: machined aluminium, as the other types' case wall); sets the case diameter and mass |
 | 32 | `sun_sec_carrier_bearing_height` | bearing (chosen part) | icpg_params.json → cpg_3DP_design_parameters → `sun_sec_carrier_bearing_height` |  | high | constant from the ICPG 3DP design parameters |
 | 33 | `sun_sec_carrier_bearing_ID` | bearing (chosen part) | icpg_params.json → cpg_3DP_design_parameters → `sun_sec_carrier_bearing_ID` |  | high | constant from the ICPG 3DP design parameters |
 | 34 | `sun_sec_carrier_bearing_OD` | bearing (chosen part) | icpg_params.json → cpg_3DP_design_parameters → `sun_sec_carrier_bearing_OD` |  | high | constant from the ICPG 3DP design parameters |
@@ -170,11 +170,11 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 34 | `db_p_s` | formula | `dp_p_s * cos(pressure_angle_rad)` | dp_p_s, pressure_angle_rad | high | base-circle diameter |
 | 35 | `alpha_p_s` | formula | `sqrt(dp_p_s ** 2 - db_p_s ** 2) / db_p_s * 180 / pi - pressure_angle` | pressure_angle, db_p_s, dp_p_s | high | involute angle used to draw the tooth |
 | 36 | `beta_p_s` | formula | `(360 / (4 * Np_s) - alpha_p_s) * 2` | alpha_p_s, Np_s | high | tooth angle used to draw the tooth |
-| 37 | `sun_bottom_casing_bearing_ID` | lookup | `bearings_discrete(idRequiredMM=rotor_mount_hole_PCD + sun_gear_rotor_nut_wrench_size + standard_clearance_1_5mm * sun_hub_clearance_multiple)` → getBearingIDMM | rotor_mount_hole_PCD, sun_gear_rotor_nut_wrench_size, standard_clearance_1_5mm, sun_hub_clearance_multiple | high | catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its bore |
-| 38 | `sun_bottom_casing_bearing_OD` | lookup | `bearings_discrete(idRequiredMM=rotor_mount_hole_PCD + sun_gear_rotor_nut_wrench_size + standard_clearance_1_5mm * sun_hub_clearance_multiple)` → getBearingODMM | rotor_mount_hole_PCD, sun_gear_rotor_nut_wrench_size, standard_clearance_1_5mm, sun_hub_clearance_multiple | high | catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its outer diameter |
-| 39 | `sun_bottom_casing_bearing_height` | lookup | `bearings_discrete(idRequiredMM=rotor_mount_hole_PCD + sun_gear_rotor_nut_wrench_size + standard_clearance_1_5mm * sun_hub_clearance_multiple)` → getBearingWidthMM | rotor_mount_hole_PCD, sun_gear_rotor_nut_wrench_size, standard_clearance_1_5mm, sun_hub_clearance_multiple | high | catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); this is its width |
+| 37 | `sun_bottom_casing_bearing_ID` | lookup | `bearings_discrete(idRequiredMM=rotor_mount_hole_PCD + sun_gear_rotor_nut_wrench_size + standard_clearance_1_5mm * sun_hub_clearance_multiple)` → getBearingIDMM | rotor_mount_hole_PCD, sun_gear_rotor_nut_wrench_size, standard_clearance_1_5mm, sun_hub_clearance_multiple | high | catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); in metal the lightest one within input_bearing_bore_slack_MM of the request (lightest_bearing_by_id, the same bearing on RO100); this is its bore |
+| 38 | `sun_bottom_casing_bearing_OD` | lookup | `bearings_discrete(idRequiredMM=rotor_mount_hole_PCD + sun_gear_rotor_nut_wrench_size + standard_clearance_1_5mm * sun_hub_clearance_multiple)` → getBearingODMM | rotor_mount_hole_PCD, sun_gear_rotor_nut_wrench_size, standard_clearance_1_5mm, sun_hub_clearance_multiple | high | catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); in metal the lightest one within input_bearing_bore_slack_MM of the request (lightest_bearing_by_id, the same bearing on RO100); this is its outer diameter |
+| 39 | `sun_bottom_casing_bearing_height` | lookup | `bearings_discrete(idRequiredMM=rotor_mount_hole_PCD + sun_gear_rotor_nut_wrench_size + standard_clearance_1_5mm * sun_hub_clearance_multiple)` → getBearingWidthMM | rotor_mount_hole_PCD, sun_gear_rotor_nut_wrench_size, standard_clearance_1_5mm, sun_hub_clearance_multiple | high | catalogue bearing chosen by bearings_discrete (smallest one that fits) (the request: the hole circle plus the nut plus sun_hub_clearance_multiple x standard_clearance_1_5mm, config); in metal the lightest one within input_bearing_bore_slack_MM of the request (lightest_bearing_by_id, the same bearing on RO100); this is its width |
 
-## Used by the code, not written to the CAD file (31)
+## Used by the code, not written to the CAD file (35)
 
 | # | Variable | Sub-type | Source / formula | Depends on | Confidence | Why |
 |---|---|---|---|---|---|---|
@@ -191,7 +191,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 11 | `bearingIDClearance_3DP` | constraint constant | icpg_params.json → cpg_3DP_design_parameters → `bearingIDClearanceMM` |  | high | constant from the ICPG 3DP design parameters |
 | 12 | `actuator_width` | formula | `fw_s_used + bearing_height + sun_coupler_hub_thickness + standard_clearance_1_5mm * 3.5 + sun_bottom_casing_bearing_height + bearing_retainer_thickness` | bearing_retainer_thickness, sun_bottom_casing_bearing_height, sun_coupler_hub_thickness, standard_clearance_1_5mm, fw_s_used, bearing_height | high | axial width: both motor-case walls plus the motor case height, written to the results CSV |
 | 13 | `fw_limit_mm` | formula | `stator_height - gear_axial_margin_mm` | stator_height, gear_axial_margin_mm | high | the widest gear the stator height allows: the stator height less gear_axial_margin_mm (the width cap of the stress rule) |
-| 14 | `ringRadialWidthMM` | constraint constant | icpg_params.json → cpg_3DP_design_parameters → `ringRadialWidthMM` |  | high | read by the code but not written to the CAD file |
+| 14 | `ringRadialWidthMM` | constraint constant | icpg_params.json → cpg_3DP_design_parameters → `ringRadialWidthMM` |  | high | ring wall from the pitch circle, read by the code but not written to the CAD file (3dp 5 mm fixed; metal at least 3 mm, more for large modules: getRingWallMM); sets the steel ring's mass and, in metal, the ring-fits check |
 | 15 | `planetMinDistanceMM` | constraint constant | icpg_params.json → cpg_3DP_design_parameters → `planetMinDistanceMM` |  | high | read by the code but not written to the CAD file |
 | 16 | `sCarrierExtrusionDiaMM` | constraint constant | icpg_params.json → cpg_3DP_design_parameters → `sCarrierExtrusionDiaMM` |  | high | read by the code but not written to the CAD file |
 | 17 | `sCarrierExtrusionClearanceMM` | constraint constant | icpg_params.json → cpg_3DP_design_parameters → `sCarrierExtrusionClearanceMM` |  | high | read by the code but not written to the CAD file |
@@ -209,6 +209,10 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 29 | `NUM_TEETH_SUN_MIN` | search bound | icpg_params.json → cpg_optimization_parameters → `NUM_TEETH_SUN_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 30 | `NUM_TEETH_PLANET_MIN` | search bound | icpg_params.json → cpg_optimization_parameters → `NUM_TEETH_PLANET_MIN` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 31 | `MAX_GB_DIA_MULT_FACTOR` | search bound | icpg_params.json → cpg_optimization_parameters → `MAX_GB_DIA_MULT_FACTOR` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 32 | `clearance_rotor_and_case` | clearance | icpg_params.json → cpg_3DP_design_parameters → `clearance_rotor_and_case` |  | high | radial gap from the spinning outer rotor to the motor case wall (3dp 3 mm; metal 2 mm: machined case bore concentric with the stator mount); sets the case diameter and mass |
+| 33 | `ring_min_rim_tooth_heights` | constraint constant | icpg_params.json → cpg_3DP_design_parameters → `ring_min_rim_tooth_heights` |  | high | smallest ring rim behind the teeth, in tooth heights (getRingWallMM, ringFitsConstraint); null: fixed ring wall (3dp), metal 1.2 (AGMA backup ratio) |
+| 34 | `input_bearing_bore_slack_MM` | bearing (chosen part) | icpg_params.json → cpg_3DP_design_parameters → `input_bearing_bore_slack_MM` |  | high | input (bottom-casing) bearing choice: null (3dp) the smallest bore that fits (bearings_discrete); metal 3 mm: the lightest catalogue bearing with bore within 3 mm of the request (lightest_bearing_by_id; RO80 75 x 95 x 10 -> 76.2 x 88.9 x 6.35) |
+| 35 | `carrier_plate_thickness` | wall thickness | icpg_params.json → cpg_3DP_design_parameters → `carrier_plate_thickness` |  | high | main carrier plate, mass only: null (3dp) a solid disk as thick as the output bearing; metal 4 mm (aluminium, as WPG's carrier) plus a 2 mm bearing-seat ring over the bearing's width |
 
 ## Config blocks ICPG doesn't read
 

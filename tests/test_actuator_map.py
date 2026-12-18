@@ -60,6 +60,16 @@ def test_sweep_case_equals_the_plain_optimiser(case_name):
         assert values_match(float(csv["Torque_carried_fraction"]), r["torque_carried_fraction"])
 
 
+def test_sweep_records_the_planet_bearing_load():
+    # SSPG metal (one MR128, C0r 270 N): the U8_Lite 6.5:1 design's pin load is about 300 N, so it is
+    # recorded as overloaded (no warning is printed in a sweep); 3dp is not checked
+    metal = run_case("sspg", "U8_Lite", 6.5, "metal")
+    assert 280 < metal["planet_pin_load_N"] < 320 and metal["planet_bearing_C0r_N"] == 270
+    assert metal["planet_bearing_overloaded"] is True
+    pla = run_case("sspg", "U8_Lite", 6.5, "3dp")
+    assert (pla["planet_pin_load_N"], pla["planet_bearing_C0r_N"], pla["planet_bearing_overloaded"]) == (None, None, None)
+
+
 def test_no_design_is_reported_not_raised():
     # ISSPG finds no design with RO60 (golden baseline has none either)
     r = run_case("isspg_inside", "RO60", 6.5)
@@ -91,7 +101,8 @@ ONSHAPE_MM = {
 
 @pytest.mark.parametrize("case_name", sorted(ONSHAPE_MM))
 def test_geometry_matches_onshape(case_name):
-    b = baseline(case_name)
+    # the designs measured in Onshape, frozen in tests/pinned_designs/ (golden baselines can move on)
+    b = json.loads((Path(__file__).resolve().parent / "pinned_designs" / f"{case_name}.json").read_text(encoding="utf-8"))
     code_width = baseline_csv_values(b).get("Actuator_width")
     g = geometry(b["gb_type"], baseline_cad_vars(b), code_width and float(code_width))
     keys = ("width_body_mm", "width_with_driver_mm", "dia_body_mm", "dia_widest_mm")
@@ -119,8 +130,9 @@ def test_each_motor_type_gets_its_gearbox_types():
 from tools.actuator_map.table import GEAR_VARS, build_rows, summary  # noqa: E402
 
 MOTOR = {"type": "frameless_outrunner",
-         "electrical": {"peak_torque_Nm": 12.0, "rated_torque_Nm": 4.0, "no_load_speed_rpm": 2400.0,
-                        "rated_speed_rpm": 2000.0},
+         "electrical": {"kv_rpm_per_V": 50, "peak_torque_Nm": 12.0, "peak_current_A": 62.0, "rated_torque_Nm": 4.0,
+                        "no_load_speed_rpm": 2400.0, "rated_speed_rpm": 2000.0, "resistance_ohm": 0.143},
+         "mass_kg": 0.71, "geometry": {"motor_OD": 113.5, "motor_height": 36.2},
          "mechanical": {"rotor_inertia_kgm2": 1e-3, "rotor_inertia_basis": "datasheet"}}
 GAINS_FOR_TABLE = {"K_Mass": 1, "K_Eff": -2, "K_Width": 0.2, "K_torque_shortfall": 10, "K_Width_real": 0.05}
 
@@ -307,6 +319,24 @@ def test_interface_best_type_80_percent_rule_and_limits(small_map):
         amap.actuator("M", 10.0, "3dp", gb_type="isspg_inside")  # that type stops at 7
 
 
+def test_planet_bearing_overload_reaches_the_table_and_the_map_flags(tmp_path):
+    cases = [{**fake_case("icpg", float(r), cost=1.0), "planet_pin_load_N": 100.0 * r, "planet_bearing_C0r_N": 500,
+              "planet_bearing_overloaded": 100.0 * r > 500} for r in range(4, 11)]
+    cases.append(fake_case("idspg", 8.0, cost=2.0))                  # old case files have no such keys
+    rows = build_rows(cases, {"M": MOTOR}, GAINS_FOR_TABLE)
+    by = {(r["gb_type"], r["ratio_requested"]): r for r in rows}
+    assert by[("icpg", 6.0)]["planet_pin_load_N"] == 600 and by[("icpg", 6.0)]["planet_bearing_overloaded"]
+    assert by[("icpg", 5.0)]["planet_bearing_overloaded"] is False
+    assert by[("idspg", 8.0)]["planet_pin_load_N"] is None and by[("idspg", 8.0)]["planet_bearing_overloaded"] is None
+    fits = build_fits(rows, 1.0, GAINS_FOR_TABLE)
+    assert fits["M"]["3dp"]["types"]["icpg"]["planet_bearing_overloaded_ratios"] == [6.0, 7.0, 8.0, 9.0, 10.0]
+    meta = make_meta("test", "abc", GAINS_FOR_TABLE, 1.0, ["M"], motors={"M": MOTOR})
+    (tmp_path / "fits.json").write_text(json.dumps({"meta": meta, "motors": fits}))
+    amap = ActuatorMap(tmp_path)
+    assert amap.actuator("M", 7.5, "3dp", gb_type="icpg").flags["planet_bearing_overloaded"]
+    assert not amap.actuator("M", 4.2, "3dp", gb_type="icpg").flags["planet_bearing_overloaded"]
+
+
 def test_interface_derivatives_match_finite_differences(small_map):
     amap, _ = small_map
     x, h = 8.3, 1e-5
@@ -451,3 +481,46 @@ def test_select_takes_a_swept_design_the_fit_averages_away(small_map, tmp_path):
     assert c.ratio == 7.0 and c.flags["swept_design"] and c.meets
     assert c.actuator.mass == pytest.approx(0.2) and c.actuator.flags["method"] == "interp"
     assert c.window == fitted.window                 # the window still comes from the fits
+
+
+def test_interface_heat_coefficient_and_motor_values(small_map):
+    amap, rows = small_map
+    m = amap.motor("M")
+    assert m["kt_kv_Nm_per_A"] == pytest.approx(8.27 / 50, rel=1e-3) and m["resistance_ohm"] == 0.143
+    assert m["kt_peak_Nm_per_A"] == pytest.approx(12.0 / 62.0) and m["kt_datasheet_Nm_per_A"] is None
+    assert (m["mass_kg"], m["diameter_m"], m["length_m"]) == (0.71, 0.1135, 0.0362)
+    # copper loss for one motor torque is the same at every ratio: heat x (ratio x efficiency)^2
+    per_motor_torque = set()
+    for ratio in (5.0, 8.0, 11.0):
+        a = amap.actuator("M", ratio, "3dp", derivative=True)
+        per_motor_torque.add(round(a.heat_coefficient * (ratio * a.efficiency) ** 2, 12))
+        assert a.motor_constant == pytest.approx(m["kt_kv_Nm_per_A"] / (0.75 * 0.143) ** 0.5)
+        assert (a.motor_mass, a.motor_dia, a.motor_length) == (0.71, 0.1135, 0.0362)
+        assert a.gearbox_mass == pytest.approx(a.mass - 0.71)
+        h = 1e-5   # the derivative matches a finite difference
+        up, down = (amap.actuator("M", ratio + s, "3dp", gb_type=a.gb_type).heat_coefficient for s in (h, -h))
+        assert a.derivatives["heat_coefficient"] == pytest.approx((up - down) / (2 * h), rel=1e-4)
+    assert len(per_motor_torque) == 1
+    row = next(r for r in rows if r["gb_type"] == "idspg" and r["ratio_requested"] == 9.0)
+    a = amap.actuator("M", 9.0, "3dp", gb_type="idspg", method="interp")
+    assert a.heat_coefficient == pytest.approx(row["heat_coefficient_W_per_Nm2"])
+
+
+def test_interface_fit_error(small_map):
+    amap, _ = small_map
+    err = amap.fit_error("M", "3dp", "icpg", "mass_kg")
+    assert set(err) == {"rms", "rms_rel", "max_abs", "max_rel"} and all(v >= 0 for v in err.values())
+    assert amap.fit_error("M", "3dp", "icpg")["mass_kg"] == err
+    with pytest.raises(KeyError, match="no fit of"):
+        amap.fit_error("M", "3dp", "icpg", "mass")
+
+
+def test_interface_reads_a_map_without_electrical_data(small_map, tmp_path):
+    amap, _ = small_map
+    path = tmp_path / "fits.json"   # as maps before v3
+    data = json.loads(path.read_text())
+    for key in ("kv_rpm_per_V", "resistance_ohm", "mass_kg", "diameter_m", "length_m"):
+        del data["meta"]["motors"]["M"][key]
+    path.write_text(json.dumps(data))
+    a = ActuatorMap(path).actuator("M", 8.0, "3dp")
+    assert a.heat_coefficient is None and a.motor_constant is None and a.gearbox_mass is None

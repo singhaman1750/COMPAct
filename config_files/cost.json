@@ -1,10 +1,11 @@
 {
-    "_help": "The one set of cost gains for every gearbox type (gearbox_runner.build reads it). The optimiser's cost is K_Mass*mass + K_Eff*efficiency + K_Width*(planet face widths) + |gear ratio - requested| (+ K_torque_shortfall*(1 - torque carried) for ISSPG, ICPG and INWPG, whose face width can be capped). K_Width_real is used only by the actuator map (tools/actuator_map): its second score uses the whole actuator's width, with the driver mount, instead of the planet face widths.",
+    "_help": "The one set of cost gains for every gearbox type (gearbox_runner.build reads it). The optimiser's cost is K_Mass*mass (kg) + K_Eff*efficiency + K_Width*(planet face widths that add to the actuator's length, mm) + K_gearRatio*|ratio - requested|/requested (+ K_torque_shortfall*(1 - torque carried) for ISSPG, ICPG and INWPG, whose face width can be capped). In grams: 1 % of efficiency ~ 20 g, 1 mm of width ~ 10 g, 1 % of ratio error ~ 10 g, 1 % of torque shortfall ~ 100 g (weights chosen 2026-11-28, applied 2026-12-03 to both materials). Width counts the planet face widths that stack along the axis: SSPG, INSSPG one planet; CPG, WPG, ICPG, INCPG, INWPG big + small; DSPG, INDSPG both stages; IDSPG stage 2 only (stage 1 sits inside the motor); ISSPG none (the gearbox sits inside the motor). K_Width_real is used only by the actuator map (tools/actuator_map): its second score uses the whole actuator's width, with the driver mount, at the same 1 mm ~ 10 g.",
     "Cost_gain_parameters": {
         "K_Mass": 1,
         "K_Eff": -2,
-        "K_Width": 0.2,
+        "K_Width": 0.01,
+        "K_gearRatio": 1,
         "K_torque_shortfall": 10,
-        "K_Width_real": 0.05
+        "K_Width_real": 0.01
     }
 }

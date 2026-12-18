@@ -46,6 +46,7 @@
         "planetMinDistanceMM"                                   : 7.5,
         "ringRadialWidthMMSmall"                                : 5.0,
         "ringRadialWidthMMBig"                                  : 5,
+        "ring_min_rim_tooth_heights"                             : null,
         "sCarrierExtrusionDiaMM"                                : 12,
         "sCarrierExtrusionClearanceMM"                          : 2,
         "gearbox_casing_thickness"                              : 4, 
@@ -91,6 +92,7 @@
         "planet_bearing_OD"                                      : 12,
         "planet_bearing_width"                                   : 3.5,
         "planet_bore"                                            : 10,
+        "planet_min_rim_tooth_heights"                           : null,
 
         "gear_casing_thickness"                                  : 4,
         "carrier_thickness"                                      : 6,
@@ -113,5 +115,19 @@
 
         "tight_clearance_3DP"                                                        : 0.4,
         "loose_clearance_3DP"                                                        : 0.8
+    },
+    "wpg_metal_design_parameters":{
+        "planet_bore"                                            : 12,
+        "planet_min_rim_tooth_heights"                           : 1.2,
+        "clearance_motor_and_case_min"                           : 2,
+        "sec_carrier_thickness"                                  : 3,
+        "sun_coupler_hub_thickness"                              : 3,
+        "carrier_thickness"                                      : 4,
+        "Motor_case_thickness"                                   : 2,
+        "base_plate_thickness"                                   : 2.5,
+        "gearbox_casing_thickness"                               : 2,
+        "ringRadialWidthMMBig"                                   : 3,
+        "ringRadialWidthMMSmall"                                 : 3,
+        "ring_min_rim_tooth_heights"                             : 1.2
     }
 }

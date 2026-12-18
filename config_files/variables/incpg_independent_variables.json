@@ -777,7 +777,7 @@
     "key": "sun_coupler_hub_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the INCPG 3DP design parameters"
+   "reason": "sun hub the rotor hub bolts to (3dp 5 mm; metal 4 mm: aluminium, the rotor hub's four M4 screws thread into it, about 5 threads); sets the sun hub mass and the CAD sun length"
   },
   {
    "name": "sun_shaft_bearing_ID",
@@ -842,7 +842,7 @@
     "key": "sec_carrier_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the INCPG 3DP design parameters"
+   "reason": "secondary carrier plate (3dp 6 mm; metal 3 mm: aluminium, as SSPG/CPG, the M5 planet-pin nut sits outside it); sets the sun length, the case-mounting height and the actuator width"
   },
   {
    "name": "carrier_trapezoidal_support_sun_offset",
@@ -920,7 +920,7 @@
     "key": "motor_case_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the INCPG 3DP design parameters"
+   "reason": "motor case wall round the stator, and the wall round the stator top (3dp 3.5 mm, which the base plate and the case-mounting plate also used; metal 2 mm: machined aluminium tube, as SSPG/CPG/INDSPG); sets the case diameter and mass"
   },
   {
    "name": "output_mount_hole_dia",
@@ -1115,7 +1115,7 @@
     "key": "ringRadialWidthMM"
    },
    "confidence": "high",
-   "reason": "ring wall: the config's ringRadialWidthMM (also used by the gearbox class and the mass code)"
+   "reason": "ring wall: the config's ringRadialWidthMM (3dp 3 mm, measured in the mass model from pitch + module, so 3.3 mm from the pitch circle at module 0.6; metal at least 3 mm from the pitch circle, see ring_min_rim_tooth_heights); also used by the gearbox class (getRingWallMM) and the mass code"
   },
   {
    "name": "ring_gearbox_casing_thickness",
@@ -1128,7 +1128,7 @@
     "key": "ring_gearbox_casing_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the INCPG 3DP design parameters"
+   "reason": "gearbox casing wall round the big planets (3dp 5 mm; metal 2 mm: machined aluminium, as WPG's gearbox casing 4 -> 2); sets the case-mounting structure's diameter"
   },
   {
    "name": "rotor_top_bearing_holder_thickness",
@@ -2005,7 +2005,7 @@
    "attr": "fwRingMM",
    "category": "dependent",
    "subtype": "stress rule",
-   "rule": "two stress widths, b = FOS x Ft x qe x qk / (gear_allowable_stress x module): b1 for the sun - big planet mesh (module, Ft from serviceFactor x motor_peak_torque at the sun, qe from the sun-planet contact ratio, qk from Ns) and b2 for the small planet - ring mesh (module_s, qk from Np_s); then, if b1 + b2 < 2 x planet_bearing_width + planet_bearing_gap, each planet gear is raised to at least planet_bearing_width + planet_bearing_gap / 2 (one bearing per gear, half the gap each; mitStressAnalysisMinFacewidth); fw_r_stress = b2 (raised)",
+   "rule": "two stress widths, b = FOS x Ft x qe x qk / (gear_allowable_stress x module): b1 for the sun - big planet mesh (module, Ft from serviceFactor x motor_peak_torque at the sun, qe from the sun-planet contact ratio, qk from Ns) and b2 for the small planet - ring mesh (module_s, qk from Np_s); then, if b1 + b2 < 2 x planet_bearing_width + planet_bearing_gap (or always, with planet_width_floor_per_gear: metal), each planet gear is raised to at least planet_bearing_width + planet_bearing_gap / 2 (one bearing per gear, half the gap each; mitStressAnalysisMinFacewidth); fw_r_stress = b2 (raised)",
    "depends_on": [
     "module",
     "module_s",
@@ -2020,7 +2020,8 @@
     "FOS",
     "serviceFactor",
     "planet_bearing_width",
-    "planet_bearing_gap"
+    "planet_bearing_gap",
+    "planet_width_floor_per_gear"
    ],
    "confidence": "high",
    "reason": "the small planet - ring face width from the tooth-stress rule, raised to hold the planet bearing; the CAD's ring width fw_r adds one standard clearance to it"
@@ -2091,6 +2092,95 @@
    "reason": "axial gap between the two planet bearings (one in each planet gear); with the bearing width it sets the smallest planet and ring widths"
   },
   {
+   "name": "planet_bore",
+   "attr": "planet_bore",
+   "category": "fixed",
+   "subtype": "planet part",
+   "source": {
+    "file": "incpg_independent_params.json",
+    "block": "incpg_3DP_design_parameters",
+    "key": "planet_bore"
+   },
+   "confidence": "high",
+   "reason": "hole in each planet gear in the mass model: 3dp 9.5 (= planet_bearing_ID + 1.5, today's value, smaller than the 12 mm bearing: ISSUES INCPG B1), metal 12 (the MR128's outer diameter)"
+  },
+  {
+   "name": "planet_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "incpg_independent_params.json",
+    "block": "incpg_3DP_design_parameters",
+    "key": "planet_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest rim round the bearing in each planet gear (big and small, each with its own module), in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "planet_width_floor_per_gear",
+   "attr": "planet_width_floor_per_gear",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "incpg_independent_params.json",
+    "block": "incpg_3DP_design_parameters",
+    "key": "planet_width_floor_per_gear"
+   },
+   "confidence": "high",
+   "reason": "true: each planet gear is at least planet_bearing_width + planet_bearing_gap / 2 wide whatever the other gear's width (metal); false: only when the two widths together are under 2 x planet_bearing_width + planet_bearing_gap (3dp, today's rule)"
+  },
+  {
+   "name": "base_plate_thickness",
+   "attr": "base_plate_thickness",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "incpg_independent_params.json",
+    "block": "incpg_3DP_design_parameters",
+    "key": "base_plate_thickness"
+   },
+   "confidence": "high",
+   "reason": "motor case end plate the motor bolts to (3dp 3.5 mm = motor_case_thickness; metal 2.5 mm: aluminium, M3 driver holes tapped, as SSPG/CPG); sets the actuator width and case mass"
+  },
+  {
+   "name": "case_mounting_plate_thickness",
+   "attr": "case_mounting_plate_thickness",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "incpg_independent_params.json",
+    "block": "incpg_3DP_design_parameters",
+    "key": "case_mounting_plate_thickness"
+   },
+   "confidence": "high",
+   "reason": "plate joining the motor case top to the gearbox casing, INCPG's mounting surface (3dp 3.5 mm = motor_case_thickness; metal keeps 3.5 mm, as SSPG's mounting surface: the case-mounting bolts sit in it); the CAD's case_mounting_surface_height (4) is not used by the mass model (ISSUES INCPG B9); also sets the casing height above it"
+  },
+  {
+   "name": "rotor_top_bearing_holder_plate_thickness",
+   "attr": "rotor_top_bearing_holder_plate_thickness",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "incpg_independent_params.json",
+    "block": "incpg_3DP_design_parameters",
+    "key": "rotor_top_bearing_holder_plate_thickness"
+   },
+   "confidence": "high",
+   "reason": "plate of the rotor-top-bearing holder across the stator top, in the mass only (3dp null: rotor_top_bearing_holder_thickness, 4.25 mm at RI100, 6.75 mm at RI80; metal 2.5 mm: machined aluminium, the bearing boss still seats the bearing; a shape change with no CAD); the actuator width and the CAD keep the formula thickness"
+  },
+  {
+   "name": "ring_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "incpg_independent_params.json",
+    "block": "incpg_3DP_design_parameters",
+    "key": "ring_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "ring rim behind the teeth, in tooth heights (getRingWallMM, with the ring's module); null: today's ring, pitch + module + 2 x ringRadialWidthMM across (3dp), metal 1.2 (AGMA backup ratio): wall from the pitch circle max(ringRadialWidthMM, 1.25 x module + 1.2 x 2.25 x module)"
+  },
+  {
    "name": "maxGearboxDiameter",
    "attr": "maxGearboxDiameter",
    "category": "dependent",
@@ -2108,7 +2198,7 @@
    "attr": "actuator_width",
    "category": "dependent",
    "subtype": "formula",
-   "formula": "motor_case_thickness + standard_clearance_1_5mm / 2 + motor_height + standard_clearance_1_5mm / 2 + rotor_top_bearing_holder_thickness + standard_clearance_1_5mm + sec_carrier_thickness + clearance_planet + fw_p_b + fw_p_s + clearance_planet + bearing_step_width + output_bearing_width + bearing_step_width",
+   "formula": "base_plate_thickness + standard_clearance_1_5mm / 2 + motor_height + standard_clearance_1_5mm / 2 + rotor_top_bearing_holder_thickness + standard_clearance_1_5mm + sec_carrier_thickness + clearance_planet + fw_p_b + fw_p_s + clearance_planet + bearing_step_width + output_bearing_width + bearing_step_width",
    "depends_on": [
     "bearing_step_width",
     "output_bearing_width",
@@ -2119,7 +2209,7 @@
     "standard_clearance_1_5mm",
     "rotor_top_bearing_holder_thickness",
     "motor_height",
-    "motor_case_thickness"
+    "base_plate_thickness"
    ],
    "confidence": "high",
    "reason": "axial width without the driver mount, written to the results CSV"

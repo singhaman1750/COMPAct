@@ -184,6 +184,25 @@ class bearings_discrete:
 
 
 # -------------------------------------------------------------------------
+# lightest_bearing_by_id
+# -------------------------------------------------------------------------
+# Metal-only choice: the lightest bearing in bearings_discrete's ID table whose
+# bore is between the required bore and the required bore + slackMM (a thin
+# bearing with a slightly larger bore can be much lighter than the smallest-bore
+# one, e.g. 76.2x88.9x6.35 at 70 g against 75x95x10 at 149 g). Ties go to the
+# smaller bore. With no bearing in that range it falls back to bearings_discrete's
+# own choice (the smallest bore >= the request). Returns a bearings_discrete, so
+# the getBearing*() calls work as before. 3dp never calls it.
+def lightest_bearing_by_id(idRequiredMM, slackMM):
+    bearing = bearings_discrete(idRequiredMM=idRequiredMM)
+    in_range = [i for i, row in enumerate(bearing.data_bearings)
+                if idRequiredMM <= row[0] <= idRequiredMM + slackMM]
+    if in_range:
+        bearing.indexBearing = min(in_range, key=lambda i: (bearing.data_bearings[i][3], bearing.data_bearings[i][0]))
+    return bearing
+
+
+# -------------------------------------------------------------------------
 # bearing_mass_kg
 # -------------------------------------------------------------------------
 # Mass of a bearing given by its full size, e.g. one fixed in a config file.

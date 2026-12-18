@@ -330,7 +330,7 @@
     "key": "motor_case_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the ISSPG 3DP design parameters"
+   "reason": "motor case side wall, top plate and bottom plate (3dp 2.5 mm; metal 2 mm: machined aluminium, as SSPG's wall and INDSPG's plates); also enters the ring hub, the output-bearing holder and the actuator width"
   },
   {
    "name": "output_mount_hole_dia",
@@ -421,7 +421,7 @@
     "key": "clearance_motor_and_case"
    },
    "confidence": "high",
-   "reason": "motor-to-case gap: a config value here (SSPG and CPG compute it from the gear size)"
+   "reason": "motor-to-case gap, to the outrunner's rotor (3dp 4 mm; metal 2 mm: machined bore concentric with the motor mount); a config value here (SSPG and CPG compute it from the gear size); sets the case diameter and mass"
   },
   {
    "name": "case_mounting_hole_shift",
@@ -1372,7 +1372,7 @@
    "attr": "fw_s_calc",
    "category": "dependent",
    "subtype": "stress rule",
-   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < 2 x planet_bearing_width + planet_bearing_gap, the planet and ring width is raised to that value; then the gears must fit the stator height less gear_axial_margin_mm: when the ring is wider than that, all three widths are scaled by (stator_height - gear_axial_margin_mm) / ring width, so the capped gears carry the same fraction of the torque; fw_s_calc = b (scaled)",
+   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < planet_bearings_per_planet x planet_bearing_width + (planet_bearings_per_planet - 1) x planet_bearing_gap (3dp 8 mm, metal 3.5 mm), the planet and ring width is raised to that value; then the gears must fit the stator height less gear_axial_margin_mm: when the ring is wider than that, all three widths are scaled by (stator_height - gear_axial_margin_mm) / ring width, so the capped gears carry the same fraction of the torque; fw_s_calc = b (scaled)",
    "depends_on": [
     "module",
     "Ns",
@@ -1450,7 +1450,7 @@
    "attr": "fw_p",
    "category": "dependent",
    "subtype": "stress rule",
-   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < 2 x planet_bearing_width + planet_bearing_gap, the planet and ring width is raised to that value; then the gears must fit the stator height less gear_axial_margin_mm: when the ring is wider than that, all three widths are scaled by (stator_height - gear_axial_margin_mm) / ring width, so the capped gears carry the same fraction of the torque; fw_p = b (scaled)",
+   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < planet_bearings_per_planet x planet_bearing_width + (planet_bearings_per_planet - 1) x planet_bearing_gap (3dp 8 mm, metal 3.5 mm), the planet and ring width is raised to that value; then the gears must fit the stator height less gear_axial_margin_mm: when the ring is wider than that, all three widths are scaled by (stator_height - gear_axial_margin_mm) / ring width, so the capped gears carry the same fraction of the torque; fw_p = b (scaled)",
    "depends_on": [
     "module",
     "Ns",
@@ -1528,7 +1528,7 @@
    "attr": "fw_r",
    "category": "dependent",
    "subtype": "stress rule",
-   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < 2 x planet_bearing_width + planet_bearing_gap, the planet and ring width is raised to that value; then the gears must fit the stator height less gear_axial_margin_mm: when the ring is wider than that, all three widths are scaled by (stator_height - gear_axial_margin_mm) / ring width, so the capped gears carry the same fraction of the torque; fw_r = b (scaled)",
+   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < planet_bearings_per_planet x planet_bearing_width + (planet_bearings_per_planet - 1) x planet_bearing_gap (3dp 8 mm, metal 3.5 mm), the planet and ring width is raised to that value; then the gears must fit the stator height less gear_axial_margin_mm: when the ring is wider than that, all three widths are scaled by (stator_height - gear_axial_margin_mm) / ring width, so the capped gears carry the same fraction of the torque; fw_r = b (scaled)",
    "depends_on": [
     "module",
     "Ns",
@@ -1745,7 +1745,7 @@
     "key": "sec_carrier_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the ISSPG 3DP design parameters"
+   "reason": "secondary carrier plate (3dp 6.4 mm; metal 3 mm: aluminium, as SSPG/INSSPG); sets the sun length, the ring hub or middle carrier plate and the actuator width"
   },
   {
    "name": "sun_hub_nut_wrench_size",
@@ -2023,7 +2023,7 @@
     "key": "ring_stator_case_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the ISSPG 3DP design parameters"
+   "reason": "wall of the ring housing at the stator bore; also the steel ring wall beyond the module (3dp: pitch circle + module + 3 mm, in the mass and the max-diameter check) and, in metal, the 3 mm floor of getRingWallMM"
   },
   {
    "name": "ring_hub_offset_stator_hole_PCD",
@@ -2220,7 +2220,57 @@
     "key": "planet_bearing_gap"
    },
    "confidence": "high",
-   "reason": "axial gap between the two planet bearings (one in each planet gear); with the bearing width it sets the smallest planet and ring width"
+   "reason": "axial gap between the two planet bearings (3dp; metal has one per planet, so no gap); with the bearing width it sets the smallest planet and ring width"
+  },
+  {
+   "name": "planet_bearings_per_planet",
+   "attr": "planet_bearings_per_planet",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "isspg_params.json",
+    "block": "isspg_3DP_design_parameters",
+    "key": "planet_bearings_per_planet"
+   },
+   "confidence": "high",
+   "reason": "bearings inside each planet (3dp 2; metal 1 MR128, 8 x 12 x 3.5 mm: the 688 leaves no RO80 design); sets the smallest planet (and ring) face width, the bearing pockets and the bearing count in the mass"
+  },
+  {
+   "name": "planet_bearing_mass_kg",
+   "attr": "planet_bearing_mass_kg",
+   "category": "fixed",
+   "subtype": "bearing (chosen part)",
+   "source": {
+    "file": "isspg_params.json",
+    "block": "isspg_3DP_design_parameters",
+    "key": "planet_bearing_mass_kg"
+   },
+   "confidence": "high",
+   "reason": "mass of one planet bearing (3dp 1 g; metal 1 g, an MR128)"
+  },
+  {
+   "name": "planet_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "isspg_params.json",
+    "block": "isspg_3DP_design_parameters",
+    "key": "planet_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest planet rim round its bearing, in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "ring_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "isspg_params.json",
+    "block": "isspg_3DP_design_parameters",
+    "key": "ring_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest ring rim behind the teeth, in tooth heights (getRingWallMM: the steel ring wall and the ring-fits check maxRingGearOD); null: module + ring_stator_case_thickness as before (3dp), metal 1.2 (AGMA backup ratio), at least 3 mm"
   },
   {
    "name": "carrier_thickness_mid_min",
@@ -2233,7 +2283,57 @@
     "key": "carrier_thickness_mid_min"
    },
    "confidence": "high",
-   "reason": "smallest middle carrier plate (6 mm); the plate grows when the ring hub would otherwise be thinner than ring_hub_thickness_min"
+   "reason": "smallest middle carrier plate (3dp 6 mm; metal 4 mm: aluminium, as WPG's carrier); the plate grows when the ring hub would otherwise be thinner than ring_hub_thickness_min"
+  },
+  {
+   "name": "carrier_fill_wall_mm",
+   "attr": "carrier_fill_wall_mm",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "isspg_params.json",
+    "block": "isspg_3DP_design_parameters",
+    "key": "carrier_fill_wall_mm"
+   },
+   "confidence": "high",
+   "reason": "metal only: when the ring hub is at its minimum, the middle carrier plate above carrier_thickness_mid_min is a tube of this wall at the plate's outer diameter, not solid (mass only, no CAD; a modelling assumption); null: solid (3dp), metal 3 mm"
+  },
+  {
+   "name": "input_bearing_bore_slack_mm",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "isspg_params.json",
+    "block": "isspg_3DP_design_parameters",
+    "key": "input_bearing_bore_slack_mm"
+   },
+   "confidence": "high",
+   "reason": "in the config (shared with ISSPG inside) but not read by ISSPG compact, whose input bearing is fixed by config keys"
+  },
+  {
+   "name": "sun_hub_web_thickness",
+   "attr": "sun_hub_web_thickness",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "isspg_params.json",
+    "block": "isspg_3DP_design_parameters",
+    "key": "sun_hub_web_thickness"
+   },
+   "confidence": "high",
+   "reason": "metal only: the sun hub is a web of this thickness over its full diameter, the centre boss and a wall of the same thickness round the sun-2 bearing pocket, not a solid disc (mass only, no CAD; a modelling assumption); null: solid (3dp), metal 3 mm"
+  },
+  {
+   "name": "input_bearing_seat_wall_mm",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "isspg_params.json",
+    "block": "isspg_3DP_design_parameters",
+    "key": "input_bearing_seat_wall_mm"
+   },
+   "confidence": "high",
+   "reason": "in the config (shared with ISSPG inside) but not read by ISSPG compact, whose input bearing sits in a boss of its own"
   },
   {
    "name": "ring_hub_thickness_min",

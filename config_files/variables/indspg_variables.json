@@ -451,7 +451,7 @@
     "key": "sec_carrier_thickness1"
    },
    "confidence": "high",
-   "reason": "constant from the INDSPG 3DP design parameters"
+   "reason": "constant from the INDSPG 3DP design parameters; 3dp 4 mm, metal 3 mm (aluminium)"
   },
   {
    "name": "a1_sun_coupler_hub_thickness",
@@ -464,7 +464,7 @@
     "key": "sun_coupler_hub_thickness1"
    },
    "confidence": "high",
-   "reason": "constant from the INDSPG 3DP design parameters"
+   "reason": "constant from the INDSPG 3DP design parameters; 3dp 4 mm, metal 3 mm"
   },
   {
    "name": "a1_clearance_sun_coupler_sec_carrier",
@@ -507,16 +507,17 @@
   },
   {
    "name": "a1_ring_radial_thickness",
-   "attr": "ring_radial_thickness",
-   "category": "fixed",
-   "subtype": "wall thickness",
-   "source": {
-    "file": "indspg_params.json",
-    "block": "indspg_design_parameters_3DP",
-    "key": "ring_radial_thickness"
-   },
+   "attr": "ring_radial_thickness1",
+   "category": "dependent",
+   "subtype": "formula",
+   "formula": "ring_radial_thickness if ring_min_rim_tooth_heights is None else (ring_radial_thickness if ring_radial_thickness > 1.25 * a1_module + ring_min_rim_tooth_heights * 2.25 * a1_module else 1.25 * a1_module + ring_min_rim_tooth_heights * 2.25 * a1_module)",
+   "depends_on": [
+    "ring_radial_thickness",
+    "ring_min_rim_tooth_heights",
+    "a1_module"
+   ],
    "confidence": "high",
-   "reason": "constant from the INDSPG 3DP design parameters (one value for both stages)"
+   "reason": "stage-1 ring gear wall from the pitch circle (getRingWallMM): 3dp the fixed ring_radial_thickness; metal at least ring_radial_thickness, or the dedendum plus a rim of ring_min_rim_tooth_heights tooth heights with the stage's own module; also the stage's steel ring mass (the stage-1 ring housing reaches the rotor bore; this is its steel part)"
   },
   {
    "name": "a1_ring_to_chamfer_clearance",
@@ -1357,7 +1358,7 @@
    "attr": "fw_r2",
    "category": "dependent",
    "subtype": "stress rule",
-   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque x stage-1 gear ratio / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < 2 x planet_bearing_width + planet_bearing_gap, b is raised to that value; a2_fw_r = b (the planet width is a copy)",
+   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque x stage-1 gear ratio / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < n x planet_bearing_width + (n - 1) x planet_bearing_gap (n = planet_bearings_per_planet), b is raised to that value; a2_fw_r = b (the planet width is a copy)",
    "depends_on": [
     "a2_module",
     "a2_Ns",
@@ -1372,10 +1373,11 @@
     "FOS",
     "serviceFactor",
     "a2_planet_bearing_width",
-    "planet_bearing_gap"
+    "planet_bearing_gap",
+    "planet_bearings_per_planet"
    ],
    "confidence": "high",
-   "reason": "stage-2 ring face width from the tooth-stress rule, raised to hold the planet's two bearings; the planet width is a copy"
+   "reason": "stage-2 ring face width from the tooth-stress rule, raised to hold the planet's bearings (3dp two, metal one); the planet width is a copy"
   },
   {
    "name": "a2_alpha_r",
@@ -1533,7 +1535,7 @@
     "key": "sec_carrier_thickness2"
    },
    "confidence": "high",
-   "reason": "constant from the INDSPG 3DP design parameters"
+   "reason": "constant from the INDSPG 3DP design parameters; 3dp 5 mm, metal 3 mm (aluminium)"
   },
   {
    "name": "a2_sun_coupler_hub_thickness",
@@ -1605,28 +1607,28 @@
   },
   {
    "name": "a2_ring_radial_thickness",
-   "attr": "ring_radial_thickness",
-   "category": "fixed",
-   "subtype": "wall thickness",
-   "source": {
-    "file": "indspg_params.json",
-    "block": "indspg_design_parameters_3DP",
-    "key": "ring_radial_thickness"
-   },
+   "attr": "ring_radial_thickness2",
+   "category": "dependent",
+   "subtype": "formula",
+   "formula": "ring_radial_thickness if ring_min_rim_tooth_heights is None else (ring_radial_thickness if ring_radial_thickness > 1.25 * a2_module + ring_min_rim_tooth_heights * 2.25 * a2_module else 1.25 * a2_module + ring_min_rim_tooth_heights * 2.25 * a2_module)",
+   "depends_on": [
+    "ring_radial_thickness",
+    "ring_min_rim_tooth_heights",
+    "a2_module"
+   ],
    "confidence": "high",
-   "reason": "same value as a1_ring_radial_thickness (the CAD writes it under both stage prefixes); constant from the INDSPG 3DP design parameters (one value for both stages)",
-   "alias_of": "a1_ring_radial_thickness"
+   "reason": "stage-2 ring gear wall from the pitch circle (getRingWallMM): 3dp the fixed ring_radial_thickness; metal at least ring_radial_thickness, or the dedendum plus a rim of ring_min_rim_tooth_heights tooth heights with the stage's own module; also the stage's steel ring mass"
   },
   {
    "name": "a2_ring_OD",
    "attr": "ring_OD2",
    "category": "dependent",
    "subtype": "formula",
-   "formula": "a2_Nr * a2_module + a1_ring_radial_thickness * 2",
+   "formula": "a2_Nr * a2_module + a2_ring_radial_thickness * 2",
    "depends_on": [
     "a2_Nr",
     "a2_module",
-    "a1_ring_radial_thickness"
+    "a2_ring_radial_thickness"
    ],
    "confidence": "high",
    "reason": "stage-2 ring outer diameter: the ring's pitch diameter plus two ring walls"
@@ -2544,7 +2546,7 @@
     "key": "stator_casing_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the INDSPG 3DP design parameters (one value for both stages)"
+   "reason": "constant from the INDSPG 3DP design parameters (one value for both stages): case wall round the stator, base plate, the plate over the stator and the stage-2 ring flange; 3dp 3.5 mm, metal 2 mm (machined aluminium)"
   },
   {
    "name": "stator_casing_hole_allen_socket_head_dia",
@@ -3032,6 +3034,71 @@
    "reason": "axial gap between the two planet bearings (one in each planet gear); with the bearing width it sets the smallest planet and ring width of both stages; one key for both stages (decided 2026-10-31)"
   },
   {
+   "name": "planet_bearings_per_planet",
+   "attr": "planet_bearings_per_planet",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "indspg_params.json",
+    "block": "indspg_design_parameters_3DP",
+    "key": "planet_bearings_per_planet"
+   },
+   "confidence": "high",
+   "reason": "bearings inside each stage-2 planet (3dp 2, metal 1); sets the smallest stage-2 planet (and ring) face width and the bearing count in the mass; stage 1 has one needle bearing per planet"
+  },
+  {
+   "name": "planet_bearing_mass_kg",
+   "attr": "planet_bearing_mass_kg",
+   "category": "fixed",
+   "subtype": "bearing (chosen part)",
+   "source": {
+    "file": "indspg_params.json",
+    "block": "indspg_design_parameters_3DP",
+    "key": "planet_bearing_mass_kg"
+   },
+   "confidence": "high",
+   "reason": "mass of one stage-2 planet bearing (3dp 1 g as before; metal: NSK 688, 4.02 g)"
+  },
+  {
+   "name": "planet_min_rim_tooth_heights",
+   "attr": "planet_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "indspg_params.json",
+    "block": "indspg_design_parameters_3DP",
+    "key": "planet_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest rim round the bearing in each stage-2 planet, in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "ring_radial_thickness",
+   "attr": "ring_radial_thickness",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "indspg_params.json",
+    "block": "indspg_design_parameters_3DP",
+    "key": "ring_radial_thickness"
+   },
+   "confidence": "high",
+   "reason": "smallest ring gear wall from the pitch circle, both stages (3dp 4 mm, the ring wall; metal 3 mm, the minimum: machined steel ring); used by getRingWallMM"
+  },
+  {
+   "name": "ring_min_rim_tooth_heights",
+   "attr": "ring_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "indspg_params.json",
+    "block": "indspg_design_parameters_3DP",
+    "key": "ring_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "ring rim behind the teeth, in tooth heights, both stages (getRingWallMM); null: the fixed ring_radial_thickness (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
    "name": "sun_hub_rotor_gap",
    "attr": "sun_hub_rotor_gap",
    "category": "fixed",
@@ -3403,7 +3470,7 @@
     "key": "ring2RadialWidthMM"
    },
    "confidence": "high",
-   "reason": "in the config but never read"
+   "reason": "not read by the actuator; gearbox_runner's stage-2 max-diameter rule uses it (stator_wire_OD - 2 x this) and, in metal, ringFitsConstraint adds it back (3dp 4 mm, metal 3 mm)"
   },
   {
    "name": "GEAR_RATIO_MIN",

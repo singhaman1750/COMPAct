@@ -116,9 +116,9 @@ def test_planet_stack_cap_comes_from_the_config(monkeypatch, tmp_path, gb):
 @pytest.mark.parametrize("gb", TYPES)
 def test_planet_bearing_gap_comes_from_the_config(monkeypatch, tmp_path, gb):
     """planet_bearing_gap (config) sets the smallest planet widths: the two planets hold two bearings and the gap,
-    each gear at least one bearing and half the gap. On the metal golden design the rings sum to 15.8 mm; a 20 mm gap
-    (minimum 27 mm, each at least 3.5 + 10 = 13.5 mm) raises both rings to 13.5, so fw_p_s = 13.5 + 1.5 = 15.0;
-    fw_s_calc is unchanged and nothing outside the downstream chain changes."""
+    each gear at least one bearing and half the gap. On the metal golden design the rings sum to about 16 mm; a 20 mm
+    gap (each gear at least planet_bearing_width + 10 mm: 14 mm with metal's 4 mm MR105) raises both rings to that, so
+    fw_p_s = it + 1.5; fw_s_calc is unchanged and nothing outside the downstream chain changes."""
     def run(gap, folder):
         folder.mkdir()
         actuator, _, _, onshape = design(monkeypatch, folder, gb, f"{gb}__RI100__20__metal")
@@ -127,8 +127,9 @@ def test_planet_bearing_gap_comes_from_the_config(monkeypatch, tmp_path, gb):
         return {n: float(x) for n, x in onshape}
 
     base, more = run(None, tmp_path / "a"), run(20.0, tmp_path / "b")
-    assert base["fw_r_b"] + base["fw_r_s"] < 27.0 and base["fw_r_b"] < 13.5 and base["fw_r_s"] < 13.5      # below the new minimum
-    assert more["fw_r_b"] == more["fw_p_b"] == more["fw_r_s"] == 13.5 and more["fw_p_s"] == 13.5 + more["clearance_planet"]
+    w = base["planet_bearing_width"] + 20.0 / 2                                                          # each gear's new minimum
+    assert base["fw_r_b"] + base["fw_r_s"] < 2 * w and base["fw_r_b"] < w and base["fw_r_s"] < w        # below the new minimum
+    assert more["fw_r_b"] == more["fw_p_b"] == more["fw_r_s"] == w and more["fw_p_s"] == w + more["clearance_planet"]
     assert more["fw_s_calc"] == base["fw_s_calc"]
     changed = {k for k in base if base[k] != more[k]}
     assert {"fw_r_b", "fw_p_b", "fw_r_s", "fw_p_s", "fw_s_used"} <= changed <= downstream_of(gb, "planet_bearing_gap")

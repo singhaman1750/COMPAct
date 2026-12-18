@@ -129,7 +129,7 @@
     "key": "Motor_case_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the WPG 3DP design parameters"
+   "reason": "motor case wall (3dp 2.5; metal 2, machined aluminium); case diameters and mass"
   },
   {
    "name": "air_flow_hole_offset",
@@ -238,7 +238,7 @@
     "key": "base_plate_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the WPG 3DP design parameters"
+   "reason": "motor case base plate (3dp 4; metal 2.5, machined aluminium); actuator width and case mass"
   },
   {
    "name": "bearing_ID",
@@ -248,14 +248,16 @@
    "lookup": {
     "function": "bearings_discrete",
     "args": {
-     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_case_thickness"
+     "idRequiredMM": "(module_s * Nr_s + 2 * module_s + 2 * small_ring_case_thickness) if ring_min_rim_tooth_heights is None else (module_s * Nr_s + 2 * (ringRadialWidthMMSmall if ringRadialWidthMMSmall > 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s else 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s))"
     },
     "method": "getBearingIDMM"
    },
    "depends_on": [
     "small_ring_case_thickness",
     "module_s",
-    "Nr_s"
+    "Nr_s",
+    "ring_min_rim_tooth_heights",
+    "ringRadialWidthMMSmall"
    ],
    "confidence": "high",
    "reason": "catalogue bearing chosen by bearings_discrete for the bore the design needs (smallest one that fits); this is its bore"
@@ -268,14 +270,16 @@
    "lookup": {
     "function": "bearings_discrete",
     "args": {
-     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_case_thickness"
+     "idRequiredMM": "(module_s * Nr_s + 2 * module_s + 2 * small_ring_case_thickness) if ring_min_rim_tooth_heights is None else (module_s * Nr_s + 2 * (ringRadialWidthMMSmall if ringRadialWidthMMSmall > 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s else 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s))"
     },
     "method": "getBearingODMM"
    },
    "depends_on": [
     "small_ring_case_thickness",
     "module_s",
-    "Nr_s"
+    "Nr_s",
+    "ring_min_rim_tooth_heights",
+    "ringRadialWidthMMSmall"
    ],
    "confidence": "high",
    "reason": "catalogue bearing chosen by bearings_discrete for the bore the design needs (smallest one that fits); this is its outer diameter"
@@ -288,14 +292,16 @@
    "lookup": {
     "function": "bearings_discrete",
     "args": {
-     "idRequiredMM": "module_s * Nr_s + 2 * module_s + 2 * small_ring_case_thickness"
+     "idRequiredMM": "(module_s * Nr_s + 2 * module_s + 2 * small_ring_case_thickness) if ring_min_rim_tooth_heights is None else (module_s * Nr_s + 2 * (ringRadialWidthMMSmall if ringRadialWidthMMSmall > 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s else 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s))"
     },
     "method": "getBearingWidthMM"
    },
    "depends_on": [
     "small_ring_case_thickness",
     "module_s",
-    "Nr_s"
+    "Nr_s",
+    "ring_min_rim_tooth_heights",
+    "ringRadialWidthMMSmall"
    ],
    "confidence": "high",
    "reason": "catalogue bearing chosen by bearings_discrete for the bore the design needs (smallest one that fits); this is its width"
@@ -496,7 +502,7 @@
     "key": "carrier_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the WPG 3DP design parameters"
+   "reason": "planet carrier plate thickness (3dp 6; metal 4, aluminium); carrier mass, the small ring's wall round the carrier and the actuator width"
   },
   {
    "name": "carrier_trapezoidal_support_hole_PCD_offset_bearing_ID",
@@ -1561,7 +1567,7 @@
     "key": "planet_bore"
    },
    "confidence": "high",
-   "reason": "constant from the WPG 3DP design parameters"
+   "reason": "planet hole for the bearings (3dp 10; metal 12, the planet bearings' outer diameter); planet mass"
   },
   {
    "name": "planet_pin_bolt_dia",
@@ -1703,7 +1709,7 @@
     "key": "sec_carrier_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the WPG 3DP design parameters"
+   "reason": "secondary carrier plate thickness (3dp 5; metal 3, aluminium); housing step case_dist, sun length and mass"
   },
   {
    "name": "small_ring_case_thickness",
@@ -1716,7 +1722,7 @@
     "key": "small_ring_case_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the WPG 3DP design parameters"
+   "reason": "the small ring's wall beyond its addendum circle in 3dp (module + this from the pitch circle; sets the output bearing's bore); metal uses the rim-rule wall instead (getRingWallSmallMM)"
   },
   {
    "name": "small_ring_output_wall_thickness",
@@ -1928,7 +1934,7 @@
     "key": "sun_coupler_hub_thickness"
    },
    "confidence": "high",
-   "reason": "constant from the WPG 3DP design parameters"
+   "reason": "sun hub thickness (3dp 4; metal 3, steel, part of the sun); housing step case_dist and sun mass"
   },
   {
    "name": "sun_hub_dia",
@@ -2150,7 +2156,7 @@
     "key": "clearance_motor_and_case_min"
    },
    "confidence": "high",
-   "reason": "the configured gap between the big ring's wall and the motor case (clearance_motor_and_case), used by the CAD and the mass code"
+   "reason": "the configured gap between the big ring's wall and the motor case (clearance_motor_and_case), used by the CAD and the mass code (3dp 5; metal 2, a machined case bore is concentric with the motor mount)"
   },
   {
    "name": "case_mounting_hole_wall_overlap",
@@ -2265,7 +2271,7 @@
     "key": "ringRadialWidthMMSmall"
    },
    "confidence": "high",
-   "reason": "minimum wall of the small ring gear, read by the gearbox class (ring2RadialWidthMM); not written to the CAD file (the CAD ring wall is ring_radial_thickness)"
+   "reason": "minimum wall of the small ring gear (3dp 5; metal 3, the floor of the rim rule), read by the gearbox class (ring2RadialWidthMM, getRingWallSmallMM: in metal the small ring's outer diameter, so the output bearing); not written to the CAD file"
   },
   {
    "name": "ringRadialWidthMMBig",
@@ -2278,7 +2284,7 @@
     "key": "ringRadialWidthMMBig"
    },
    "confidence": "high",
-   "reason": "minimum wall of the big ring gear, read by the gearbox class (ring1RadialWidthMM) and the runner (maxGearboxDiameter); the CAD's ring_radial_thickness reads the same key"
+   "reason": "minimum wall of the big ring gear (3dp 5; metal 3, the floor of the rim rule), read by the gearbox class (ring1RadialWidthMM, getRingWallBigMM) and the runner (maxGearboxDiameter); the CAD's ring_radial_thickness reads the same key"
   },
   {
    "name": "sCarrierExtrusionDiaMM",
@@ -2317,7 +2323,7 @@
     "key": "gearbox_casing_thickness"
    },
    "confidence": "high",
-   "reason": "gearbox casing wall, read by the actuator class; used by the mass model, not written to the CAD file"
+   "reason": "gearbox housing wall round the big ring (3dp 4; metal 2, machined aluminium, as the motor case wall), read by the actuator class; used by the mass model, not written to the CAD file"
   },
   {
    "name": "small_ring_gear_casing_thickness",
@@ -2511,6 +2517,32 @@
    },
    "confidence": "high",
    "reason": "optimiser setting: limits of the search, not a part dimension"
+  },
+  {
+   "name": "planet_min_rim_tooth_heights",
+   "attr": "planet_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "wpg_params.json",
+    "block": "wpg_3DP_design_parameters",
+    "key": "planet_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest rim round the bearing in each planet gear, in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "ring_min_rim_tooth_heights",
+   "attr": "ring_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "wpg_params.json",
+    "block": "wpg_3DP_design_parameters",
+    "key": "ring_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest rim behind the teeth of both ring gears, in tooth heights (getRingWallBigMM, getRingWallSmallMM); null: the fixed walls (3dp), metal 1.2 (AGMA backup ratio)"
   }
  ],
  "unused_config_blocks": [

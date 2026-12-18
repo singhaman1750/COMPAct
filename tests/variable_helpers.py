@@ -96,7 +96,7 @@ def _branches_icpg(a):
 
 
 def _branches_isspg(a):
-    return {"carrier / ring hub: the ring hub reaches its 3 mm minimum": a.carrier_thickness_mid != 6,
+    return {"carrier / ring hub: the ring hub reaches its 3 mm minimum": a.carrier_thickness_mid != a.carrier_thickness_mid_min,
             "stator-height cap applies": a.torque_carried_fraction < 1.0}
 
 
@@ -137,7 +137,7 @@ def _branches_dspg(a):
 GEARBOXES = {
     "sspg": Gearbox(
         "sspg", "SSPG", "sspg_equations", "planetaryGearbox",
-        counts={"input": 18, "optimisation": 4, "fixed": 43, "dependent": 48}, code_only=29,
+        counts={"input": 18, "optimisation": 4, "fixed": 42, "dependent": 49}, code_only=34,
         set_gears=_set_sspg,
         from_opt=lambda p: (p[2], p[3], p[4], p[5], p[1]),           # [gr, n, Ns, Np, Nr, module]
         extra=[("U8_Lite", (20, 40, 100, 1.2, 3)), ("MAD_M6C12_KV170", (18, 30, 78, 0.5, 3)),
@@ -145,7 +145,7 @@ GEARBOXES = {
         branches=_branches_single),
     "cpg": Gearbox(
         "cpg", "CPG", "cpg_equations", "compoundPlanetaryGearbox",
-        counts={"input": 18, "optimisation": 5, "fixed": 42, "dependent": 54}, code_only=32,
+        counts={"input": 18, "optimisation": 5, "fixed": 42, "dependent": 54}, code_only=34,
         set_gears=_set_cpg,
         from_opt=lambda p: (p[2], p[3], p[4], p[5], p[6], p[7], p[1]),   # [gr, n, Ns, Np_b, Np_s, Nr, m_b, m_s]
         extra=[("MAD_M6C12_KV170", (18, 70, 30, 118, 1.0, 1.0, 3)), ("U8_Lite", (30, 30, 30, 90, 0.5, 0.5, 3)),
@@ -154,7 +154,7 @@ GEARBOXES = {
         branches=_branches_cpg),
     "inwpg_dependent": Gearbox(
         "inwpg_dependent", "INWPG", "inwpg_dependent_equations", "inrunnerWolfromPlanetaryGearbox",
-        counts={"input": 21, "optimisation": 5, "fixed": 59, "dependent": 61}, code_only=27,
+        counts={"input": 21, "optimisation": 5, "fixed": 57, "dependent": 63}, code_only=36,
         set_gears=_set_wpg,
         from_opt=lambda p: (p[2], p[3], p[5], p[4], p[6], p[7], p[8], p[1]),   # [gr, n, Ns, Np_b, Nr_b, Np_s, Nr_s, m_b, m_s]
         extra=[("RI100", (28, 44, 28, 116, 100, 1.2, 1.2, 4))],     # module 1.2: the planet stack is under the cap
@@ -162,21 +162,21 @@ GEARBOXES = {
         params_name="inwpg_params_dependent.json"),
     "indspg": Gearbox(
         "indspg", "INDSPG", "indspg_equations", "inrunnerdoubleStagePlanetaryGearbox",
-        counts={"input": 12, "optimisation": 15, "fixed": 109, "dependent": 74}, code_only=49,
+        counts={"input": 12, "optimisation": 15, "fixed": 107, "dependent": 76}, code_only=54,
         set_gears=_set_dspg,
         # [gr, n1, n2, Ns1, Np1, Nr1, Ns2, Np2, Nr2, module1, module2]
         from_opt=lambda p: (p[3], p[4], p[5], p[9], p[1], p[6], p[7], p[8], p[10], p[2]),
         extra=[], branches=_branches_indspg, config_file="indspg_motor_config.json"),
     "idspg": Gearbox(
         "idspg", "IDSPG", "idspg_equations", "internaldoubleStagePlanetaryGearbox",
-        counts={"input": 20, "optimisation": 15, "fixed": 79, "dependent": 84}, code_only=51,
+        counts={"input": 20, "optimisation": 15, "fixed": 77, "dependent": 86}, code_only=61,
         set_gears=_set_dspg,
         # [gr, n1, n2, Ns1, Np1, Nr1, Ns2, Np2, Nr2, module1, module2]
         from_opt=lambda p: (p[3], p[4], p[5], p[9], p[1], p[6], p[7], p[8], p[10], p[2]),
         extra=[], config_file="idspg_motor_config.json"),
     "icpg": Gearbox(
         "icpg", "ICPG", "icpg_equations", "internalcompoundPlanetaryGearbox",
-        counts={"input": 25, "optimisation": 5, "fixed": 48, "dependent": 39}, code_only=31,
+        counts={"input": 25, "optimisation": 5, "fixed": 48, "dependent": 39}, code_only=35,
         set_gears=_set_cpg,
         from_opt=lambda p: (p[2], p[3], p[4], p[5], p[6], p[7], p[1]),   # [gr, n, Ns, Np_b, Np_s, Nr, m_b, m_s]
         extra=[("RO100", (30, 30, 30, 90, 1.2, 1.2, 3))],         # module 1.2: short gears, the sun length hits the motor-height floor
@@ -184,7 +184,7 @@ GEARBOXES = {
         config_file="motor_config.json"),
     "isspg_compact": Gearbox(
         "isspg_compact", "ISSPG", "isspg_compact_equations", "planetaryGearbox",
-        counts={"input": 24, "optimisation": 4, "fixed": 57, "dependent": 60}, code_only=33,
+        counts={"input": 24, "optimisation": 4, "fixed": 57, "dependent": 60}, code_only=41,
         set_gears=_set_sspg,
         from_opt=lambda p: (p[2], p[3], p[4], p[5], p[1]),           # [gr, n, Ns, Np, Nr, module, ...]
         extra=[("RO100", (24, 54, 132, 1.2, 3))],        # module 1.2: short gears (the ring hub hits its 3 mm minimum), no width cap
@@ -192,7 +192,7 @@ GEARBOXES = {
         params_name="isspg_params.json", has_plain=False),
     "isspg_inside": Gearbox(
         "isspg_inside", "ISSPG", "isspg_inside_equations", "planetaryGearbox",
-        counts={"input": 26, "optimisation": 4, "fixed": 54, "dependent": 63}, code_only=36,
+        counts={"input": 26, "optimisation": 4, "fixed": 54, "dependent": 63}, code_only=44,
         set_gears=_set_sspg,
         from_opt=lambda p: (p[2], p[3], p[4], p[5], p[1]),           # [gr, n, Ns, Np, Nr, module, ...]
         extra=[("RO100", (30, 60, 150, 1.2, 3))],        # module 1.2: short gears (the ring hub hits its 3 mm minimum), no width cap
@@ -200,7 +200,7 @@ GEARBOXES = {
         params_name="isspg_params.json", has_plain=False),
     "inwpg_independent": Gearbox(
         "inwpg_independent", "INWPG", "inwpg_independent_equations", "inrunnerWolfromPlanetaryGearbox",
-        counts={"input": 21, "optimisation": 5, "fixed": 62, "dependent": 62}, code_only=26,
+        counts={"input": 21, "optimisation": 5, "fixed": 60, "dependent": 64}, code_only=34,
         set_gears=_set_wpg,
         from_opt=lambda p: (p[2], p[3], p[5], p[4], p[6], p[7], p[8], p[1]),   # [gr, n, Ns, Np_b, Nr_b, Np_s, Nr_s, m_b, m_s]
         extra=[("RI100", (28, 44, 28, 116, 100, 1.2, 1.2, 4))],     # module 1.2: the planet stack is under the cap
@@ -208,19 +208,19 @@ GEARBOXES = {
         params_name="inwpg_params_independent.json"),
     "incpg_dependent": Gearbox(
         "incpg_dependent", "INCPG", "incpg_dependent_equations", "inrunnerCompoundPlanetaryGearbox",
-        counts={"input": 21, "optimisation": 5, "fixed": 54, "dependent": 54}, code_only=23,
+        counts={"input": 21, "optimisation": 5, "fixed": 54, "dependent": 54}, code_only=29,
         set_gears=_set_cpg,
         from_opt=lambda p: (p[2], p[3], p[4], p[5], p[6], p[7], p[1]),   # [gr, n, Ns, Np_b, Np_s, Nr, m_b, m_s]
         extra=[], branches=_branches_incpg_dependent),
     "incpg_independent": Gearbox(
         "incpg_independent", "INCPG", "incpg_independent_equations", "inrunnerCompoundPlanetaryGearbox",
-        counts={"input": 21, "optimisation": 5, "fixed": 57, "dependent": 55}, code_only=22,
+        counts={"input": 21, "optimisation": 5, "fixed": 57, "dependent": 55}, code_only=29,
         set_gears=_set_cpg,
         from_opt=lambda p: (p[2], p[3], p[4], p[5], p[6], p[7], p[1]),   # [gr, n, Ns, Np_b, Np_s, Nr, m_b, m_s]
         extra=[]),
     "insspg_type_1": Gearbox(
         "insspg_type_1", "INSSPG", "insspg_type_1_equations", "planetaryGearbox",
-        counts={"input": 12, "optimisation": 4, "fixed": 56, "dependent": 35}, code_only=65,
+        counts={"input": 12, "optimisation": 4, "fixed": 56, "dependent": 35}, code_only=70,
         set_gears=_set_sspg,
         from_opt=lambda p: (p[2], p[3], p[4], p[5], p[1]),           # [gr, n, Ns, Np, Nr, module, ...]
         extra=[("RI100", (18, 28, 74, 0.5, 4))],                    # small carrier: the sun support is not capped
@@ -228,7 +228,7 @@ GEARBOXES = {
         params_name="insspg_params.json", config_file="insspg_motor_config.json"),
     "insspg_type_2": Gearbox(
         "insspg_type_2", "INSSPG", "insspg_type_2_equations", "planetaryGearbox",
-        counts={"input": 12, "optimisation": 4, "fixed": 56, "dependent": 35}, code_only=65,
+        counts={"input": 12, "optimisation": 4, "fixed": 56, "dependent": 35}, code_only=70,
         set_gears=_set_sspg,
         from_opt=lambda p: (p[2], p[3], p[4], p[5], p[1]),
         extra=[("RI100", (18, 28, 74, 0.5, 4))],                    # small carrier: the sun support is not capped
@@ -236,7 +236,7 @@ GEARBOXES = {
         params_name="insspg_params.json", config_file="insspg_motor_config.json"),
     "wpg": Gearbox(
         "wpg", "WPG", "wpg_equations", "wolfromPlanetaryGearbox",
-        counts={"input": 18, "optimisation": 5, "fixed": 52, "dependent": 68}, code_only=36,
+        counts={"input": 18, "optimisation": 5, "fixed": 52, "dependent": 68}, code_only=38,
         set_gears=_set_wpg,
         # [gr, n, Ns, Np_b, Nr_b, Np_s, Nr_s, module_b, module_s]
         from_opt=lambda p: (p[2], p[3], p[5], p[4], p[6], p[7], p[8], p[1]),
@@ -244,7 +244,7 @@ GEARBOXES = {
         branches=_branches_wpg),
     "dspg": Gearbox(
         "dspg", "DSPG", "dspg_equations", "doubleStagePlanetaryGearbox",
-        counts={"input": 36, "optimisation": 15, "fixed": 90, "dependent": 114}, code_only=34,
+        counts={"input": 36, "optimisation": 15, "fixed": 88, "dependent": 116}, code_only=39,
         set_gears=_set_dspg,
         # [gr, n1, n2, Ns1, Np1, Nr1, Ns2, Np2, Nr2, module1, module2]
         from_opt=lambda p: (p[3], p[4], p[5], p[9], p[1], p[6], p[7], p[8], p[10], p[2]),
@@ -281,9 +281,15 @@ def write_design(monkeypatch, folder, gb, motor, material, gears):
     return actuator, optimizer, plain, onshape
 
 
+PINNED_DIR = Path(__file__).resolve().parent / "pinned_designs"
+
+
 def golden_design(name):
-    """(gearbox, motor, material, gear set, the baseline's Onshape file text) of a golden case."""
-    b = json.loads((BASELINE_DIR / f"{name}.json").read_text(encoding="utf-8"))
+    """(gearbox, motor, material, gear set, the baseline's Onshape file text) of a golden case.
+    "pinned/<case>" reads a frozen copy from tests/pinned_designs/ instead: the design a test was
+    written for, which stays fixed when the golden baselines are re-recorded (e.g. new cost weights)."""
+    path = PINNED_DIR / f"{name[len('pinned/'):]}.json" if name.startswith("pinned/") else BASELINE_DIR / f"{name}.json"
+    b = json.loads(path.read_text(encoding="utf-8"))
     gb = b["gb_type"]
     (text,) = [t for p, t in b["cad_files"].items() if p.endswith(f"{GEARBOXES[gb].cad_file}_onshape.txt")]
     return gb, b["motor"], b.get("material", "3dp"), GEARBOXES[gb].from_opt(b["opt_parameters"]), text

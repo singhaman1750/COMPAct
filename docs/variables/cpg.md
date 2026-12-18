@@ -23,9 +23,9 @@ Confidence:
 |---|---|---|
 | Input | 18 | 2 |
 | Optimisation | 5 | 1 |
-| Fixed | 42 | 25 |
+| Fixed | 42 | 27 |
 | Dependent | 54 | 4 |
-| **Total** | **119** | **32** |
+| **Total** | **119** | **34** |
 
 CAD variables by confidence: high 119, medium 0, low 0
 
@@ -79,10 +79,10 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 3 | `case_mounting_hole_dia` | fastener size | cpg_params.json → cpg_3DP_design_parameters → `case_mounting_hole_dia` |  | high | constant from the SSPG 3DP design parameters |
 | 4 | `output_mounting_hole_dia` | fastener size | cpg_params.json → cpg_3DP_design_parameters → `output_mounting_hole_dia` |  | high | constant from the SSPG 3DP design parameters |
 | 5 | `clearance_case_mount_holes_shell_thickness` | clearance | cpg_params.json → cpg_3DP_design_parameters → `clearance_case_mount_holes_shell_thickness` |  | high | constant from the SSPG 3DP design parameters |
-| 6 | `sec_carrier_thickness` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `sec_carrier_thickness` |  | high | constant from the SSPG 3DP design parameters |
-| 7 | `sun_coupler_hub_thickness` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `sun_coupler_hub_thickness` |  | high | constant from the SSPG 3DP design parameters |
+| 6 | `sec_carrier_thickness` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `sec_carrier_thickness` |  | high | secondary carrier plate (3dp 5 mm; metal 3 mm: aluminium, planet pin load shared by the two carrier plates); sets case_dist, the sun length and the actuator width |
+| 7 | `sun_coupler_hub_thickness` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `sun_coupler_hub_thickness` |  | high | sun hub that bolts to the motor (3dp 4 mm; metal 3 mm: steel, motor torque on 4 M4 screws); sets case_dist and the actuator width |
 | 8 | `clearance_sun_coupler_sec_carrier` | clearance | cpg_params.json → cpg_3DP_design_parameters → `clearance_sun_coupler_sec_carrier` |  | high | constant from the SSPG 3DP design parameters |
-| 9 | `Motor_case_thickness` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `Motor_case_thickness` |  | high | constant from the SSPG 3DP design parameters |
+| 9 | `Motor_case_thickness` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `Motor_case_thickness` |  | high | motor case wall (3dp 2.5 mm; metal 2 mm: machined aluminium tube, output torque about 1 MPa shear); sets the case diameter and mass |
 | 10 | `output_mounting_nut_depth` | fastener size | cpg_params.json → cpg_3DP_design_parameters → `output_mounting_nut_depth` |  | high | constant from the SSPG 3DP design parameters |
 | 11 | `case_mounting_bolt_depth` | fastener size | cpg_params.json → cpg_3DP_design_parameters → `case_mounting_bolt_depth` |  | high | constant from the SSPG 3DP design parameters |
 | 12 | `ring_to_chamfer_clearance` | clearance | cpg_params.json → cpg_3DP_design_parameters → `ring_to_chamfer_clearance` |  | high | constant from the SSPG 3DP design parameters |
@@ -92,7 +92,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 16 | `pattern_num_bulge` | feature size | cpg_params.json → cpg_3DP_design_parameters → `pattern_num_bulge` |  | high | constant for the decorative/grip pattern on the case |
 | 17 | `pattern_depth` | feature size | cpg_params.json → cpg_3DP_design_parameters → `pattern_depth` |  | high | constant for the decorative/grip pattern on the case |
 | 18 | `case_mounting_nut_clearance` | clearance | cpg_params.json → cpg_3DP_design_parameters → `case_mounting_nut_clearance` |  | high | constant from the SSPG 3DP design parameters |
-| 19 | `base_plate_thickness` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `base_plate_thickness` |  | high | constant from the SSPG 3DP design parameters |
+| 19 | `base_plate_thickness` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `base_plate_thickness` |  | high | motor case end plate the motor bolts to (3dp 4 mm; metal 2.5 mm: aluminium, M3 driver holes tapped, 5 threads); sets the actuator width and case mass |
 | 20 | `case_mounting_surface_height` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `case_mounting_surface_height` |  | high | constant from the SSPG 3DP design parameters |
 | 21 | `central_hole_offset_from_motor_mount_PCD` | feature size | cpg_params.json → cpg_3DP_design_parameters → `central_hole_offset_from_motor_mount_PCD` |  | high | constant from the SSPG 3DP design parameters |
 | 22 | `air_flow_hole_offset` | feature size | cpg_params.json → cpg_3DP_design_parameters → `air_flow_hole_offset` |  | high | constant from the SSPG 3DP design parameters |
@@ -110,7 +110,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 34 | `standard_bearing_insertion_chamfer` | feature size | cpg_params.json → cpg_3DP_design_parameters → `standard_bearing_insertion_chamfer` |  | high | constant from the SSPG 3DP design parameters |
 | 35 | `planet_bearing_OD` | bearing (chosen part) | cpg_params.json → cpg_3DP_design_parameters → `planet_bearing_OD` |  | high | constant from the SSPG 3DP design parameters |
 | 36 | `planet_bearing_width` | bearing (chosen part) | cpg_params.json → cpg_3DP_design_parameters → `planet_bearing_width` |  | high | constant from the SSPG 3DP design parameters |
-| 37 | `planet_bore` | planet part | cpg_params.json → cpg_3DP_design_parameters → `planet_bore` |  | high | constant planet bore from the SSPG 3DP design parameters |
+| 37 | `planet_bore` | planet part | cpg_params.json → cpg_3DP_design_parameters → `planet_bore` |  | high | planet hole for the bearings (3dp 10; metal 12, the planet bearings' outer diameter); planet mass |
 | 38 | `sun_shaft_bearing_ID` | bearing (chosen part) | cpg_params.json → cpg_3DP_design_parameters → `sun_shaft_bearing_ID` |  | high | constant from the SSPG 3DP design parameters |
 | 39 | `sun_central_bolt_dia` | fastener size | cpg_params.json → cpg_3DP_design_parameters → `sun_central_bolt_dia` |  | high | constant from the SSPG 3DP design parameters |
 | 40 | `bearing_retainer_thickness` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `bearing_retainer_thickness` |  | high | constant from the SSPG 3DP design parameters |
@@ -156,7 +156,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 33 | `output_mounting_nut_wrench_size` | lookup | `nuts_and_bolts_dimensions(bolt_dia=output_mounting_hole_dia, bolt_type=socket_head)` → nut_width_across_flats | output_mounting_hole_dia | high | standard socket-head fastener size for the chosen bolt diameter |
 | 34 | `output_mounting_nut_thickness` | lookup | `nuts_and_bolts_dimensions(bolt_dia=output_mounting_hole_dia, bolt_type=socket_head)` → nut_thickness | output_mounting_hole_dia | high | standard socket-head fastener size for the chosen bolt diameter |
 | 35 | `case_mounting_hole_allen_socket_dia` | lookup | `nuts_and_bolts_dimensions(bolt_dia=case_mounting_hole_dia, bolt_type=socket_head)` → bolt_head_dia | case_mounting_hole_dia | high | standard socket-head fastener size for the chosen bolt diameter |
-| 36 | `ring_radial_thickness` | formula | `ringRadialWidthMM if Nr * module_s + ringRadialWidthMM * 2 > bearing_OD else (bearing_OD + standard_clearance_1_5mm * 2 - Nr * module_s) / 2` | Nr, module_s, ringRadialWidthMM, bearing_OD, standard_clearance_1_5mm | high | ring gear wall: the configured minimum (ringRadialWidthMM), or thicker so the ring reaches the output bearing. The mass model always uses the minimum (ISSUES bug 17). In SSPG it is a fixed config value |
+| 36 | `ring_radial_thickness` | formula | `(ringRadialWidthMM if ring_min_rim_tooth_heights is None else (ringRadialWidthMM if ringRadialWidthMM > 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s else 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s)) if Nr * module_s + (ringRadialWidthMM if ring_min_rim_tooth_heights is None else (ringRadialWidthMM if ringRadialWidthMM > 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s else 1.25 * module_s + ring_min_rim_tooth_heights * 2.25 * module_s)) * 2 > bearing_OD else (bearing_OD + standard_clearance_1_5mm * 2 - Nr * module_s) / 2` | Nr, module_s, ringRadialWidthMM, ring_min_rim_tooth_heights, bearing_OD, standard_clearance_1_5mm | high | ring gear wall: getRingWallMM (3dp: ringRadialWidthMM; metal: max(ringRadialWidthMM, the dedendum plus a rim of ring_min_rim_tooth_heights tooth heights)), or thicker so the ring reaches the output bearing. The mass model always uses getRingWallMM (ISSUES bug 17) |
 | 37 | `ring_OD` | formula | `Nr * module_s + ring_radial_thickness * 2` | Nr, module_s, ring_radial_thickness | high | ring gear outer diameter (small module) |
 | 38 | `case_mounting_wrench_size` | lookup | `nuts_and_bolts_dimensions(bolt_dia=case_mounting_hole_dia, bolt_type=socket_head)` → nut_width_across_flats | case_mounting_hole_dia | high | standard socket-head fastener size for the chosen bolt diameter |
 | 39 | `case_mounting_nut_thickness` | lookup | `nuts_and_bolts_dimensions(bolt_dia=case_mounting_hole_dia, bolt_type=socket_head)` → nut_thickness | case_mounting_hole_dia | high | standard socket-head fastener size for the chosen bolt diameter |
@@ -176,11 +176,11 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 53 | `alpha_p_s` | formula | `(sqrt(dp_p_s**2 - db_p_s**2) / db_p_s) * 180 / pi - pressure_angle_rad * 180 / pi` | dp_p_s, db_p_s, pressure_angle_rad | high | involute angle used to draw the tooth |
 | 54 | `beta_p_s` | formula | `(360 / (4 * Np_s) - alpha_p_s) * 2` | Np_s, alpha_p_s | high | tooth angle used to draw the tooth |
 
-## Used by the code, not written to the CAD file (32)
+## Used by the code, not written to the CAD file (34)
 
 | # | Variable | Sub-type | Source / formula | Depends on | Confidence | Why |
 |---|---|---|---|---|---|---|
-| 1 | `ringRadialWidthMM` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `ringRadialWidthMM` |  | high | minimum ring gear wall, shared by the CAD's ring_radial_thickness rule, the mass model and the gearbox's outer-diameter check |
+| 1 | `ringRadialWidthMM` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `ringRadialWidthMM` |  | high | smallest ring gear wall from the pitch circle (3dp 5 mm, the ring wall; metal 3 mm, the minimum: machined steel ring); used by getRingWallMM |
 | 2 | `planetMinDistanceMM` | constraint constant | cpg_params.json → cpg_3DP_design_parameters → `planetMinDistanceMM` |  | high | minimum gap between neighbouring planets; only in the old interference check, which CPG doesn't call |
 | 3 | `sCarrierExtrusionDiaMM` | constraint constant | cpg_params.json → cpg_3DP_design_parameters → `sCarrierExtrusionDiaMM` |  | high | carrier extrusion diameter in the planet-interference constraint |
 | 4 | `sCarrierExtrusionClearanceMM` | constraint constant | cpg_params.json → cpg_3DP_design_parameters → `sCarrierExtrusionClearanceMM` |  | high | clearance in the planet-interference constraint |
@@ -190,7 +190,7 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 8 | `gear_allowable_stress` | material | config.json → Material_properties.<gear material> → `maxAllowableStressMPa` |  | high | allowable tooth stress of the gear material, chosen with the material mode (3dp: PLA, metal: steel); sets the face widths |
 | 9 | `FOS` | safety factor | config.json → MIT_params → `FOS` |  | high | factor of safety in the tooth-stress rule |
 | 10 | `serviceFactor` | safety factor | config.json → MIT_params → `serviceFactor` |  | high | service factor on the motor torque in the tooth-stress rule |
-| 11 | `clearance_motor_and_case_min` | clearance | cpg_params.json → cpg_3DP_design_parameters → `clearance_motor_and_case_min` |  | high | smallest radial gap between the motor and the case; sets clearance_motor_and_case (CAD) and the case mass |
+| 11 | `clearance_motor_and_case_min` | clearance | cpg_params.json → cpg_3DP_design_parameters → `clearance_motor_and_case_min` |  | high | smallest radial gap between the motor and the case (3dp 5 mm; metal 2 mm: machined bore concentric with the motor mount); sets clearance_motor_and_case (CAD) and the case mass |
 | 12 | `case_mounting_hole_wall_overlap` | clearance | cpg_params.json → cpg_3DP_design_parameters → `case_mounting_hole_wall_overlap` |  | high | how far the case mounting holes cut into the case wall (0 = the hole just touches the wall); sets case_mounting_hole_shift |
 | 13 | `bearing_mount_wall_bolt_dia_multiple` | wall thickness | cpg_params.json → cpg_3DP_design_parameters → `bearing_mount_wall_bolt_dia_multiple` |  | high | bearing-mount wall per side, in output-bolt diameters; sets bearing_mount_thickness (CAD) and the bearing-holding structure mass |
 | 14 | `planet_bearing_gap` | clearance | cpg_params.json → cpg_3DP_design_parameters → `planet_bearing_gap` |  | high | axial gap between the two planet bearings (one in each planet gear); with them it sets the smallest planet widths |
@@ -212,6 +212,8 @@ From `config_files/variables/rules.json`; the test holds every gearbox's file to
 | 30 | `MAX_GB_DIA_MULT_FACTOR` | search bound | cpg_params.json → cpg_optimization_parameters → `MAX_GB_DIA_MULT_FACTOR` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 31 | `MAX_GB_DIA_MULT_FACTOR_SMALL_MOTOR` | search bound | cpg_params.json → cpg_optimization_parameters → `MAX_GB_DIA_MULT_FACTOR_SMALL_MOTOR` |  | high | optimiser setting: limits of the search, not a part dimension |
 | 32 | `SMALL_MOTOR_DIA_MM` | search bound | cpg_params.json → cpg_optimization_parameters → `SMALL_MOTOR_DIA_MM` |  | high | optimiser setting: limits of the search, not a part dimension |
+| 33 | `planet_min_rim_tooth_heights` | constraint constant | cpg_params.json → cpg_3DP_design_parameters → `planet_min_rim_tooth_heights` |  | high | smallest rim round the bearing in each planet gear, in tooth heights (planetHoldsBearingConstraint); null: not checked (3dp), metal 1.2 (AGMA backup ratio) |
+| 34 | `ring_min_rim_tooth_heights` | constraint constant | cpg_params.json → cpg_3DP_design_parameters → `ring_min_rim_tooth_heights` |  | high | smallest ring rim behind the teeth, in tooth heights (getRingWallMM); null: fixed ring wall (3dp), metal 1.2 (AGMA backup ratio) |
 
 ## Config blocks CPG doesn't read
 

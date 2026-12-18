@@ -1,6 +1,6 @@
 {
  "gearbox": "idspg",
- "about": "Every IDSPG variable sorted into input / optimisation / fixed / dependent. 'cad_variables' are the 198 variables IDSPG writes to CADs/IDSPG/idspg_equations_onshape.txt (and the same names to idspg_equations.txt), in that order, under the stage prefixes a1_ / a2_; 36 of them are written twice under both prefixes, and the second name is marked 'alias_of' the first (same value, same classification). 'code_only' are values the code uses but does not write to the CAD file, plus every config key the CAD does not use; 'unused_config_blocks' are config blocks IDSPG never reads. tests/test_variable_categories.py checks the lists against the code and re-evaluates every formula and lookup; docs/variables/idspg.md is generated from this file (python tools/variables/render.py).",
+ "about": "Every IDSPG variable sorted into input / optimisation / fixed / dependent. 'cad_variables' are the 198 variables IDSPG writes to CADs/IDSPG/idspg_equations_onshape.txt (and the same names to idspg_equations.txt), in that order, under the stage prefixes a1_ / a2_; 35 of them are written twice under both prefixes, and the second name is marked 'alias_of' the first (same value, same classification). 'code_only' are values the code uses but does not write to the CAD file, plus every config key the CAD does not use; 'unused_config_blocks' are config blocks IDSPG never reads. tests/test_variable_categories.py checks the lists against the code and re-evaluates every formula and lookup; docs/variables/idspg.md is generated from this file (python tools/variables/render.py).",
  "categories": {
   "input": "chosen parts and material: the motor's dimensions and torque, the motor driver's mount dimensions, the gear material's allowable stress",
   "optimisation": "searched by the optimiser: teeth, module, number of planets",
@@ -327,7 +327,7 @@
    "attr": "fw_r1",
    "category": "dependent",
    "subtype": "stress rule",
-   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < 2 x planet_bearing_width + planet_bearing_gap, b is raised to that value; a1_fw_r = b (the planet width is a copy)",
+   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < n x planet_bearing_width + (n - 1) x planet_bearing_gap (n = planet_bearings_per_planet1), b is raised to that value; a1_fw_r = b (the planet width is a copy)",
    "depends_on": [
     "a1_module",
     "a1_Ns",
@@ -340,10 +340,11 @@
     "FOS",
     "serviceFactor",
     "a1_planet_bearing_width",
-    "planet_bearing_gap"
+    "planet_bearing_gap",
+    "planet_bearings_per_planet1"
    ],
    "confidence": "high",
-   "reason": "stage-1 ring face width from the tooth-stress rule, raised to hold the planet's two bearings; the planet width is a copy (ISSUES bug 14, wide 3D-printed stage-1 gears, is still open)"
+   "reason": "stage-1 ring face width from the tooth-stress rule, raised to hold the planet's bearings (stage 1 two; stage 2 3dp two, metal one); the planet width is a copy (ISSUES bug 14, wide 3D-printed stage-1 gears, is still open)"
   },
   {
    "name": "a1_alpha_r",
@@ -489,16 +490,17 @@
   },
   {
    "name": "a1_ring_radial_thickness",
-   "attr": "ring_radial_thickness",
-   "category": "fixed",
-   "subtype": "wall thickness",
-   "source": {
-    "file": "idspg_params.json",
-    "block": "idspg_design_parameters_3DP",
-    "key": "ring_radial_thickness"
-   },
+   "attr": "ring_radial_thickness1",
+   "category": "dependent",
+   "subtype": "formula",
+   "formula": "ring1RadialWidthMM if ring_min_rim_tooth_heights is None else (ring1RadialWidthMM if ring1RadialWidthMM > 1.25 * a1_module + ring_min_rim_tooth_heights * 2.25 * a1_module else 1.25 * a1_module + ring_min_rim_tooth_heights * 2.25 * a1_module)",
+   "depends_on": [
+    "ring1RadialWidthMM",
+    "ring_min_rim_tooth_heights",
+    "a1_module"
+   ],
    "confidence": "high",
-   "reason": "constant from the IDSPG 3DP design parameters (one value for both stages)"
+   "reason": "stage-1 ring gear wall from the pitch circle (getRingWallMM): 3dp the fixed ring1RadialWidthMM; metal at least ring1RadialWidthMM, or the dedendum plus a rim of ring_min_rim_tooth_heights tooth heights with the stage's own module; the steel part of the stage-1 ring housing (which reaches the stator bore)"
   },
   {
    "name": "a1_ring_OD",
@@ -1240,7 +1242,7 @@
    "attr": "fw_r2",
    "category": "dependent",
    "subtype": "stress rule",
-   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque x stage-1 gear ratio / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < 2 x planet_bearing_width + planet_bearing_gap, b is raised to that value; a2_fw_r = b (the planet width is a copy)",
+   "rule": "b = FOS x Ft x qe x qk / (gear_allowable_stress x module) (mitStressAnalysisMinFacewidth), with Ft = serviceFactor x motor_peak_torque x stage-1 gear ratio / (num_planet x sun pitch radius), qe = 1 / sun-planet contact ratio, qk = curve fit in Ns; if b < n x planet_bearing_width + (n - 1) x planet_bearing_gap (n = planet_bearings_per_planet2), b is raised to that value; a2_fw_r = b (the planet width is a copy)",
    "depends_on": [
     "a2_module",
     "a2_Ns",
@@ -1255,10 +1257,11 @@
     "FOS",
     "serviceFactor",
     "a2_planet_bearing_width",
-    "planet_bearing_gap"
+    "planet_bearing_gap",
+    "planet_bearings_per_planet2"
    ],
    "confidence": "high",
-   "reason": "stage-2 ring face width from the tooth-stress rule, raised to hold the planet's two bearings; the planet width is a copy"
+   "reason": "stage-2 ring face width from the tooth-stress rule, raised to hold the planet's bearings (stage 1 two; stage 2 3dp two, metal one); the planet width is a copy"
   },
   {
    "name": "a2_alpha_r",
@@ -1482,28 +1485,28 @@
   },
   {
    "name": "a2_ring_radial_thickness",
-   "attr": "ring_radial_thickness",
-   "category": "fixed",
-   "subtype": "wall thickness",
-   "source": {
-    "file": "idspg_params.json",
-    "block": "idspg_design_parameters_3DP",
-    "key": "ring_radial_thickness"
-   },
+   "attr": "ring_radial_thickness2",
+   "category": "dependent",
+   "subtype": "formula",
+   "formula": "ring2RadialWidthMM if ring_min_rim_tooth_heights is None else (ring2RadialWidthMM if ring2RadialWidthMM > 1.25 * a2_module + ring_min_rim_tooth_heights * 2.25 * a2_module else 1.25 * a2_module + ring_min_rim_tooth_heights * 2.25 * a2_module)",
+   "depends_on": [
+    "ring2RadialWidthMM",
+    "ring_min_rim_tooth_heights",
+    "a2_module"
+   ],
    "confidence": "high",
-   "reason": "same value as a1_ring_radial_thickness (the CAD writes it under both stage prefixes); constant from the IDSPG 3DP design parameters (one value for both stages)",
-   "alias_of": "a1_ring_radial_thickness"
+   "reason": "stage-2 ring gear wall from the pitch circle (getRingWallMM): 3dp the fixed ring2RadialWidthMM; metal at least ring2RadialWidthMM, or the dedendum plus a rim of ring_min_rim_tooth_heights tooth heights with the stage's own module; also the stage's steel ring mass and ring OD"
   },
   {
    "name": "a2_ring_OD",
    "attr": "ring_OD2",
    "category": "dependent",
    "subtype": "formula",
-   "formula": "a2_Nr * a2_module + a1_ring_radial_thickness * 2",
+   "formula": "a2_Nr * a2_module + a2_ring_radial_thickness * 2",
    "depends_on": [
     "a2_Nr",
     "a2_module",
-    "a1_ring_radial_thickness"
+    "a2_ring_radial_thickness"
    ],
    "confidence": "high",
    "reason": "stage-2 ring outer diameter: the ring's pitch diameter plus two ring walls"
@@ -2877,6 +2880,136 @@
    "reason": "axial gap between the two planet bearings (one in each planet gear); with the bearing width it sets the smallest planet and ring width of both stages; one key for both stages (decided 2026-10-31)"
   },
   {
+   "name": "planet_bearings_per_planet1",
+   "attr": "planet_bearings_per_planet1",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "idspg_params.json",
+    "block": "idspg_design_parameters_3DP",
+    "key": "planet_bearings_per_planet1"
+   },
+   "confidence": "high",
+   "reason": "bearings side by side in each stage-1 planet (two MR128, 8 x 12 x 3.5, in both modes); sets the smallest stage-1 planet (and ring) face width and the bearing count in the mass"
+  },
+  {
+   "name": "planet_bearings_per_planet2",
+   "attr": "planet_bearings_per_planet2",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "idspg_params.json",
+    "block": "idspg_design_parameters_3DP",
+    "key": "planet_bearings_per_planet2"
+   },
+   "confidence": "high",
+   "reason": "bearings in each stage-2 planet (3dp 2, metal 1: NSK 688); sets the smallest stage-2 planet (and ring) face width and the bearing count in the mass"
+  },
+  {
+   "name": "planet_bearing_mass_kg1",
+   "attr": "planet_bearing_mass_kg1",
+   "category": "fixed",
+   "subtype": "bearing (chosen part)",
+   "source": {
+    "file": "idspg_params.json",
+    "block": "idspg_design_parameters_3DP",
+    "key": "planet_bearing_mass_kg1"
+   },
+   "confidence": "high",
+   "reason": "mass of one stage-1 planet bearing (1 g in both modes, as before)"
+  },
+  {
+   "name": "planet_bearing_mass_kg2",
+   "attr": "planet_bearing_mass_kg2",
+   "category": "fixed",
+   "subtype": "bearing (chosen part)",
+   "source": {
+    "file": "idspg_params.json",
+    "block": "idspg_design_parameters_3DP",
+    "key": "planet_bearing_mass_kg2"
+   },
+   "confidence": "high",
+   "reason": "mass of one stage-2 planet bearing (3dp 1 g as before; metal: NSK 688, 4.02 g)"
+  },
+  {
+   "name": "planet_min_rim_tooth_heights",
+   "attr": "planet_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "idspg_params.json",
+    "block": "idspg_design_parameters_3DP",
+    "key": "planet_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "smallest rim round the bearing(s) in each planet of both stages, in tooth heights (planetHoldsBearingConstraint, each stage with its own bearing OD); null: not checked (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "clearance_rotor_and_case",
+   "attr": "clearance_rotor_and_case",
+   "category": "fixed",
+   "subtype": "clearance",
+   "source": {
+    "file": "idspg_params.json",
+    "block": "idspg_design_parameters_3DP",
+    "key": "clearance_rotor_and_case"
+   },
+   "confidence": "high",
+   "reason": "radial gap between the spinning rotor and the motor case wall (case bore = rotor OD + 2 x gap; also the case, top plate and stage-2 flange OD); 3dp 3 (was 4 x standard_clearance_1_5mm on the diameter), metal 2; read by the code but not written to the CAD file"
+  },
+  {
+   "name": "case_base_plate_thickness",
+   "attr": "case_base_plate_thickness",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "idspg_params.json",
+    "block": "idspg_design_parameters_3DP",
+    "key": "case_base_plate_thickness"
+   },
+   "confidence": "high",
+   "reason": "motor case base plate thickness; null (3dp): a full disc as high as the bottom sun bearing + 1.5 (5.5 mm); metal 2.5 with a boss round the bottom sun bearing (bearing OD + 6 x 1.5 = 36 mm) that keeps the 5.5 mm; read by the code but not written to the CAD file"
+  },
+  {
+   "name": "ring_radial_thickness",
+   "attr": "ring_radial_thickness",
+   "category": "fixed",
+   "subtype": "wall thickness",
+   "source": {
+    "file": "idspg_params.json",
+    "block": "idspg_design_parameters_3DP",
+    "key": "ring_radial_thickness"
+   },
+   "confidence": "high",
+   "reason": "the old one-value ring wall of both stages (5 mm); read but no longer used: each stage has its own wall (ring1RadialWidthMM, ring2RadialWidthMM, plan B6); not written to the CAD file"
+  },
+  {
+   "name": "ring_min_rim_tooth_heights",
+   "attr": "ring_min_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "idspg_params.json",
+    "block": "idspg_design_parameters_3DP",
+    "key": "ring_min_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "ring rim behind the teeth, in tooth heights, both stages (getRingWallMM); null: the fixed ring1/ring2RadialWidthMM (3dp), metal 1.2 (AGMA backup ratio)"
+  },
+  {
+   "name": "sun2_rim_tooth_heights",
+   "attr": "sun2_rim_tooth_heights",
+   "category": "fixed",
+   "subtype": "constraint constant",
+   "source": {
+    "file": "idspg_params.json",
+    "block": "idspg_design_parameters_3DP",
+    "key": "sun2_rim_tooth_heights"
+   },
+   "confidence": "high",
+   "reason": "stage-2 sun gear (steel) wall from the pitch circle, max(3 mm, 1.25 x module + k x 2.25 x module) with k this value, at least the central bolt hole (getSun2BoreMM); null (3dp): a solid sun with only the bolt hole; metal 1.2 (a hollow sun, modelling assumption with no CAD); read by the code but not written to the CAD file"
+  },
+  {
    "name": "sun_hub_clearance_multiple",
    "attr": "sun_hub_clearance_multiple",
    "category": "fixed",
@@ -3255,7 +3388,7 @@
     "key": "ring1RadialWidthMM"
    },
    "confidence": "high",
-   "reason": "read by the code but not written to the CAD file"
+   "reason": "smallest stage-1 ring gear wall from the pitch circle (getRingWallMM; 3dp 5 mm, metal 3 mm: machined steel ring); also gearbox_runner's stage-1 max-diameter rule (Stator_ID - 2 x this); not written to the CAD file"
   },
   {
    "name": "ring2RadialWidthMM",
@@ -3268,7 +3401,7 @@
     "key": "ring2RadialWidthMM"
    },
    "confidence": "high",
-   "reason": "read by the code but not written to the CAD file"
+   "reason": "smallest stage-2 ring gear wall from the pitch circle (getRingWallMM; 3dp 5 mm, metal 3 mm: machined steel ring); was read and never used before the per-stage walls (plan B6); not written to the CAD file"
   },
   {
    "name": "GEAR_RATIO_MIN",

@@ -92,6 +92,9 @@ def test_metal_mode_uses_steel_gears_and_aluminium_structure(gb_type):
         assert gearbox.densityGears == materials[gear_name]["density"]
         assert gearbox.densityStructure == materials[structure_name]["density"]
         assert gearbox.maxGearAllowableStressMPa == materials[gear_name]["maxAllowableStressMPa"]
+        # gear-mesh friction comes from the gear material (double-stage types keep it per stage)
+        stages = [getattr(gearbox, s) for s in ("Stage1", "Stage2") if hasattr(gearbox, s)] or [gearbox]
+        assert [stage.mu for stage in stages] == [materials[gear_name]["coefficientOfFriction"]] * len(stages)
         assert actuator.results_suffix == suffix
 
 

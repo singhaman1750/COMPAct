@@ -84,12 +84,267 @@ metal case per gearbox type.
    (`tools/actuator_map/maps/v2/`, 2026-11-03).
 2. **Separate thicknesses and clearances for metal mode.** Metal parts don't need the 3D-printing
    clearances (e.g. `loose_clearance_3DP`) and can be thinner than printed ones. Metal mode needs
-   its own design settings per gearbox; until then it reuses the 3D-printed shapes.
+   its own design settings per gearbox; until then it reuses the 3D-printed shapes. Planned as the
+   task list below.
+
+#### Metal: realistic values, one gearbox type at a time (planned 2026-11-27, in progress)
+
+Goal: realistic numbers (mass, sizes, efficiency) for metal actuators. Rules:
+- No metal CAD. Metal runs compute the CAD values in memory (the map's diameters need them) but
+  never write into `CADs/` or push to Onshape. The Onshape models are not changed.
+- 3D-printed results, CAD files and the 3D-printed golden cases stay identical. Only the metal
+  golden case of the type being changed is re-recorded, with a mass breakdown of what moved.
+- Every metal value gets a one-line reason. [docs/reference_actuators.md](docs/reference_actuators.md)
+  is a sanity check, not a target.
+- One type per task. The user may add their own changes to a type's task.
+
+Changes (each type's task goes through them; names differ per type, see
+`config_files/variables/<type>_variables.json`):
+- **M0 setup (once, with SSPG):** metal override sections `<type>_metal_design_parameters` /
+  `<type>_metal_optimization_parameters` applied only in metal mode (unknown keys are an error);
+  metal writes no CAD files and `--onshape` refuses metal; `final_design` returns no CAD files for
+  metal.
+- **M1 one planet bearing:** bearings per planet as a setting (3dp 2, metal 1) in the planet width
+  rule and the bearing count; per-bearing mass as a setting (3dp 1 g); a real metal bearing (width,
+  OD, bore, mass) with matching pin and planet hole. Compound / Wolfrom types: big and small planet.
+- **M2 motor-to-case gap** (SSPG `clearance_motor_and_case_min` 5 mm).
+- **M3 plates:** carrier, sun hub, bearing retainer thicknesses.
+- **M4 case:** case wall, base plate, mounting surface.
+- **M5 print clearances** with one clear purpose (SSPG `clearance_planet`); shared ones such as
+  `standard_clearance_1_5mm` only after checking each use. **Not doing** (user, 2026-11-28).
+- **M6 walls around bolts** (SSPG `bearing_mount_wall_bolt_dia_multiple`). **Not doing for SSPG**
+  (user, 2026-11-28): 7 mm instead of 8 mm saves only 7–9 g, and 6 mm leaves 1 mm between the
+  tapped M4 hole and the output bearing seat. Review per type.
+- **M7 ring gear wall** (SSPG `ringRadialWidthMM`; also the max-diameter rule that uses it). Metal:
+  wall = max(minimum, dedendum + rim of 1.2 tooth heights), so no module is rejected.
+- **M8 smallest module** for metal, only if realistic. **Not doing** (user, 2026-11-28).
+- **Shared by all types (once, not per type):** G1 friction coefficient for lubricated steel
+  (done 2026-12-03: 0.1, see below); G2 check the steel allowable stress (done 2026-12-03: 400 MPa kept).
+- **After all types:** metal sweep, map v4 (its 3dp part was to equal v3, but the new cost weights apply to
+  3dp too, so 3dp changes as well).
+
+Per type:
+- [x] M0 setup (branch `metal-m0-setup`, 2026-11-27): no results change, all 58 golden cases match
+- [x] SSPG — M1 done (one NSK 688 per planet, rim check; 979 → 886 g at U8_Lite 6.5:1,
+  [docs/metal_sspg_mass.md](docs/metal_sspg_mass.md)); M2 done (motor-to-case gap 2 mm; 886 →
+  850 g, case 6 mm smaller); M3 done (secondary carrier and sun hub 3 mm, retainer kept 2 mm;
+  850 → 812 g, 3 mm narrower); M4 done (case wall 2 mm, base plate 2.5 mm, mounting surface kept
+  4 mm; 812 → 766 g, 1.5 mm narrower); M7 done (ring wall max(3 mm, 3.95 × module); 4–7:1
+  12–18 g lighter; at 6.5:1 the exact-ratio set now fits, 766 → 815 g); M5, M6, M8 not doing
+- [x] CPG — M1 done (two MR128 per planet kept, 12 mm hole, rim check on both planet gears; 802 → 811 g
+  at U8_Lite 10:1, [docs/metal_cpg_mass.md](docs/metal_cpg_mass.md)); M2 done (motor-to-case gap 2 mm;
+  811 → 788 g, case 6 mm smaller); M3 done (secondary carrier and sun hub 3 mm, retainer kept 2 mm;
+  788 → 762 g, 3 mm narrower); M4 done (case wall 2 mm, base plate 2.5 mm, mounting surface kept
+  4 mm; 762 → 717 g, 1.5 mm narrower); M7 done (ring wall max(3 mm, 3.95 × small module); 717 → 701 g);
+  M5, M6, M8 not doing
+- [x] WPG — M1 done (two MR128 per planet kept, 12 mm hole, rim check on both planet gears; 1,238 → 1,229 g
+  at U8_Lite 20:1, [docs/metal_wpg_mass.md](docs/metal_wpg_mass.md)); M2 done (motor-to-case gap 2 mm;
+  1,229 → 1,211 g, case 6 mm smaller); M3 done (secondary carrier and sun hub 3 mm, retainer kept 2 mm;
+  1,211 → 1,160 g, 3 mm narrower); M3b done (planet carrier 4 mm; 1,160 → 1,132 g, 2 mm narrower)
+  M4 done (case wall 2 mm, base plate 2.5 mm, mounting surface kept 4 mm; 1,132 → 1,088 g, 1.5 mm narrower);
+  M4b done (gearbox housing wall 2 mm; 1,088 → 1,059 g); M7 done (both ring walls max(3 mm, 3.95 × module),
+  big-ring floor in the mass model, max-diameter rule +4 mm; 1,059 → 902 g with a 76.2 mm output bearing;
+  MN8014 20:1 and 30:1 pick heavier, narrower sets under today's cost weights); M5, M6, M8 not doing
+- [x] DSPG — M1 done (one 688 per planet in both stages, 16 mm hole, rim check; planets 8 → 5 mm;
+  1,241 → 1,200 g at U8_Lite 20:1, [docs/metal_dspg_mass.md](docs/metal_dspg_mass.md)); M2 done (motor-to-case
+  gap 2 mm; 1,200 → 1,163 g); M3 done (both secondary carriers and the sun hub 3 mm; 1,163 → 1,095 g,
+  5 mm narrower); M4 done (case wall 2 mm, base plate 2.5 mm; 1,095 → 1,049 g); M7 done (each stage's
+  ring wall max(3 mm, 3.95 × its module), ring-fits check; 1,049 → 993 g); stage-2 pin load over the
+  688 rating (noted); M5, M6, M8 not doing
+- [x] ICPG — [docs/metal_icpg_mass.md](docs/metal_icpg_mass.md): M1 skipped (two MR128 per planet kept: light,
+  holes fit; a rim check would remove RO80 8:1); M2 done (rotor-to-case gap 2 mm; 2,125.0 → 2,112.4 g at RO100
+  10:1); M3 done (secondary carrier 3 mm, sun hub 4 mm; → 2,076.8 g, 2.3 mm narrower); M4 done (case wall,
+  bottom plate and lid flange 2 mm, one key; → 1,991.9 g); M7 done (ring wall max(3 mm, 3.95 × small module),
+  ring-fits check inside the stator bore; → 1,952.6 g); E1 done (lightest input bearing within 3 mm of the
+  bore; RO80 8:1 75 × 95 × 10 → 76.2 × 88.9 × 6.35, 1,218.2 → 1,031.3 g, 3.65 mm narrower; RO100 unchanged);
+  E4 done (main carrier plate 4 mm + bearing seat; → **1,925.0 g**, RO80 8:1 **1,020.6 g**, RO100 6:1 1,768.6 g);
+  same gears in every case; E2 (bug 26) and E3 wait for the CAD; bugs 25, 27, 28 logged; M5, M6, M8 not doing
+- [x] ISSPG inside and compact — [docs/metal_isspg_mass.md](docs/metal_isspg_mass.md), RO100 6.5:1 inside / compact:
+  M2 done (motor-to-case gap 2 mm; 1,782 / 1,702 → 1,749 / 1,686 g); M4 done (case wall and both plates 2 mm,
+  one key; → 1,697 / 1,634 g, 1 mm narrower); M3 done (secondary carrier 3 mm; → 1,704 / 1,641 g: the ring hub
+  is at its minimum, so a thicker carrier plate); X5 done (carrier fill above the minimum as a 3 mm tube, no CAD;
+  → 1,685 / 1,613 g); X1 done (middle carrier minimum 4 mm; → 1,678 / 1,606 g; test helper bug B8 fixed);
+  X2 done (inside: lightest input bearing within 3 mm of the bore, RO80 149 → 70 g; bug B5 fixed); M1 done
+  (option C1, one MR128 per planet, rim check; → 1,684 / 1,612 g, RO80 planets 8 → 3.6 mm; metal RO80 4:1
+  has no design now); M7 done (ring wall max(3 mm, 3.95 × module), ring-fits check; → 1,679 / 1,605 g);
+  X3 done (sun hub as a 3 mm web + rim, no CAD; → 1,616 / 1,562 g); X4 done (inside input-bearing seat as a
+  3 mm ring, no CAD; → 1,576 g); bug B1 fixed in both modes (output-bearing holder volume clamped at 0;
+  3dp RO80 +0.7 / +0.8 g). RO80 5:1: 1,148 / 1,007 → 866 / 852 g, 6.6 / 4 mm narrower. Pin load over the
+  MR128 rating (noted); M5, M6, M8 not doing. Logged, need the CAD (change 3dp): B2 carrier pins counted
+  2 × planets at full planet width (likely double, ~2.5 g 3dp at RO100); B3 the 8 mm pin hole is not cut from
+  the planet outside the bearing pockets (~1 g per planet); B6 ring length differs: inside `ringFwMM`,
+  compact `ringFwMM + clearance_planet`; also where the RO80 output bearing sits (B1)
+- [x] IDSPG — [docs/metal_idspg_mass.md](docs/metal_idspg_mass.md): fixes in both modes first (bug 20 stage-2
+  bearing step, bug 7 bearings counted once; 3dp golden 1,825.6 → 1,804.8 g); M1 done (one 688 per stage-2 planet,
+  two MR128 with a 12 mm hole in stage 1, rim check on both; 2,413 → 2,408 g at RO100 20:1, 3 mm narrower); M2 done
+  (rotor-to-case gap 2 mm, stage-2 ring must fit the case; → 2,390 g); M3 done (secondary carriers and sun hub
+  3 mm; → 2,304 g, 3 mm narrower); M4 done (case wall 2 mm, base plate 2.5 mm with a 36 mm boss; → 2,139 g); X1
+  done (plate over the motor 3 mm, stage-2 flange kept 4 mm; → 2,098 g, 2 mm narrower); M7 done (per-stage ring
+  walls max(3 mm, 3.95 × module), ring-fits checks; → 2,046 g); X2 done (hollow stage-2 sun, no CAD; → 1,924 g);
+  pin loads over the bearing ratings (noted); M5, M6, M8 not doing
+- [x] INSSPG type 1 and type 2 — [docs/metal_insspg_mass.md](docs/metal_insspg_mass.md): M1 done (one 688 per
+  planet, 16 mm hole, rim check; planets 8 → 5 mm; 1,499 → 1,404 g type 1, 1,274 → 1,199 g type 2 at RI100
+  6.5:1); M3 done (secondary carrier 3 mm, sun hub kept 4 mm; → 1,374 / 1,172 g); M4 done (case wall and
+  plates 2 mm; → 1,262 / 1,065 g); M7 done (ring wall max(3 mm, 3.95 × module), ring-fits check within
+  today's largest ring; → 1,254 / 1,055 g); bug 24 fix (exact 6.5 set at module 0.5; → 1,095 / 980 g);
+  8–11 mm narrower; pin load under the 688 rating (noted); M2
+  not applicable, M5, M6, M8 not doing; bug 4 left for the CAD check
+- [x] INWPG dependent and independent — [docs/metal_inwpg_mass.md](docs/metal_inwpg_mass.md): M1 done (two MR105
+  5 × 10 × 4 per planet on the 5 mm pin, 10 mm hole, rim check on both planet gears; 1,674 → 1,662 g dependent,
+  1,802 → 1,784 g independent at RI100 20:1; RI100 15:1 +71 / +95 g: the 18-tooth planet can't hold the bearing);
+  M3 + M3b done (secondary carrier and sun hub 3 mm, carrier 4 mm, dependent case mounting step clamped at 0;
+  → 1,593 / 1,689 g, 3 mm narrower); M4 done (case wall and plates 2 mm, one key; → 1,456 / 1,588 g); M4b done
+  (gearbox housing wall 2 mm; → 1,402 / 1,539 g); M7 done (both ring walls max(3 mm, 3.95 × module), ring-fits
+  check; → 1,340 / 1,454 g); T done (lightest output bearing within 11 mm of the bore, 76.2 × 88.9 × 6.35 on
+  RI100; → 1,266 / 1,382 g, 3.65 mm narrower); 8–9 mm narrower at RI100 20:1; pin load over the MR105 rating
+  and thin output bearing rating (noted, not checked); M2 not applicable; H (hollow independent sun, −82 g on
+  RI100) needs a CAD look; M5, M6, M8 not doing. Logged, not fixed (both change 3dp): INWPG bug 5, the rotor
+  bottom bearing counted at 5 g (dependent :2677, independent :2681 before this work), while the independent
+  uses 30 × 42 × 7 (RI100, 24 g) and 25 × 37 × 7 (RI80, 21 g); INWPG bug 7, the independent sun is longer in
+  setVariables' `fw_s_used` (CAD) than in the mass model by 2 × step + rotor-top bearing width − hub (about
+  30 g of steel at Ns 54 m0.6; with the 3 mm metal hub the CAD sun grows 2 mm more), CAD check needed. Also
+  logged: the shared catalogue row `[25, 32, 4, 0.021]` in `CommonComponents.py` (21 g is the 25 × 37 × 7 mass;
+  a 25 × 32 × 4 is about 7–8 g; it is the dependent RI100 rotor-top bearing; fixing it changes 3dp for every
+  type that picks it)
+- [x] INCPG dependent and independent — [docs/metal_incpg_mass.md](docs/metal_incpg_mass.md): M1 done (two
+  MR128 per planet kept, 12 mm hole, rim check on both planet gears, 4 mm per-gear width floor; RI100 10:1
+  1,320 → 1,331 g dependent, 1,423 → 1,579 g independent: the cost's width term picks narrower, heavier
+  sets); M3 done (secondary carrier 3 mm, aluminium sun hub 5 → 4 mm; → 1,299 / 1,543 g, 3 mm narrower);
+  M4 done (case wall 2 mm, base plate 2.5 mm, case-mounting plate kept 4 / 3.5 mm; → 1,200 / 1,467 g);
+  M7 done (ring wall max(3 mm, 3.95 × small module), housing holds the ring; → 1,198 / 1,465 g); X2 done
+  (gearbox casing 5 → 2 mm; → 1,183 / 1,442 g); X1 done (independent: rotor-top-bearing holder plate
+  2.5 mm; → 1,411 g); RI80 10:1 1,036 → 905 g and 1,163 → 994 g; 3–4.5 mm narrower; pin load over the
+  two MR128s' static rating (noted); M2 not applicable, M5, M6, M8 not doing. With all steps the old
+  golden set would be 1,173 / 1,259 g (cost-weights task). Left for a catalogue / CAD check:
+  - B4: catalogue row `[25, 32, 4, 0.021]` in `CommonComponents.py`: 21 g looks like the 25 × 37 × 7 mass;
+    a 25 × 32 × 4 bearing is about 8 g. Dependent RI100's rotor top bearing; changes 3dp for every type
+    that picks it.
+  - B5: the dependent motor case's bearing boss round the rotor bottom bearing is computed but never added
+    to the volume (about 2 g PLA, 4–6 g aluminium).
+  - B6: the independent CAD's sun length (`fw_s_used`) is 5–6 mm longer than the mass model's (about 5 g
+    steel); check which is right in the CAD.
+  - B9: the case-mounting plate uses `motor_case_thickness` (now `case_mounting_plate_thickness`,
+    3.5 mm in independent) while the CAD has `case_mounting_surface_height` (4), which the mass model
+    never reads.
+- [x] INDSPG — step above the rotor never negative (both modes; 3dp golden unchanged; 1,445 → 1,447 g at
+  RI100 20:1, [docs/metal_indspg_mass.md](docs/metal_indspg_mass.md)); M1 done (one 688 per stage-2 planet,
+  16 mm hole, rim check; stage-2 planets 11 → 5 mm; stage 1 keeps its needle bearing, which is why it counts
+  one bearing per planet; 1,447 → 1,437 g, RI80 20:1 +83 g from the cost's width term); M4 done (case wall
+  and plates 2 mm, nut recess kept; 1,437 → 1,312 g); M3 done (secondary carriers and sun hub 3 mm;
+  1,312 → 1,281 g, 4 mm narrower); M7 done (each stage's ring wall max(3 mm, 3.95 × its module), stage-2
+  ring-fits check; 1,281 → 1,276 g); stage-2 pin load over the 688 rating (noted); M2 not applicable,
+  M5, M6, M8 not doing
+- [x] G1 friction — gear-mesh friction is now a property of the gear material (`Material_properties` in
+  `config.json`, read by `gearbox_runner.py` for every type): PLA 0.3 (as before, so 3dp unchanged), steel
+  **0.1** (greased steel gears at low speed: boundary / mixed lubrication). Sources: NASA TM 107279 (Rebbechi,
+  Oswald, Townsend 1996), oil-jet lubricated steel spur gears, measured maximum 0.063 at 800 rpm and 0.04 at
+  6,000 rpm, rising at low sliding speed, 0.067 for slowly turned lubricated gears; Engineering Toolbox,
+  steel on steel greased 0.16 (block sliding, likely static); a constant 0.1 is a common value for mixed /
+  boundary tooth contact. What-if over the 15 metal golden cases (0.3 / 0.1 / 0.05): same gear sets and
+  masses at 0.1 (IDSPG changes stage 1 at 0.05); efficiency single stage 0.957 -> 0.986, CPG 0.945 -> 0.981,
+  WPG 0.856 -> 0.948, DSPG 0.902 -> 0.966, INWPG independent 0.787 -> 0.919. The `coefficientOfFriction`
+  copies in the five configs' `Gear_standard_parameters` are removed (one value per material).
+- [x] G2 steel stress — **400 MPa kept** (2026-12-03, user's pick), now documented in `config.json`
+  (`Material_properties._help`). It is the allowable tooth-root bending stress of the MIT check at the motor's
+  peak torque x service factor 1.5 x FOS 1.2, the same for sun, planets and ring. 400 MPa assumes carburised,
+  case-hardened gears (20MnCr5 / 16MnCr5, about HRC 58-62): AGMA 2001 carburised grade 1 is 55 ksi (379 MPa),
+  grade 2 65 ksi (448 MPa); ISO 6336-5 case-hardened about 430 MPa and up. Through-hardened 42CrMo4 / 4140 at
+  300-350 HB would be 248-359 MPa (AGMA grade 1: 0.533 HB + 88.3, grade 2: 0.703 HB + 113). Planets bend both
+  ways (AGMA: 70 % of the allowable for idlers), which the peak-torque load case (rare, against a 10^7-cycle
+  fatigue limit) roughly offsets. What-if over the 15 metal golden cases (mass, g, at 250 / 300 / 400 / 500 MPa):
+  SSPG 676 at all four (bearing sets the width); WPG 1,305 / 1,057 / 902 / 895; DSPG 1,249 / 1,188 / 993 / 975;
+  ISSPG inside 1,682 / 1,635 / 1,576 / 1,541; ICPG 1,972 / 1,972 / 1,925 / 1,864; IDSPG 2,089 / 2,013 / 1,924 /
+  1,830; INCPG indep 1,468 / 1,424 / 1,411 / 1,245; INWPG dep 1,413 / 1,348 / 1,266 / 1,217; INDSPG 1,480 /
+  1,359 / 1,276 / 1,269; below 400 most types change gear sets. Contact stress is not checked: bug 30.
+- [x] Metal sweep and map v4 (2026-12-03, run `full_v4` at 28bc426, same grid as v2: 33 motors, ratios
+  4–30, 3dp and metal; 7,452 cases in 6,784 s on 19 workers). 3,801 with a design (v2: 3,930), 30 errors, all
+  bug 13 (v2: 28). 3dp: no design lost, 8 gained; median mass -1 to -7 % per type (cost weights), WPG
+  efficiency +3.9 points. Metal: median mass -10 to -24 % per type, efficiency +3 to +14 points, mostly
+  narrower. Metal lost 160 designs and gained 23: CPG, DSPG and WPG with small planets (m0.5, 28-30 teeth)
+  that can't hold the bearing hole with its rim; re-run at 34d0256 (metal PRs merged, before G1/G2/cost)
+  they have none either; one checked case per type first goes at its metal PR (#139, #140, #141). New coverage gaps:
+  MAD_5008, MAD_5010, MN5008 metal at 12 and 13:1, RI80 metal at 13:1 (no type has a design). Released as
+  `maps/v4/`.
+- [x] Map v5 (2026-12-03): metal SSPG re-swept with one MR128 planet bearing (#153; run `sspg_metal_v5`,
+  756 cases, 4 s) and every other case file reused from `full_v4` (3dp and the other types give identical
+  results at the new commit: all 58 golden cases match), assembled as run `full_v5`. SSPG metal: same
+  123 designs, median mass -5.9 % (-2.3 to -29.2 %), 1.5 mm shorter (0.8-3.5); 69 over the MR128's 270 N.
+  Best metal type (real-width rule) changes in 68 of 850 motor/ratio cells, all CPG -> SSPG at 4-7:1; SSPG is
+  now best in 109, 61 of them overloaded. New: table columns `planet_pin_load_N`, `planet_bearing_overloaded`
+  and the map flag `planet_bearing_overloaded`. Released as `maps/v5/`.
+- [x] Optimiser cost weights (2026-12-03, both 3dp and metal; user's pick: option C, face-width proxy now,
+  real width later): `cost.json` K_Width 0.2 -> **0.01** per mm, new **K_gearRatio 1** on the relative ratio
+  error |ratio - requested| / requested in every type (was 10 or 1 on the absolute error, hard-coded),
+  K_Width_real 0.05 -> **0.01** (map, same 1 mm ~ 10 g). The width term counts only planet widths that add to
+  the actuator's length: IDSPG stage 2 only, ISSPG none (the gearbox sits inside the motor); the rest as before.
+  The unused actuator-level `cost()` functions are deleted (WPG and INWPG printed theirs in the CSV). 31 of the
+  58 golden cases change (23 3dp, 8 metal): e.g. SSPG MAD 6.5:1 622 -> 524 g, IDSPG RO100 3dp
+  1,805 -> 1,641 g, INCPG indep RI100 metal 1,411 -> 1,172 g, WPG U8_Lite 3dp eff 0.787 -> 0.871; ratios may now
+  be a few % off the request (INCPG indep RI100 3dp 9.51, ICPG 9.67, WPG 20.44). Tests that were written for a
+  particular design (Onshape geometry, four planet-bearing-gap tests) now read frozen copies in
+  `tests/pinned_designs/`.
 
 SSPG analysis of both tasks (2026-10-29): [docs/metal_sspg_mass.md](docs/metal_sspg_mass.md).
 Mass breakdown for U8_Lite 6.5:1 and MN8014 6:1, the saving and confidence of each candidate
 change, and which changes would break the Onshape CAD. Task 1 alone saves about 240–290 g per
 design. Reproduce with `tools/metal_analysis/sspg_mass_whatif.py`.
+
+#### Optimiser cost weights (planned 2026-11-28; do after the metal weight reduction of all types)
+
+The cost is `K_Mass x mass + K_Eff x efficiency + K_Width x planet face width + K_gearRatio x
+|ratio error|` (+ `K_torque_shortfall` for ISSPG, ICPG, INWPG). In grams of mass, the width and
+ratio terms dwarf the mass: 1 mm of planet width counts as 200 g, and 0.02 of ratio error as 200 g
+in SSPG. The ratio weight is hardcoded per optimiser and differs: 10 in SSPG, CPG, ISSPG, ICPG,
+INSSPG, INCPG; 1 in WPG, DSPG, IDSPG, INDSPG, INWPG (`cost.json`'s `_help` says 1).
+
+Values to use (the user's choice, 2026-11-28):
+
+| Term | Now | New | Worth |
+|---|---|---|---|
+| Mass | `K_Mass` 1 per kg | 1 per kg | reference |
+| Efficiency | `K_Eff` −2 | −2 | 1 % ≈ 20 g |
+| Width | `K_Width` 0.2 per mm of **planet face width** | **0.01 per mm of actuator width** | 1 mm ≈ 10 g |
+| Ratio error | `K_gearRatio` 10 or 1 per unit, absolute | **1 × \|ratio − requested\| / requested**, all types, from `cost.json` | 1 % ≈ 10 g |
+| Torque shortfall | 10 | 10 | 1 % ≈ 100 g |
+
+What-if (SSPG, U8_Lite and MN8014, 4–7:1, cost function patched only):
+- 3dp: 5 of 10 designs change, 34–67 g lighter (e.g. MN8014 4:1 757 → 690 g, 4 → 3 planets);
+  planets get wider (MN8014 6:1 12.5 → 16.3 mm) but the actuator width moves only −0.7 to +0.8 mm;
+  ratios up to 0.8 % off (5.03, 4.96).
+- Metal: 4–6:1 unchanged (planet width set by the bearing); 6.5:1 goes back to the 6.48 set
+  (815 → 749 g U8_Lite, 979 → 913 g MN8014); 7:1 takes 25/62/149 m0.5 (ratio 6.96, efficiency
+  0.946 → 0.959).
+
+To decide then: the same weights for 3dp (changes the 3dp golden cases and the map: a new map
+version) or metal only. Also align the map's second score (`K_Width_real` 0.05 per mm).
+
+#### Planet bearing load check (planned 2026-12-03, not started)
+
+No type checks the planet bearings against their load. The peak load on one planet pin is about
+2 × T_motor,peak / (planets × sun pitch radius) (sun and ring each push the planet tangentially with
+the same force; the radial parts roughly cancel). Compared with the static rating C0r:
+- **SSPG metal** (from 2026-12-03: one MR128, 8 × 12 × 3.5 mm, C0r about 270 N, chosen by the user
+  with a warning for now): the optimiser warns (`PlanetBearingOverloadWarning`) but keeps the design.
+  In a scratch re-run of all 123 SSPG metal cases (29 motors, 4–10:1) the pin load was 72–679 N
+  (median 303 N); 69 of 123 are over 270 N, among them every ratio of the 80 and 100 mm motors.
+  The NSK 688 used before (8 × 16 × 5 mm, C0r 710 N) carried all 123 but forced Np ≥ 40 at
+  module 0.5, a larger ring and about 50 g more (median; up to 166 g).
+- **CPG metal:** two MR128 per planet (about 540 N together) against 290–1,000 N
+  (docs/metal_cpg_mass.md); not warned.
+- **Other types:** stage-2 / INDSPG / IDSPG / INSSPG pin loads over the bearing ratings are noted
+  in their docs/metal_<type>_mass.md; not warned.
+
+To do:
+- [ ] A pin-load constraint in every type (metal at least): reject designs whose peak pin load is
+      above the planet bearing's C0r (with a margin to decide), instead of SSPG's warning.
+- [ ] Planet bearing choice per design: a short list per type (e.g. MR128 12 mm about 270 N, 688
+      16 mm 710 N, a larger one for the 80/100 mm motors), the optimiser taking the lightest that
+      carries the load and that the planet can hold (rim check).
+- [ ] The same rule in CPG, so the SSPG / CPG comparison is fair (CPG is lighter partly because
+      its bearings are under-rated).
+- [ ] Check the C0r values against catalogue pages (MR128's 270 N is half the CPG doc's "about
+      540 N together"), and whether dynamic rating / life also matters at the duty cycle.
+- [ ] Record the pin load in the actuator map's table (a column) once the check exists.
 
 ### Unify per-gearbox settings (important — most items change results)
 
@@ -156,51 +411,55 @@ to Onshape) into each gearbox type's cost; make the CAD variables they need avai
 search; re-tune `K_Width` (per mm of whole actuator, not of gear); re-record every golden baseline
 (every result changes). Overlaps with bug 15 (`actuator_width` vs the CAD). About 1–2 sessions.
 
-**Status:** future — decided 2026-10-29 to use the map's second score for now.
+**Status:** future — decided 2026-10-29 to use the map's second score for now; on 2026-12-03 the cost weights
+were set with the face-width proxy (option C: `K_Width` 0.01 per mm of the planet widths that add to the length),
+this item stays as the exact follow-up.
 
-### Co-design integration — use COMPAct from the co-design repo (planned)
+### Co-design integration — use COMPAct from the co-design repo
 
-**Decision (2026-10-30):** option 1, a git submodule plus an editable install. Not started.
+**Decision (2026-10-30):** option 1, a git submodule plus an editable install.
 
-The co-design repo uses the map in its optimisation loop (smooth values and derivatives), and at
-the end of a run gets the real design for the chosen motor, ratio, material and type: gear
-parameters (teeth, modules, planets, face widths) and the Onshape equation files. Gear
-parameters are discrete, so they come from re-running the optimiser, not from the fits.
-
-In the co-design repo:
-
-```bash
-git submodule add https://github.com/singhaman1750/COMPAct external/COMPAct
-git -C external/COMPAct checkout map-v1        # pin the COMPAct version that built the map
-pip install -e external/COMPAct
-```
-
-```python
-from compact_api import ActuatorMap, final_design, nearest_design
-amap = ActuatorMap()                                   # released map (maps/v1)
-a = amap.actuator("U8_Lite", 9.3, "3dp", derivative=True)               # inside the loop
-d = final_design("U8_Lite", 9.3, "3dp", gb_type="cpg", cad_dir="out/hip")  # at the end
-```
-
-Work in COMPAct:
-1. `pyproject.toml`: a `[project]` section, so `pip install -e` works (root modules + `tools`).
-2. `compact_api.py` at the repo root: the only module co-design imports (avoids clashes with
-   generic names like `tools`); exposes `ActuatorMap` (defaulting to `maps/v1`), `final_design`
-   and `nearest_design`.
-3. `final_design(motor, ratio, material, gb_type, cad_dir)`: runs the optimiser for that case in a
-   temporary folder (like `tools/actuator_map/case.run_case`) and returns the real ratio, named gear
-   parameters, face widths, mass / efficiency / sizes / torque fraction and the CAD variables;
-   writes the equation files to `cad_dir`. Runtime: SSPG ~0.1 s, WPG ~10 s, CPG ~20 s, DSPG up to
-   ~75 s.
-4. `nearest_design(...)`: the nearest swept design from the released table (teeth, modules,
-   planets, values); instant, but only at grid ratios and without face widths or CAD files.
-5. Tests: a fresh-environment install, `import compact_api`, one final design.
-6. A short integration guide for the co-design repo, and a `map-v1` tag after merging.
+**Status (2026-11-26):** the COMPAct side is done on branch `codesign-api`: `pyproject.toml`
+`[project]` section (editable install), `compact_api.py` (`ActuatorMap` defaulting to the latest
+released map, `final_design`, `nearest_design`), `tests/test_compact_api.py`, and the guide
+[docs/codesign_integration.md](docs/codesign_integration.md). After merging: tag `map-v2`. Next, in
+the co-design repo (on the user's server): the submodule, an adapter from `Actuator` to its own
+actuator description, the motor and ratio as CMA-ES variables, and the final-design step.
 
 Why: the submodule pins the exact COMPAct commit, so `final_design` runs the same code that built
 the map; the editable install keeps COMPAct's config paths working without restructuring
 (a full pip package would need the Phase 3b restructuring). After the final design, re-evaluate
 the robot once with its real ratio and mass (they can differ slightly from the map's fit).
+
+### Co-design requests for the map API
+
+Requested by the co-design side on 2026-11-26 and 2026-11-27 (quadruped CMA-ES + convex MPC, using
+`metal` now). **Done in map v3 (2026-11-27)**, which is map v2's fits and designs re-released with
+the motors' electrical data (no new sweep; the next map with the metal changes becomes v4):
+
+1. **Motor data in `ActuatorMap.motor()`:** KV, peak and rated current with their bases,
+   `resistance_ohm` (line-to-line, now a field of every motor in `motors.json`, with basis and
+   source), torque constants from KV, from peak torque ÷ peak current and (CubeMars) from the
+   datasheet, mass, `diameter_m`, `length_m`.
+2. **`amap.fit_error(motor, material, gb_type, quantity)`.**
+3. **Heat model:** `Actuator.heat_coefficient` (copper loss = coefficient × output torque²) and
+   `motor_constant`; a `heat_coefficient_W_per_Nm2` column in the tables, `final_design` and
+   `nearest_design`. Kt = 8.27 ÷ KV (the makers don't say which current their peak current is).
+4. **Two-body mass:** `motor_mass`, `gearbox_mass`, `motor_dia`, `motor_length` on `Actuator`.
+
+Open:
+- **Per-part masses and axial positions** (the full version of 4). Each type's mass function keeps
+  per-part masses (names differ across the 15 types), but no part positions exist anywhere; they
+  would need per-type axial formulas from the CAD variables, like `geometry.py`'s widths, checked
+  against Onshape (no API calls left this year). Best given by `final_design` only (not fitted in
+  the map). Do after the metal changes (map v4), since those change the part masses.
+- **Resistance conventions:** T-Motor and MAD give "Internal Resistance" without a convention
+  (taken as line-to-line); only U8 Lite and U10 II were re-read on the maker's page (2026-11-27;
+  MAD's and Vector Technics' sites could not be read). No maker states its peak-current
+  convention. A measured resistance or Kt for one framed motor would settle the factor-of-2 doubt.
+- **CubeMars data quirks:** RI100's datasheet Kt (0.129) is 1.6 × 8.27/KV; RO60's peak torque ÷
+  peak current (0.060) is well below its datasheet Kt (0.094). The RI80 page's comparison table
+  lists 9.4 A peak current against 27.6 A in its spec block (27.6 used).
 
 ### Actuator map — better fits (future)
 
@@ -482,8 +741,10 @@ Related, not part of this fix:
 - the sun-shaft (4 g) and planet (1 g) bearing masses are fixed numbers that don't follow the
   bearing actually chosen.
 
-**Status:** open — planned as Phase 1 fix 2.2; unblocked now that the IDSPG Onshape link is in
-the README (bug 3).
+**Status:** fixed 2026-11-30 (both modes): the duplicate lines are deleted; `bearing_mass_stg1/2` count each
+bearing once. IDSPG golden re-recorded, same gears: 3dp RO100 20:1 1,828.8 -> 1,804.8 g (-24 g), metal
+2,435.1 -> 2,413.1 g (-22 g). The `2*0.006` now has a comment (probably the two 20 x 27 x 4 sun bearings);
+the fixed 4 g / 1 g values stay (metal sets the planet bearing mass per stage from M1 on).
 
 ### 8. RO100 rotor screw size — M4 or M5 differs between gearbox types
 
@@ -783,8 +1044,9 @@ the volume is negative and the mass model subtracts it. Both golden designs (RO1
 between the smaller and the larger of the two diameters, or zero when the ring is outside the support
 (check the IDSPG Onshape model for which). Changes IDSPG masses slightly (both golden cases).
 
-**Status:** open (found 2026-10-31 during the IDSPG metal-mode review; not changed by the metal split,
-which weighs the step as aluminium).
+**Status:** fixed 2026-11-30 (both modes): the step is clamped at 0 when the bearing support is inside
+the ring (as INDSPG's step above the rotor). IDSPG golden re-recorded, same gears: 3dp RO100 20:1
+1,825.6 -> 1,828.8 g, metal 2,431.4 -> 2,435.1 g (RO100 30:1 metal +6.0 g, RO80 20:1 3dp +0.2 g).
 
 ### 21. INDSPG — negative volumes in the stage-1 ring housing; unused stage-2 volumes
 
@@ -863,6 +1125,90 @@ config key `sun_hub_clearance_multiple`, 5 in IDSPG). Same gear sets; the golden
 from 1.825 to 1.826 kg (3dp) and 2.429 to 2.431 kg (metal); both IDSPG golden cases re-recorded.
 
 **Status:** fixed.
+
+### 24. INSSPG — the planet clearance check rejects exact fits by rounding
+
+**Description:** `noPlanetInterferenceConstraint` in `ActuatorandGearbox_INSSPG.py` needs the planet to clear
+the secondary carrier's 8 mm post by 2 × 1 mm: `2 (Rs + Rp) sin(π / 2n) − Rp − 4 ≥ 2`. With 3 planets this
+is a sun pitch radius of at least 6 mm. `sin(π/6)` is 0.49999999999999994 in floating point, so a sun of
+exactly 12 mm (24 teeth at module 0.5) gives 1.9999999999999964 and is rejected. Example: RI80 type 1
+24/63/150 at module 0.5 is 7.25:1 and should pass; the highest ratio found is 7.0:1 (18/45/108, module 0.7).
+
+The same check is in `ActuatorAndGearbox.py` (SSPG, also the DSPG, IDSPG and INDSPG stages) and both ISSPG
+files.
+
+**Fixed (2026-11-30):** a 1e-9 mm tolerance in all four (`>= 2 * clearance - 1e-9`). No 3dp design or mass
+changes (5 3dp golden results files change only in their `iter` count). Metal: the exact 6.5 set at module
+0.5 now wins at 6.5:1: SSPG U8_Lite 815 → 676 g, INSSPG type 1 RI100 1,254 → 1,095 g, type 2 1,055 → 980 g.
+RO100 ISSPG inside (3dp) now reaches 8:1 in the actuator-map sweep (7:1 before).
+
+**Status:** fixed.
+
+### 25. ICPG — the ring gear can reach past the stator bore (3dp)
+
+**Description:** the search in `ActuatorandGearbox_ICPG.py` only limits the big-planet envelope,
+`(Ns + 2 NpBig) × m ≤ 0.99 × stator ID`. With `Nr = Ns + NpBig + NpSmall` the ring's pitch circle can equal
+that envelope, and the mass model silently clips the steel ring at the bore. RO80 4, 5, 6:1: ring pitch 54 mm,
+root 55.25–55.5 mm in a 55 mm bore (the teeth would cut into the stator). With the 3dp 5 mm wall RO80 8:1
+(56.5 / 55 mm) and RO100 6:1 (77.2 / 74 mm) do not fit either.
+
+**Probable fix:** the metal ring-fits check (`ringFitsConstraint`, `Nr × m + 2 × wall ≤ stator ID`) is already
+in (metal only, 2026-11-30). For 3dp it would change 3dp designs, probably the RO80 8:1 golden case: decide
+after a CAD look at how the ring housing sits in the stator bore.
+
+**Status:** open (found 2026-11-30, ICPG metal plan bug 1).
+
+### 26. ICPG — the input (bottom-casing) bearing is counted twice
+
+**Description:** `getMassKG_3DP` adds `sun_bottom_casing_bearing_massKG * 2` ("2 bottom-casing bearings"), but
+the axial stack (sun base, case wall, `actuator_width`) has room for one bearing width. −81.6 g on RO100,
+−149 g on RO80 in 3dp (−70 g in metal with the thin bearing); designs do not change (a constant per motor).
+
+**Probable fix:** check the CAD (one or two bearings); then one bearing, or a key for the count. Changes 3dp
+masses.
+
+**Status:** open (found 2026-11-30, ICPG metal plan E2 / bug 2; needs the CAD check).
+
+### 27. ICPG — the 3dp input-bearing lookup picks a heavy bearing
+
+**Description:** the input bearing is `bearings_discrete(request)`, the smallest bore ≥ the request. On RO80
+that is 75 × 95 × 10 mm (149 g) although 76.2 × 88.9 × 6.35 mm (70 g) also fits. Metal now takes the lightest
+bearing within 3 mm of the request (`input_bearing_bore_slack_MM`, E1); 3dp keeps the old choice.
+
+**Probable fix:** set `input_bearing_bore_slack_MM` in 3dp too. Changes 3dp masses, widths and the CAD values
+`sun_bottom_casing_bearing_*` on RO80.
+
+**Status:** open (found 2026-11-30, ICPG metal plan bug 4; log only).
+
+### 28. ICPG — sun bearings' mass
+
+**Description:** the sun-shaft bearings are weighed as "4 × 1 g", but the 8 × 16 × 5 mm size in the params is a
+688 (about 4 g each), and `sun_sec_carrier_bearing_massKG` (7.3 g, 25 × 32 × 4) is in the params but never
+read. Up to +7 to +12 g in both modes; designs do not change.
+
+**Probable fix:** confirm the bearing count in the CAD, then weigh them with the catalogue masses. Changes 3dp
+masses.
+
+**Status:** open (found 2026-11-30, ICPG metal plan bug 5; log only).
+
+### 29. INSSPG — the results CSV writes 0 for the actuator width
+
+`ActuatorandGearbox_INSSPG.py` prints `getattr(Actuator, 'actuator_width', 0)`, and the INSSPG actuators have no
+`actuator_width`, so the `Actuator_width` column is always 0 (both types, both materials). The actuator map
+computes the width itself (`tools/actuator_map/geometry.py`), so only the optimiser's CSV is affected.
+
+**Status:** open (found 2026-12-03 during the G1 friction what-if; log only).
+
+### 30. No contact (pitting) stress check
+
+Every type sizes face width by tooth-root bending only (MIT, Lewis or AGMA bending); the Hertzian contact
+stress on the flanks is never checked. For hardened steel gears pitting often sets the face width before
+bending does, so metal face widths may be too narrow; for PLA bending usually governs. To do: an AGMA 2001 /
+ISO 6336-2 contact check (allowable contact stress about 1,240-1,550 MPa for carburised steel, AGMA grade 1-2)
+for sun-planet and planet-ring meshes, as a second minimum face width, metal first; then re-record the metal
+golden cases.
+
+**Status:** open (logged 2026-12-03 with G2; changes metal results when done).
 
 ## CAD issues
 

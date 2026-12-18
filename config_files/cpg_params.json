@@ -58,6 +58,8 @@
         "planet_bearing_gap"                                     : 1.0,
         "sun_hub_clearance_multiple"                             : 4,
         "planet_bore"                                            : 10,
+        "planet_min_rim_tooth_heights"                           : null,
+        "ring_min_rim_tooth_heights"                             : null,
         "sun_shaft_bearing_ID"                                   : 8,
         "sun_shaft_bearing_OD"                                   : 16,
         "sun_coupler_hub_thickness"                              : 4,
@@ -87,5 +89,16 @@
         "pattern_depth"                                          : 2,
         "tight_clearance_3DP"                                    : 0.4,
         "loose_clearance_3DP"                                    : 0.8
+    },
+    "cpg_metal_design_parameters":{
+        "planet_bore"                                            : 12,
+        "planet_min_rim_tooth_heights"                           : 1.2,
+        "clearance_motor_and_case_min"                           : 2,
+        "sec_carrier_thickness"                                  : 3,
+        "sun_coupler_hub_thickness"                              : 3,
+        "Motor_case_thickness"                                   : 2,
+        "base_plate_thickness"                                   : 2.5,
+        "ringRadialWidthMM"                                      : 3,
+        "ring_min_rim_tooth_heights"                             : 1.2
     }
 }
